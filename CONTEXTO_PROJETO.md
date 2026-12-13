@@ -313,7 +313,7 @@ Não realizar alterações nesta primeira etapa.
 
 Construir uma versão estável do DáUmBlock otimizada para ESP32-S3 N16R8.
 
-O equipamento deverá funcionar como filtro DNS independente na rede doméstica, mantendo o TP-Link Archer AX53 responsável pelo roteamento.
+O equipamento deverá funcionar como filtro DNS independente na rede doméstica, mantendo o roteador responsável pelo roteamento.
 
 Prioridades, nesta ordem:
 
@@ -327,5 +327,3 @@ Prioridades, nesta ordem:
 Preservar sempre o projeto original como referência.
 
 ---
-
-FIM DO CONTEXTO DO PROJETO
