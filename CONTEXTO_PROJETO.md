@@ -1,6 +1,6 @@
 # CONTEXTO_PROJETO.md
 
-# Projeto DáUmBlock — ESP32-S3 N16R8
+# Projeto DáUmBlock versão otimizada — MODULO ESP32-S3 N16R8
 
 ## 1. Objetivo do projeto
 
@@ -43,7 +43,7 @@ Modelo da placa anunciado:
 YD-ESP32-23 V1.3.
 
 IMPORTANTE:
-As especificações ainda precisam ser verificadas fisicamente quando a placa chegar.
+As especificações ainda precisam ser verificadas fisicamente.
 
 Não presumir que a PSRAM esteja habilitada ou que toda a Flash esteja aproveitada pelo firmware.
 
@@ -51,9 +51,9 @@ Não presumir que a PSRAM esteja habilitada ou que toda a Flash esteja aproveita
 
 Roteador principal:
 
-TP-Link Archer AX53.
+TP-Link Archer.
 
-A função do AX53 continuará sendo:
+A função continuará sendo:
 - Roteamento.
 - Wi-Fi.
 - Rede cabeada.
@@ -83,7 +83,7 @@ O DNS manual por dispositivo permite manter o AX53 sem alterações no DNS. Para
 
 ## 4. Projeto original
 
-Arquivos principais identificados no ZIP:
+Arquivos principais identificados:
 
 - AdBlock.ino
 - config.h
@@ -257,7 +257,7 @@ DaUmBlock/
 
 Adaptar a estrutura conforme a organização real do repositório, evitando duplicar desnecessariamente arquivos grandes.
 
-## 9. Regras obrigatórias para a IA de programação
+## 9. Regras obrigatórias para o uso da IA de programação
 
 Antes de qualquer alteração:
 
