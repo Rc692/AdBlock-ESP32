@@ -630,6 +630,8 @@ inline void handleGetRules() {
                ",\"bedtimeEnabled\":" + String(gConfig.bedtimeEnabled ? "true" : "false") +
                ",\"bedtimeStart\":" + String(gConfig.bedtimeStartHour) +
                ",\"bedtimeEnd\":" + String(gConfig.bedtimeEndHour) +
+               ",\"tzOffsetHours\":" + String(gConfig.tzOffsetHours) +
+               ",\"ntpSynced\":" + String(time(nullptr) >= 1700000000 ? "true" : "false") +
                ",\"bedtimeActive\":" + String(gHashEngine.isBedtimeNow() ? "true" : "false") +
                ",\"deny\":" + gHashEngine.readCustomDomainListJson(false) +
                ",\"allow\":" + gHashEngine.readCustomDomainListJson(true) + "}";
@@ -647,6 +649,12 @@ inline void handleSaveParental() {
   if (gWebServer.hasArg("bedEnabled")) gConfig.bedtimeEnabled = (gWebServer.arg("bedEnabled") == "1");
   if (gWebServer.hasArg("bedStart")) { int h = gWebServer.arg("bedStart").toInt(); if (h >= 0 && h <= 23) gConfig.bedtimeStartHour = (uint8_t)h; }
   if (gWebServer.hasArg("bedEnd"))   { int h = gWebServer.arg("bedEnd").toInt();   if (h >= 0 && h <= 23) gConfig.bedtimeEndHour = (uint8_t)h; }
+  if (gWebServer.hasArg("tzOffset")) {
+    int tz = gWebServer.arg("tzOffset").toInt();
+    if (tz < -12 || tz > 14) { sendJsonErr(400, "Fuso horario invalido"); return; }
+    gConfig.tzOffsetHours = (int8_t)tz;
+    configureNtpTimezone();
+  }
   gDnsServer.clearCache();
   saveConfig();
   sendJsonOk();

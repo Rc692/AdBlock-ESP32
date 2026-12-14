@@ -211,6 +211,13 @@ extern AuthSession gSessions[MAX_SESSIONS];
 extern SemaphoreHandle_t gFsMutex;
 extern int16_t gListLastStatus[MAX_BLOCKLISTS];
 
+// NTP supplies UTC; this configured offset converts it to local time for
+// parental schedules and statistics while preserving the existing config size.
+inline void configureNtpTimezone() {
+  configTime((long)gConfig.tzOffsetHours * 3600L, 0,
+             "a.st1.ntp.br", "pool.ntp.org", "time.google.com");
+}
+
 // ============================================================================
 // Utility & Security Validators
 // ============================================================================

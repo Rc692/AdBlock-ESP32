@@ -180,7 +180,7 @@ void startHomeNetworkServices() {
     Serial.printf("[NET] mDNS ativo: http://%s.local\n", gConfig.hostname);
   }
 
-  configTime((long)gConfig.tzOffsetHours * 3600L, 0, "a.st1.ntp.br", "pool.ntp.org", "time.google.com");
+  configureNtpTimezone();
 
   // Start production DNS Server on Port 53 (with DoH encrypted upstream)
   gDnsServer.begin(false);

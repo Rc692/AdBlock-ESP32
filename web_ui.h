@@ -564,6 +564,20 @@ details.adv[open] summary{margin-bottom:12px}
               <div class="card-sub">Bloqueio imediato na RAM + lista completa do GitHub no motor de Hash</div>
             </div>
           </div>
+          <div class="field" style="margin:14px 0 0;max-width:420px">
+            <label>Fuso horário usado pelo NTP</label>
+            <select id="par-tz" onchange="saveParentalExtras()">
+              <option value="-5">UTC-05:00 - Acre</option>
+              <option value="-4">UTC-04:00 - Amazonas / Oeste</option>
+              <option value="-3">UTC-03:00 - Brasília / Sudeste (padrão)</option>
+              <option value="-2">UTC-02:00 - Fernando de Noronha</option>
+              <option value="0">UTC+00:00 - UTC</option>
+              <option value="1">UTC+01:00 - Europa Central</option>
+              <option value="2">UTC+02:00 - Europa Oriental</option>
+              <option value="3">UTC+03:00 - Moscou</option>
+            </select>
+            <small id="par-ntp-status">Aguardando sincronização NTP...</small>
+          </div>
           <div id="cat-grid" class="svc-grid"></div>
         </div>
 
@@ -1567,6 +1581,8 @@ async function loadRules(){
   if($('par-bed-en')) $('par-bed-en').checked = !!d.bedtimeEnabled;
   if($('par-bed-start')) $('par-bed-start').value = String(d.bedtimeStart ?? 22);
   if($('par-bed-end')) $('par-bed-end').value = String(d.bedtimeEnd ?? 7);
+  if($('par-tz')) $('par-tz').value = String(d.tzOffsetHours ?? -3);
+  if($('par-ntp-status')) $('par-ntp-status').textContent = d.ntpSynced ? 'Horário sincronizado via NTP.' : 'Aguardando sincronização NTP...';
 
   const nMask = d.nativeMask || 0;
   $('native-grid').innerHTML = NATIVE_TRACKERS.map(t=>{
@@ -1625,7 +1641,8 @@ async function saveParentalExtras(){
     safeSearch: $('par-safesearch').checked ? '1' : '0',
     bedEnabled: $('par-bed-en').checked ? '1' : '0',
     bedStart: $('par-bed-start').value,
-    bedEnd: $('par-bed-end').value
+    bedEnd: $('par-bed-end').value,
+    tzOffset: $('par-tz').value
   });
   const r = await api('/api/parental',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:p.toString()});
   if(r.ok) toast('Controle Parental salvo!');
