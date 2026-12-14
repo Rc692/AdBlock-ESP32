@@ -125,6 +125,22 @@ void initHardwareWatchdog() {
 #endif
 }
 
+// Hardware profile diagnostics. This is intentionally observational: PSRAM is
+// reported when present, but no existing allocation is moved to it yet.
+void logHardwareMemoryProfile() {
+  const size_t psramSize = ESP.getPsramSize();
+  const size_t psramFree = ESP.getFreePsram();
+  Serial.printf("[MEM] Flash chip: %u B | sketch: %u B | heap livre: %u B | heap minimo: %u B\n",
+                (unsigned)ESP.getFlashChipSize(),
+                (unsigned)ESP.getSketchSize(),
+                (unsigned)ESP.getFreeHeap(),
+                (unsigned)ESP.getMinFreeHeap());
+  Serial.printf("[MEM] PSRAM: %s | total: %u B | livre: %u B\n",
+                psramSize > 0 ? "detectada" : "nao detectada",
+                (unsigned)psramSize,
+                (unsigned)psramFree);
+}
+
 // Start AP using user's custom SSID, WPA2 password (if set) and Hidden SSID option
 void startSecuredSoftAp(const char *fallbackSsid) {
   const char *ssid = (gConfig.apSsid[0] != '\0') ? gConfig.apSsid : fallbackSsid;
@@ -232,6 +248,7 @@ void setup() {
   loadConfig();
   gStats.begin();
   gHashEngine.begin(onHashSyncLifecycle, isDohTlsReleased);
+  logHardwareMemoryProfile();
   Serial.printf("[FS] LittleFS: %u / %u bytes usados\n",
                 (unsigned)LittleFS.usedBytes(), (unsigned)LittleFS.totalBytes());
 
