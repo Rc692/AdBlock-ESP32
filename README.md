@@ -30,7 +30,10 @@
 DáUmBlock supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://rc692.github.io/DaUmBlock/) automatically detects your chip and flashes the right firmware:
 
 > **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM):** choose the dedicated N16R8 installer option on the Web Installer page.
-> The N16R8 v3.3.0 installer prepares dual OTA slots. After this one-time USB installation, later firmware builds can be uploaded from **Settings → Account & System → System Update**. Keep the USB installer available for recovery; N16R8 OTA images must be smaller than 1.5 MB.
+>
+> **OTA migration and safety:** The N16R8 v3.3.0 installer prepares dual OTA slots. This migration requires one USB installation first. Later builds can be uploaded only through **Settings → Account & System → System Update** using `docs/firmware/esp32s3-n16r8/daumblock.bin`, with a maximum size of 1.5 MB.
+>
+> **Do not upload:** `bootloader.bin`, `partitions.bin`, `boot_app0.bin`, a complete Web Installer package, an OTA image from another ESP32 model, or a bin from a different partition scheme. These files cannot replace the application image through the OTA API and may require reconfiguration or a USB recovery. Keep the dedicated USB installer available for recovery.
 
 | Chip Family | Example Boards | BOOT Button (Factory Reset 5s) | Default Status LED |
 | :--- | :--- | :--- | :--- |
@@ -196,7 +199,8 @@ Zero external libraries are required — only the official **esp32 by Espressif 
    - **USB CDC On Boot**: `Enabled` *(for native-USB chips: C3 / S2 / S3 / C6)*
    - **Flash Mode**: `DIO` *(recommended for broadest board compatibility)*
    - **Flash Size**: `4MB (32Mb)` *(or larger)*
-   - **Partition Scheme**: **`No OTA (2MB APP/2MB SPIFFS)`** *(Required)*
+   - **Partition Scheme**: **`No OTA (2MB APP/2MB SPIFFS)`** *(Required for generic manual builds)*
+   - **N16R8 OTA builds**: use `build-web-installer-n16r8.bat`; it uses dual OTA slots and keeps the LittleFS partition layout.
 3. Click **Upload**.
 
 To rebuild all 5 chip binaries for GitHub Pages after modifying code, simply run `build-web-installer.bat` on Windows.

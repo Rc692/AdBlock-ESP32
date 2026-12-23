@@ -132,11 +132,15 @@ Investigar:
 - Possibilidade de armazenar listas maiores.
 - Estratégia de atualização do firmware.
 
-O README original recomenda:
+O README original recomenda, para builds genéricos:
 
 No OTA (2MB APP/2MB SPIFFS).
 
-Não alterar esse esquema sem analisar primeiro os requisitos de inicialização, armazenamento e compatibilidade do instalador Web.
+A variante ESP32-S3 N16R8 usa a tabela OTA dedicada: ota_0 e ota_1 com 1.5 MB cada, otadata e o mesmo LittleFS/spiffs no mapa original. Essa variante só deve ser aplicada por uma instalação USB inicial.
+
+No painel, a atualização OTA aceita somente o binário da aplicação `docs/firmware/esp32s3-n16r8/daumblock.bin`, máximo de 1.5 MB. Não enviar bootloader, tabela de partições, boot_app0 ou binário de outro modelo/esquema pelo painel. Arquivo errado ou procedimento incorreto pode exigir reinstalação pelo USB e reconfiguração da rede/conta.
+
+Não alterar o esquema da variante sem analisar os requisitos de inicialização, rollback, armazenamento e compatibilidade do instalador Web.
 
 ### 5.2 PSRAM de 8 MB
 
