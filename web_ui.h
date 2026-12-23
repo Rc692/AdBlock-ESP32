@@ -1204,6 +1204,7 @@ function uploadFirmware(){
   request.open('POST', '/api/system/firmware');
   request.withCredentials = true;
   request.setRequestHeader('X-Requested-With', 'DaUmBlock');
+  request.setRequestHeader('X-OTA-Size', String(file.size));
   request.upload.onprogress = (event)=>{
     if(event.lengthComputable){
       progress.value = Math.round((event.loaded / event.total) * 100);
@@ -1226,6 +1227,10 @@ function uploadFirmware(){
   };
   request.onerror = ()=>{
     status.textContent = 'Conexão interrompida. Aguarde e confira se a placa voltou ao painel.';
+    button.disabled = false;
+  };
+  request.onabort = ()=>{
+    status.textContent = 'Envio cancelado pelo navegador. O firmware atual foi mantido.';
     button.disabled = false;
   };
   const body = new FormData();

@@ -30,6 +30,8 @@ static uint32_t gLoginLockUntilMs = 0;
 static bool gOtaUploadAuthorized = false;
 static bool gOtaUploadStarted = false;
 static bool gOtaUploadSucceeded = false;
+static size_t gOtaUploadBytes = 0;
+static size_t gOtaUploadExpected = 0;
 static char gOtaUploadError[128] = {0};
 #endif
 
@@ -951,6 +953,8 @@ inline void handleFirmwareUploadChunk() {
     gOtaUploadAuthorized = false;
     gOtaUploadStarted = false;
     gOtaUploadSucceeded = false;
+    gOtaUploadBytes = 0;
+    gOtaUploadExpected = 0;
     gOtaUploadError[0] = '\0';
 
     if (!gWebServer.hasHeader("X-Requested-With") ||
@@ -971,20 +975,40 @@ inline void handleFirmwareUploadChunk() {
     }
 
     gOtaUploadAuthorized = true;
-    if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
+    size_t otaSize = upload.totalSize;
+    if (otaSize == 0 && gWebServer.hasHeader("X-OTA-Size") && gWebServer.header("X-OTA-Size").length() > 0) {
+      otaSize = (size_t)gWebServer.header("X-OTA-Size").toInt();
+    }
+    gOtaUploadExpected = otaSize;
+    if (otaSize < 256 * 1024 || otaSize > 1536 * 1024) {
+      safeStrCopy(gOtaUploadError, "Tamanho invalido para OTA N16R8 (limite 1.5 MB)", sizeof(gOtaUploadError));
+      gOtaUploadAuthorized = false;
+      return;
+    }
+    if (!Update.begin(otaSize, U_FLASH)) {
       safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
+      gOtaUploadAuthorized = false;
       return;
     }
     gOtaUploadStarted = true;
   } else if (upload.status == UPLOAD_FILE_WRITE) {
     if (!gOtaUploadAuthorized || !gOtaUploadStarted || gOtaUploadError[0] != '\0') return;
-    if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+    size_t written = Update.write(upload.buf, upload.currentSize);
+    gOtaUploadBytes += written;
+    if (written != upload.currentSize) {
       safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
       Update.abort();
       gOtaUploadStarted = false;
     }
   } else if (upload.status == UPLOAD_FILE_END) {
     if (!gOtaUploadAuthorized || !gOtaUploadStarted || gOtaUploadError[0] != '\0') return;
+    if (gOtaUploadBytes != gOtaUploadExpected) {
+      snprintf(gOtaUploadError, sizeof(gOtaUploadError),
+               "Envio incompleto: %u de %u bytes recebidos", (unsigned)gOtaUploadBytes, (unsigned)gOtaUploadExpected);
+      Update.abort();
+      gOtaUploadStarted = false;
+      return;
+    }
     if (!Update.end()) {
       safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
       gOtaUploadStarted = false;
@@ -1031,8 +1055,8 @@ inline void handleNotFound() {
 }
 
 inline void setupWebServerRoutes() {
-  static const char *headerKeys[] = { "Cookie", "X-Requested-With" };
-  gWebServer.collectHeaders(headerKeys, 2);
+  static const char *headerKeys[] = { "Cookie", "X-Requested-With", "X-OTA-Size" };
+  gWebServer.collectHeaders(headerKeys, 3);
 
   gWebServer.on("/", HTTP_GET, handleRoot);
   gWebServer.on("/logo-full.png", HTTP_ANY, handleLogoFull);
