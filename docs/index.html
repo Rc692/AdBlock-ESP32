@@ -94,6 +94,10 @@ esp-web-install-button{
   cursor:pointer;box-shadow:0 10px 24px rgba(65,122,71,.28);transition:.18s all
 }
 .install-btn:hover{filter:brightness(1.06);transform:translateY(-1px);box-shadow:0 12px 28px rgba(65,122,71,.35)}
+.n16r8-option{display:flex;flex-direction:column;align-items:center;gap:7px;margin-top:8px}
+.n16r8-note{margin:0;color:var(--muted);font-size:13px;text-align:center}
+.n16r8-btn{min-height:42px;padding:9px 16px;border:1px solid var(--primary-mid);border-radius:10px;background:#fff;color:var(--primary);font-family:inherit;font-size:14px;font-weight:750;cursor:pointer}
+.n16r8-btn:hover{background:var(--primary-soft)}
 .port-line{font-size:14.5px;color:var(--muted);font-weight:600}
 .help-link{
   display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:700;
@@ -339,6 +343,13 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
           <p id="t-notall">Abra este instalador pelo link seguro HTTPS (GitHub Pages) para liberar a porta USB do navegador.</p>
         </span>
       </esp-web-install-button>
+
+      <div class="n16r8-option">
+        <p class="n16r8-note" id="t-n16r8-note">ESP32-S3 N16R8: use o instalador específico abaixo, não o instalador geral.</p>
+        <esp-web-install-button manifest="manifest-n16r8.json">
+          <button slot="activate" class="n16r8-btn" id="t-n16r8-label" onclick="onInstallClicked()">Instalar para ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)</button>
+        </esp-web-install-button>
+      </div>
 
       <p class="port-line" id="t-port-hint">
         Selecione a porta USB da sua placa — ex.: <span class="code">USB JTAG/serial</span>, <span class="code">CP210x</span> ou <span class="code">CH340 (COMx)</span> (o chip é detectado automaticamente!)
@@ -613,6 +624,8 @@ const I18N = {
     't-f3-step':'Grave o firmware','t-f3-next':'~15 segundos',
     't-f4-step':'Configure o Wi-Fi','t-f4-next':'Pelo celular',
     't-install-label':'Instalar DáUmBlock agora (via USB no PC)',
+    't-n16r8-note':'ESP32-S3 N16R8: use o instalador específico abaixo, não o instalador geral.',
+    't-n16r8-label':'Instalar para ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)',
     't-mob-t':'Você está no celular — perfeito para o Passo 4!',
     't-mob-d':'A gravação na placa (Passos 1 a 3) precisa ser feita no Chrome ou Edge em um computador com cabo USB. Depois de gravar, você volta aqui no celular para configurar o Wi-Fi.',
     't-mob-copy':'Copiar link para abrir no PC','t-mob-go':'Já gravei → Ir para o Passo 4',
@@ -697,6 +710,8 @@ const I18N = {
     't-f3-step':'Flash firmware','t-f3-next':'~15 seconds',
     't-f4-step':'Setup Wi-Fi','t-f4-next':'From phone',
     't-install-label':'Install DáUmBlock now (via PC USB)',
+    't-n16r8-note':'ESP32-S3 N16R8: use the dedicated installer below, not the general installer.',
+    't-n16r8-label':'Install for ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)',
     't-mob-t':'You are on a phone — great for Step 4!',
     't-mob-d':'Flashing the board (Steps 1–3) requires Chrome or Edge on a computer with a USB data cable. Once flashed, return here on your phone to finish Wi-Fi setup.',
     't-mob-copy':'Copy link to open on PC','t-mob-go':'Already flashed → Go to Step 4',
