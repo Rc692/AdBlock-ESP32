@@ -5,6 +5,9 @@
 #include <WebServer.h>
 #include <LittleFS.h>
 #include <algorithm>
+#if defined(DAUMBLOCK_ENABLE_OTA)
+#include <Update.h>
+#endif
 #include "config.h"
 #include "stats.h"
 #include "hash_engine.h"
@@ -23,6 +26,12 @@ extern void enforceSafeOutboundDns();
 // Cybersecurity: Login brute-force rate limiter (5 failures -> 60s cooldown)
 static uint8_t gLoginFailures = 0;
 static uint32_t gLoginLockUntilMs = 0;
+#if defined(DAUMBLOCK_ENABLE_OTA)
+static bool gOtaUploadAuthorized = false;
+static bool gOtaUploadStarted = false;
+static bool gOtaUploadSucceeded = false;
+static char gOtaUploadError[128] = {0};
+#endif
 
 inline void addSecurityHeaders() {
   gWebServer.sendHeader("X-Frame-Options", "DENY");
@@ -119,6 +128,11 @@ inline void handleApiStatus() {
   out += "\"accountCreated\":" + String(gConfig.accountCreated ? "true" : "false") + ",";
   out += "\"wifiConfigured\":" + String(gConfig.wifiConfigured ? "true" : "false") + ",";
   out += "\"apMode\":" + String(gApSetupMode ? "true" : "false") + ",";
+#if defined(DAUMBLOCK_ENABLE_OTA)
+  out += "\"otaSupported\":true,";
+#else
+  out += "\"otaSupported\":false,";
+#endif
   out += "\"authenticated\":" + String(isAuthenticatedRequest() ? "true" : "false") + ",";
   out += "\"ip\":\"" + ipStr + "\",";
   out += "\"resetReason\":" + String((int)esp_reset_reason()) + ",";
@@ -899,6 +913,82 @@ inline void handleFactoryReset() {
   sendJsonOk();
 }
 
+#if defined(DAUMBLOCK_ENABLE_OTA)
+inline void handleFirmwareUploadChunk() {
+  HTTPUpload &upload = gWebServer.upload();
+  if (upload.status == UPLOAD_FILE_START) {
+    gOtaUploadAuthorized = false;
+    gOtaUploadStarted = false;
+    gOtaUploadSucceeded = false;
+    gOtaUploadError[0] = '\0';
+
+    if (!gWebServer.hasHeader("X-Requested-With") ||
+        gWebServer.header("X-Requested-With") != "DaUmBlock") {
+      safeStrCopy(gOtaUploadError, "Requisição bloqueada pela proteção CSRF", sizeof(gOtaUploadError));
+      return;
+    }
+    if (!isAuthenticatedRequest()) {
+      safeStrCopy(gOtaUploadError, "Sessão expirada. Entre novamente.", sizeof(gOtaUploadError));
+      return;
+    }
+
+    String filename = upload.filename;
+    filename.toLowerCase();
+    if (!filename.endsWith(".bin")) {
+      safeStrCopy(gOtaUploadError, "Selecione um arquivo de firmware .bin", sizeof(gOtaUploadError));
+      return;
+    }
+
+    gOtaUploadAuthorized = true;
+    if (!Update.begin(UPDATE_SIZE_UNKNOWN, U_FLASH)) {
+      safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
+      return;
+    }
+    gOtaUploadStarted = true;
+  } else if (upload.status == UPLOAD_FILE_WRITE) {
+    if (!gOtaUploadAuthorized || !gOtaUploadStarted || gOtaUploadError[0] != '\0') return;
+    if (Update.write(upload.buf, upload.currentSize) != upload.currentSize) {
+      safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
+      Update.abort();
+      gOtaUploadStarted = false;
+    }
+  } else if (upload.status == UPLOAD_FILE_END) {
+    if (!gOtaUploadAuthorized || !gOtaUploadStarted || gOtaUploadError[0] != '\0') return;
+    if (!Update.end()) {
+      safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
+      gOtaUploadStarted = false;
+      return;
+    }
+    gOtaUploadStarted = false;
+    gOtaUploadSucceeded = true;
+  } else if (upload.status == UPLOAD_FILE_ABORTED) {
+    if (gOtaUploadStarted) Update.abort();
+    gOtaUploadStarted = false;
+    safeStrCopy(gOtaUploadError, "Envio do firmware interrompido", sizeof(gOtaUploadError));
+  }
+}
+
+inline void handleFirmwareUploadComplete() {
+  if (!isAuthenticatedRequest()) {
+    sendJsonErr(401, "Sessão expirada. Entre novamente.");
+    return;
+  }
+  if (!requireCsrfHeader()) return;
+  if (gOtaUploadError[0] != '\0') {
+    sendJsonErr(400, gOtaUploadError);
+    return;
+  }
+  if (!gOtaUploadSucceeded) {
+    sendJsonErr(400, "Firmware incompleto ou inválido; o sistema atual foi mantido.");
+    return;
+  }
+
+  sendJsonOk("\"restarting\":true");
+  gPendingReboot = true;
+  gPendingRebootMs = millis() + 1500UL;
+}
+#endif
+
 inline void handleNotFound() {
   if (gApSetupMode) {
     gWebServer.sendHeader("Location", "http://192.168.4.1/", true);
@@ -960,6 +1050,9 @@ inline void setupWebServerRoutes() {
   gWebServer.on("/api/system/reset-stats", HTTP_POST, handleResetStats);
   gWebServer.on("/api/system/reboot", HTTP_POST, handleReboot);
   gWebServer.on("/api/system/factory-reset", HTTP_POST, handleFactoryReset);
+#if defined(DAUMBLOCK_ENABLE_OTA)
+  gWebServer.on("/api/system/firmware", HTTP_POST, handleFirmwareUploadComplete, handleFirmwareUploadChunk);
+#endif
 
   gWebServer.onNotFound(handleNotFound);
   gWebServer.begin();

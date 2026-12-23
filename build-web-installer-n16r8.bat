@@ -6,7 +6,7 @@ set "CLI=%ProgramFiles%\Arduino IDE\resources\app\lib\backend\resources\arduino-
 if not exist "%CLI%" set "CLI=%LOCALAPPDATA%\Programs\Arduino IDE\resources\app\lib\backend\resources\arduino-cli.exe"
 if not exist "%CLI%" (
   echo ERROR: arduino-cli.exe not found. Install Arduino IDE 2.x first.
-  pause
+  if not defined DAUMBLOCK_NO_PAUSE pause
   exit /b 1
 )
 
@@ -14,7 +14,7 @@ set "CORE_PARTITIONS="
 for /d %%V in ("%LOCALAPPDATA%\Arduino15\packages\esp32\hardware\esp32\*") do if exist "%%V\tools\partitions\boot_app0.bin" set "CORE_PARTITIONS=%%V\tools\partitions\"
 if not defined CORE_PARTITIONS (
   echo ERROR: ESP32 Arduino core partition directory not found.
-  pause
+  if not defined DAUMBLOCK_NO_PAUSE pause
   exit /b 1
 )
 
@@ -34,7 +34,7 @@ copy /Y "%~dp0partitions_n16r8.csv" "%STAGE_DIR%\partitions.csv" >nul
 if errorlevel 1 goto :fail
 
 REM N16R8 uses Quad SPI flash and Octal PSRAM.
-"%CLI%" compile --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=no_ota,PSRAM=opi" --build-property "upload.maximum_size=3145728" --build-property "compiler.c.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --build-property "compiler.cpp.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --output-dir "%OUT_DIR%" "%STAGE_DIR%"
+"%CLI%" compile --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=no_ota,PSRAM=opi" --build-property "upload.maximum_size=1572864" --build-property "compiler.c.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --build-property "compiler.cpp.extra_flags=-DDAUMBLOCK_ENABLE_OTA -ffile-prefix-map=%USERPROFILE%=." --output-dir "%OUT_DIR%" "%STAGE_DIR%"
 if errorlevel 1 goto :fail
 
 set "BOOT_APP0="
@@ -50,13 +50,13 @@ if errorlevel 1 goto :fail
 echo.
 echo [OK] Experimental S3 N16R8 binaries written to %TARGET_DIR%\
 call :cleanup
-pause
+if not defined DAUMBLOCK_NO_PAUSE pause
 exit /b 0
 
 :fail
 echo ERROR: N16R8 build failed. Existing published firmware was not changed.
 call :cleanup
-pause
+if not defined DAUMBLOCK_NO_PAUSE pause
 exit /b 1
 
 :cleanup

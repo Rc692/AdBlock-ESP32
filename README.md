@@ -30,6 +30,7 @@
 DáUmBlock supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://rc692.github.io/DaUmBlock/) automatically detects your chip and flashes the right firmware:
 
 > **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM):** choose the dedicated N16R8 installer option on the Web Installer page.
+> The N16R8 v3.3.0 installer prepares dual OTA slots. After this one-time USB installation, later firmware builds can be uploaded from **Settings → Account & System → System Update**. Keep the USB installer available for recovery; N16R8 OTA images must be smaller than 1.5 MB.
 
 | Chip Family | Example Boards | BOOT Button (Factory Reset 5s) | Default Status LED |
 | :--- | :--- | :--- | :--- |

@@ -13,7 +13,7 @@
  * Required Arduino IDE settings:
  *   - Board: Any ESP32 / ESP32-C3 / ESP32-S2 / ESP32-S3 / ESP32-C6 (>= 4MB Flash)
  *   - USB CDC On Boot: Enabled (for native USB chips: C3 / S2 / S3 / C6)
- *   - Partition Scheme: No OTA (2MB APP/2MB SPIFFS)
+ *   - Generic builds: No OTA. ESP32-S3 N16R8 build uses dual 1.5MB OTA slots.
  * ============================================================================
  */
 
@@ -24,6 +24,9 @@
 #include <ESPmDNS.h>
 #include <time.h>
 #include <esp_task_wdt.h>
+#if defined(DAUMBLOCK_ENABLE_OTA)
+#include <esp_ota_ops.h>
+#endif
 
 #include "config.h"
 #include "stats.h"
@@ -267,6 +270,16 @@ void setup() {
   }
 
   setupWebServerRoutes();
+#if defined(DAUMBLOCK_ENABLE_OTA)
+  const esp_partition_t *runningPartition = esp_ota_get_running_partition();
+  esp_ota_img_states_t otaState;
+  if (runningPartition &&
+      esp_ota_get_state_partition(runningPartition, &otaState) == ESP_OK &&
+      otaState == ESP_OTA_IMG_PENDING_VERIFY) {
+    esp_err_t result = esp_ota_mark_app_valid_cancel_rollback();
+    Serial.printf("[OTA] Boot validation result: %d\n", (int)result);
+  }
+#endif
   setLed(false);
 }
 

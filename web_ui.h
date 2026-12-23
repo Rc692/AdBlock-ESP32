@@ -922,6 +922,24 @@ details.adv[open] summary{margin-bottom:12px}
           </div>
         </div>
 
+        <div id="ota-card" class="card hidden">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Atualização do Sistema (OTA)</div>
+              <div class="card-sub">Envie o arquivo .bin compilado para ESP32-S3 N16R8. A versão atual fica preservada até a nova iniciar corretamente.</div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="ota-file">Firmware DáUmBlock (.bin)</label>
+            <input id="ota-file" type="file" accept=".bin,application/octet-stream">
+          </div>
+          <progress id="ota-progress" class="hidden" max="100" value="0" style="width:100%;height:12px;margin-bottom:10px"></progress>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button id="ota-upload-btn" class="btn btn-primary" onclick="confirmAction('Atualizar firmware?','Não desligue a placa durante o envio. Ela reiniciará ao concluir.',uploadFirmware)">Enviar e Atualizar</button>
+            <span id="ota-status" class="card-sub" role="status" aria-live="polite">Escolha o .bin N16R8 gerado pelo build do projeto.</span>
+          </div>
+        </div>
+
         <!-- Sub: Como Configurar -->
         <div id="cfg-guide" class="card hidden">
           <div class="card-head">
@@ -1091,6 +1109,7 @@ const FALLBACK_CATALOG = [
 
 let gState = {
   ip:'', hostname:'daumblock',
+  otaSupported:false,
   dashData:null, chartMode:'24h',
   queryLog:[], blockedLog:[], logView:'all',
   rulesData:null, appFilter:'all',
@@ -1148,6 +1167,58 @@ async function api(url, opts={}){
   return data;
 }
 
+function uploadFirmware(){
+  const file = $('ota-file').files[0];
+  if(!file){
+    $('ota-status').textContent = 'Escolha primeiro o arquivo .bin do firmware N16R8.';
+    return;
+  }
+  if(!file.name.toLowerCase().endsWith('.bin') || file.size === 0 || file.size > 1.5 * 1024 * 1024){
+    $('ota-status').textContent = 'Arquivo inválido. Selecione um .bin N16R8 de até 1,5 MB.';
+    return;
+  }
+
+  const button = $('ota-upload-btn');
+  const progress = $('ota-progress');
+  const status = $('ota-status');
+  button.disabled = true;
+  progress.value = 0;
+  progress.classList.remove('hidden');
+  status.textContent = 'Enviando firmware; não desligue a placa.';
+
+  const request = new XMLHttpRequest();
+  request.open('POST', '/api/system/firmware');
+  request.withCredentials = true;
+  request.setRequestHeader('X-Requested-With', 'DaUmBlock');
+  request.upload.onprogress = (event)=>{
+    if(event.lengthComputable){
+      progress.value = Math.round((event.loaded / event.total) * 100);
+      status.textContent = `Enviando firmware: ${progress.value}%`;
+    }
+  };
+  request.onload = ()=>{
+    let result = {};
+    try{ result = JSON.parse(request.responseText); }catch(e){}
+    if(request.status === 401){
+      showLogin();
+      return;
+    }
+    if(request.status >= 200 && request.status < 300 && result.ok){
+      status.textContent = 'Firmware validado. A placa está reiniciando; aguarde até um minuto.';
+    } else {
+      status.textContent = result.error || 'Falha ao atualizar. O firmware atual foi mantido.';
+      button.disabled = false;
+    }
+  };
+  request.onerror = ()=>{
+    status.textContent = 'Conexão interrompida. Aguarde e confira se a placa voltou ao painel.';
+    button.disabled = false;
+  };
+  const body = new FormData();
+  body.append('firmware', file, file.name);
+  request.send(body);
+}
+
 // ==================== INIT NAV & SELECTS ====================
 function initChrome(){
   $('sb-nav').innerHTML = NAV_ITEMS.map(n=>`<button class="sb-item" data-tab="${n.id}" onclick="switchTab('${n.id}')">${n.icon}<span>${n.label}</span></button>`).join('');
@@ -1165,6 +1236,8 @@ async function boot(){
     const st = await api('/api/status');
     gState.ip = st.ip || '';
     gState.hostname = st.hostname || 'daumblock';
+    gState.otaSupported = !!st.otaSupported;
+    $('ota-card').classList.toggle('hidden', !gState.otaSupported || gState.cfgSub !== 'sys');
     if(!st.accountCreated){ showSetup(1); }
     else if(!st.wifiConfigured){ if(!st.authenticated) showLogin(); else showSetup(2); }
     else if(!st.authenticated){ showLogin(); }
@@ -1294,6 +1367,7 @@ function switchTab(tab){
 
 function setCfgSub(sub){
   gState.cfgSub = sub;
+  $('ota-card').classList.toggle('hidden', !gState.otaSupported || sub !== 'sys');
   ['dns','net','data','sys','guide'].forEach(s=>{
     $('cs-'+s).classList.toggle('active', s===sub);
     $('cfg-'+s).classList.toggle('hidden', s!==sub);
