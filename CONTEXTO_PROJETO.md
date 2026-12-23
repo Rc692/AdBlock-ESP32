@@ -6,11 +6,14 @@
 
 O objetivo é utilizar o projeto original DáUmBlock como base para construir uma versão otimizada para o hardware ESP32-S3 N16R8.
 
-Repositório oficial:
+Repositório original usado como base:
 https://github.com/celobytes/DaUmBlock
 
+Repositório deste fork:
+https://github.com/Rc692/DaUmBlock
+
 Instalador Web:
-https://celobytes.github.io/DaUmBlock/
+https://rc692.github.io/DaUmBlock/
 
 A intenção é transformar o ESP32 em um servidor DNS dedicado à filtragem de domínios, anúncios, rastreadores e conteúdo indesejado.
 

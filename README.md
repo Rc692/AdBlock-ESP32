@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <a href="https://celobytes.github.io/DaUmBlock/"><strong>Open 1-Click Web Installer</strong></a> &bull;
+  <a href="https://rc692.github.io/DaUmBlock/"><strong>Open 1-Click Web Installer</strong></a> &bull;
   <a href="#hardware-compatibility">Compatibility</a> &bull;
   <a href="#4-step-guided-setup-no-coding-required">4-Step Setup</a> &bull;
   <a href="#troubleshooting">Troubleshooting</a> &bull;
@@ -20,14 +20,14 @@
 
 ## One-Click Web Installer (Computer + Phone)
 
-- **Steps 1–3 (Computer):** Flash the firmware directly from **Google Chrome** or **Microsoft Edge** at **https://celobytes.github.io/DaUmBlock/** — no Arduino IDE, no Python, and no programming needed.
+- **Steps 1–3 (Computer):** Flash the firmware directly from **Google Chrome** or **Microsoft Edge** at **https://rc692.github.io/DaUmBlock/** — no Arduino IDE, no Python, and no programming needed.
 - **Step 4 (Phone or PC):** Configure your home Wi-Fi in seconds right from your smartphone.
 
 ---
 
 ## Hardware Compatibility
 
-DáUmBlock supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://celobytes.github.io/DaUmBlock/) automatically detects your chip and flashes the right firmware:
+DáUmBlock supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://rc692.github.io/DaUmBlock/) automatically detects your chip and flashes the right firmware:
 
 | Chip Family | Example Boards | BOOT Button (Factory Reset 5s) | Default Status LED |
 | :--- | :--- | :--- | :--- |
@@ -60,7 +60,7 @@ Example board reference (**ESP32-C3 Super Mini**):
 Plug your **ESP32** board into your computer using a **USB data cable** *(thin charge-only cables will not show a serial port)*.
 
 ### Step 2 — Select the Serial Port
-Open **https://celobytes.github.io/DaUmBlock/** in Chrome or Edge, click **Install DáUmBlock now**, and select the port that appears when you plug in the board — usually **`USB JTAG/serial debug unit`** (ESP32-C3/S3/C6) or **`CP210x` / `CH340`** (classic ESP32 DevKit):
+Open **https://rc692.github.io/DaUmBlock/** in Chrome or Edge, click **Install DáUmBlock now**, and select the port that appears when you plug in the board — usually **`USB JTAG/serial debug unit`** (ESP32-C3/S3/C6) or **`CP210x` / `CH340`** (classic ESP32 DevKit):
 
 <p align="center">
   <img src="docs/assets/port-picker-win.svg" alt="Selecting the ESP32-C3 COM Port in Browser" width="420" />
@@ -92,7 +92,7 @@ Click **Connect** → **Install DáUmBlock** and wait about **15 seconds** until
 
 ## Step 5 — How to Configure DNS (Router, Windows, Android, iPhone & Smart TV)
 
-> Tip: You can also use the **interactive IP generator** inside the [Web Installer page](https://celobytes.github.io/DaUmBlock/#dns-guide-section).
+> Tip: You can also use the **interactive IP generator** inside the [Web Installer page](https://rc692.github.io/DaUmBlock/#dns-guide-section).
 
 Replace `192.168.1.53` below with the IP address assigned to your DáUmBlock (**DNS Port 53**):
 
