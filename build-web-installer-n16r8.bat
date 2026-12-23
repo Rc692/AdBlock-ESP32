@@ -31,8 +31,8 @@ copy /Y "%~dp0*.h" "%STAGE_DIR%\" >nul
 copy /Y "%~dp0partitions_n16r8.csv" "%STAGE_DIR%\partitions.csv" >nul
 if errorlevel 1 goto :fail
 
-REM OPI Flash/PSRAM is the expected profile for ESP32-S3 N16R8 modules.
-"%CLI%" compile --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashMode=opi,FlashSize=16M,PartitionScheme=no_ota,PSRAM=opi" --build-property "upload.maximum_size=3145728" --build-property "compiler.c.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --build-property "compiler.cpp.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --output-dir "%OUT_DIR%" "%STAGE_DIR%"
+REM N16R8 uses Quad SPI flash and Octal PSRAM.
+"%CLI%" compile --fqbn "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashMode=dio,FlashSize=16M,PartitionScheme=no_ota,PSRAM=opi" --build-property "upload.maximum_size=3145728" --build-property "compiler.c.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --build-property "compiler.cpp.extra_flags=-ffile-prefix-map=%USERPROFILE%=." --output-dir "%OUT_DIR%" "%STAGE_DIR%"
 if errorlevel 1 goto :fail
 
 set "BOOT_APP0="
