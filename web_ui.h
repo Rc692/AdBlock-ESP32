@@ -1,7 +1,7 @@
 ﻿#pragma once
 #include <Arduino.h>
 
-// AdBlock-ESP32 — Green (#70ac76) & White Web UI with Embedded Logos & AdGuard Filter Catalog
+// AdBlock-ESP32 — Dark security dashboard with green accents and AdGuard Filter Catalog
 static const char WEB_UI_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -11,27 +11,28 @@ static const char WEB_UI_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <link rel="icon" type="image/png" href="/logo-icon.png">
 <style>
 :root{
-  --bg:#f4faf4;
-  --surface:#ffffff;
-  --surface-2:#f8fcf8;
-  --border:#d8ebd9;
-  --border-strong:#b5d8b7;
-  --primary:#5a9660;
-  --primary-light:#70ac76;
-  --primary-soft:#e7f4e8;
-  --primary-hover:#4b8050;
-  --text:#1f2933;
-  --muted:#5f6f65;
-  --danger:#d64545;
-  --danger-soft:#fdecec;
-  --success:#2f855a;
-  --success-soft:#e3f6ea;
-  --warn:#c47a13;
-  --warn-soft:#fef4e0;
-  --purple:#6d5bd0;
-  --purple-soft:#efecfc;
+  color-scheme:dark;
+  --bg:#0b1210;
+  --surface:#121c19;
+  --surface-2:#18231f;
+  --border:#293a32;
+  --border-strong:#3b5b48;
+  --primary:#75e69a;
+  --primary-light:#45cf78;
+  --primary-soft:#193526;
+  --primary-hover:#9af1b4;
+  --text:#e8f1eb;
+  --muted:#a0b0a6;
+  --danger:#ff8585;
+  --danger-soft:#3b2224;
+  --success:#75e6a0;
+  --success-soft:#19372a;
+  --warn:#ffd078;
+  --warn-soft:#3b3020;
+  --purple:#b6a8ff;
+  --purple-soft:#2d2945;
   --radius:16px;
-  --shadow:0 4px 20px rgba(74,128,79,.08);
+  --shadow:0 10px 30px rgba(0,0,0,.18);
   --sidebar-w:248px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
@@ -270,6 +271,78 @@ details.adv[open] summary{margin-bottom:12px}
 
 #toast{position:fixed;top:18px;right:20px;z-index:99;background:#1f2933;color:#fff;padding:12px 18px;border-radius:12px;font-size:13px;font-weight:600;box-shadow:0 10px 30px rgba(0,0,0,.22);opacity:0;transform:translateY(-10px);transition:.25s all;pointer-events:none;max-width:360px}
 #toast.show{opacity:1;transform:translateY(0)}
+
+/* Dark security dashboard */
+body{background:radial-gradient(ellipse at 50% -20%,#163122 0%,var(--bg) 48%);background-attachment:fixed}
+.sidebar,.mobile-bar,.bottom-nav{background:rgba(18,28,25,.96);border-color:var(--border);backdrop-filter:blur(16px)}
+.sidebar{box-shadow:10px 0 30px rgba(0,0,0,.12)}
+.sb-brand{border-color:var(--border)}
+.sb-brand img,.mobile-bar img,.brand-logo-img{background:#f8faf8;border-radius:10px;padding:5px}
+.sb-item:hover,.btn-ghost:hover{background:#20352a}
+.sb-item.active{background:linear-gradient(100deg,#1d3b2a,#193126);color:var(--primary)}
+.sb-ip-box{background:var(--surface-2);border-color:var(--border)}
+.sb-ip-box:hover{background:#20352a}
+.container{max-width:1280px;padding-top:30px}
+.card{border-color:var(--border);box-shadow:var(--shadow)}
+.card:hover{border-color:#365343}
+.hero-card{background:linear-gradient(115deg,#173526 0%,#14221c 55%,#121c19 100%);border-color:#355b43;box-shadow:0 14px 36px rgba(0,0,0,.2)}
+.hero-card.paused{background:linear-gradient(115deg,#382e1c,#1f211b);border-color:#6c5428}
+.hero-card.off{background:linear-gradient(115deg,#392326,#211a1c);border-color:#704044}
+.hero-shield{background:var(--surface-2);border-color:var(--border-strong)}
+.btn-primary{background:linear-gradient(135deg,#55d982,#2eae62);color:#07130b;box-shadow:0 5px 18px rgba(69,207,120,.18)}
+.btn-primary:hover{filter:brightness(1.08)}
+.btn-outline{background:var(--surface-2);color:var(--primary);border-color:var(--border-strong)}
+.btn-outline:hover{background:#20352a}
+.btn-danger{background:var(--danger-soft);color:var(--danger);border-color:#704044}
+.btn-success{background:var(--success-soft);color:var(--success);border-color:#315c43}
+input[type=text],input[type=password],input[type=number],input[type=url],select,textarea{background:#101916;border-color:var(--border);color:var(--text)}
+input::placeholder,textarea::placeholder{color:#75877b}
+input:focus,select:focus,textarea:focus{border-color:var(--primary-light);box-shadow:0 0 0 3px rgba(69,207,120,.16)}
+.auth-wrap{background:radial-gradient(circle at top right,#173526 0%,#0b1210 58%,#101916 100%)}
+.auth-card,.modal-box{background:var(--surface);border-color:var(--border);box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.step-pill,.wifi-list,.guide-step,.seg-opt,.log-mcard,.details.adv,.cat-list,.ipick{background:var(--surface-2);border-color:var(--border)}
+.step-pill.active,.seg-opt.active,.ipick.active{background:var(--primary-soft);border-color:var(--primary-light);color:var(--primary)}
+.step-pill.done{background:var(--success-soft);border-color:#386b4b;color:var(--success)}
+.seg-opt:hover{background:#20352a}
+.wifi-item{border-color:var(--border)}
+.wifi-item:hover,.wifi-item.selected{background:#203b2b}
+.kpi-icon{background:var(--primary-soft);color:var(--primary)}
+.subtabs{background:var(--surface-2);border-color:var(--border)}
+.subtab.active{background:var(--primary-light);color:#07130b}
+.rank-track,.prog-track{background:#26372e}
+.rank-fill,.prog-fill{background:linear-gradient(90deg,#75e69a,#38b96c)}
+.rank-fill.red{background:linear-gradient(90deg,#ff9b9b,#e05252)}
+th{background:var(--surface-2);border-color:var(--border)}
+td{border-color:var(--border)}
+tr:hover td{background:#192720}
+.dev-card,.cat-item{background:var(--surface);border-color:var(--border)}
+.svc-card{background:var(--surface-2);border-color:var(--border)}
+.svc-card.blocked{background:#2b1d20;border-color:#704044}
+.svc-card.privacy{background:#17291f;border-color:var(--border-strong)}
+.banner{background:var(--primary-soft);border-color:var(--border-strong);color:#c7f1d2}
+.banner.warn{background:var(--warn-soft);border-color:#6c5428;color:#ffe2a5}
+.banner.err{background:var(--danger-soft);border-color:#704044;color:#ffc1c1}
+.banner.ok{background:var(--success-soft);border-color:#315c43;color:#b9f2ce}
+.code-pill{background:#080d0b;color:#a5e0ab}
+.float-sync,#toast{background:#20352a;border:1px solid #3b5b48}
+.table-wrap{border-radius:12px}
+button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:900px){
+  .mobile-bar{box-shadow:0 8px 24px rgba(0,0,0,.18)}
+  .bottom-nav{box-shadow:0 -8px 24px rgba(0,0,0,.24)}
+}
+@media(max-width:600px){
+  .container{padding:16px 12px calc(100px + env(safe-area-inset-bottom))}
+  .hero-card{padding:18px}
+  .hero-left{min-width:0}
+  .hero-title{font-size:18px}
+  .card{padding:16px}
+  .page-title{font-size:20px}
+  #toast{left:12px;right:12px;top:12px;max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
