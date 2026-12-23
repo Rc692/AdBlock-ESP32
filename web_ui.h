@@ -626,6 +626,10 @@ details.adv[open] summary{margin-bottom:12px}
             <div class="guide-step" style="margin:0"><div class="card-sub">Tamanho Compactado vs Original</div><div style="font-size:16px;font-weight:800;color:var(--success)" id="hl-size">0 KB</div></div>
             <div class="guide-step" style="margin:0"><div class="card-sub">Espaço Livre na Flash</div><div style="font-size:16px;font-weight:800" id="hl-flash">-</div></div>
           </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap">
+            <div id="sync-status" class="card-sub" role="status" aria-live="polite">Nenhuma lista sincronizada ainda.</div>
+            <button id="sync-now-btn" class="btn btn-outline btn-sm" onclick="triggerSyncNow()">Sincronizar listas agora</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1688,6 +1692,9 @@ async function loadLists(){
   $('hl-size').textContent = `${fmtBytes(hb)} (original ~${fmtBytes(d.estRawBytes||0)})`;
   $('hl-flash').textContent = `${fmtBytes(d.fsFree)} livres de ${fmtBytes(d.fsTotal)}`;
   $('sync-schedule').value = String(d.autoUpdateMode||0);
+  $('sync-status').textContent = d.totalHashes > 0
+    ? `Bloqueio por listas ativo: ${fmtNum(d.totalHashes)} hashes carregados.`
+    : 'Nenhum hash carregado. Inicie uma sincronização para ativar o bloqueio por listas.';
 
   const tb = $('lists-body'); tb.innerHTML = '';
   (d.lists||[]).forEach((l,i)=>{
@@ -1706,6 +1713,7 @@ async function loadLists(){
     tr.querySelector('button').onclick = ()=>confirmAction('Excluir lista?', `Remover "${l.name}"?`, ()=>deleteList(i));
     tb.appendChild(tr);
   });
+  pollSyncStatus();
 }
 async function toggleList(idx, en){
   await api('/api/lists/toggle',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`idx=${idx}&enabled=${en?1:0}`});
@@ -1729,7 +1737,16 @@ async function saveSyncSchedule(){
   toast('Agendamento salvo');
 }
 async function triggerSyncNow(){
-  await api('/api/sync/start',{method:'POST'});
+  const button = $('sync-now-btn');
+  button.disabled = true;
+  $('sync-status').textContent = 'Solicitando sincronização...';
+  const result = await api('/api/sync/start',{method:'POST'});
+  if(!result.ok){
+    button.disabled = false;
+    $('sync-status').textContent = result.error || 'Não foi possível iniciar a sincronização.';
+    return;
+  }
+  gState.wasSyncing = true;
   pollSyncStatus();
 }
 async function pollSyncStatus(){
@@ -1737,13 +1754,22 @@ async function pollSyncStatus(){
     const s = await api('/api/sync/status');
     if(s.running){
       gState.wasSyncing = true;
+      $('sync-now-btn').disabled = true;
+      const currentList = s.currentListName ? `Lista: ${s.currentListName}. ` : '';
+      $('sync-status').textContent = `${currentList}${fmtNum(s.linesParsed)} linhas lidas; ${fmtNum(s.uniqueHashes)} hashes encontrados. ${s.message||''}`;
       clearTimeout(gState.syncTimer);
       gState.syncTimer = setTimeout(pollSyncStatus, 3000);
     } else {
+      $('sync-now-btn').disabled = false;
       if(gState.wasSyncing){
         gState.wasSyncing = false;
+        $('sync-status').textContent = s.hadError
+          ? `Sincronização terminou com erro: ${s.message||'verifique a conexão e o status das listas.'}`
+          : `Sincronização concluída: ${fmtNum(s.uniqueHashes)} hashes encontrados.`;
         loadDashboard();
         if(gState.currentTab==='privacy') loadLists();
+      } else if(s.hadError){
+        $('sync-status').textContent = `Última sincronização com erro: ${s.message||'verifique a conexão e o status das listas.'}`;
       }
     }
   }catch(e){}

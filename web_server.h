@@ -610,6 +610,7 @@ inline void handleSyncStatus() {
   out += "\"flashLimit\":" + String(s.flashLimitReached ? "true" : "false") + ",";
   out += "\"phase\":" + String(s.phase) + ",";
   out += "\"currentListIdx\":" + String(s.currentListIdx) + ",";
+  out += "\"currentListName\":\""; appendJsonEscaped(out, s.currentListName); out += "\",";
   out += "\"totalEnabledLists\":" + String(s.totalEnabledLists) + ",";
   out += "\"linesParsed\":" + String(s.linesParsed) + ",";
   out += "\"hashesCollected\":" + String(s.hashesCollected) + ",";
