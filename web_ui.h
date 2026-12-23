@@ -584,6 +584,20 @@ details.adv[open] summary{margin-bottom:12px}
         <div class="card">
           <div class="card-head">
             <div>
+              <div class="card-title">Testar se um domínio será bloqueado</div>
+              <div class="card-sub">Use apenas o domínio, sem https:// ou páginas específicas.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <input id="filter-test-domain" type="text" placeholder="Ex: facebook.com" style="max-width:360px">
+            <button class="btn btn-outline" onclick="testFilterDomain()">Testar bloqueio</button>
+          </div>
+          <div id="filter-test-result" class="card-sub" style="margin-top:10px" role="status" aria-live="polite"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
               <div class="card-title">Sites, Aplicativos e Jogos</div>
               <div class="card-sub">Restrinja o acesso a aplicativos, redes e jogos específicos com efeito imediato em toda a casa</div>
             </div>
@@ -1731,6 +1745,19 @@ async function toggleMask(group, bit, en, hasGithubList){
   toast(en ? 'Bloqueio ativado imediatamente!' : 'Bloqueio desativado');
   if(hasGithubList) pollSyncStatus();
   loadRules();
+}
+
+async function testFilterDomain(){
+  const input = $('filter-test-domain');
+  const result = $('filter-test-result');
+  const domain = input.value.trim();
+  if(!domain){ result.textContent = 'Digite um domínio para testar.'; return; }
+  const r = await api('/api/filters/check?domain='+encodeURIComponent(domain));
+  if(!r.domain){ result.textContent = r.error || 'Não foi possível testar o domínio.'; return; }
+  if(!r.protectionActive){ result.textContent = `${r.domain}: proteção pausada ou desligada.`; return; }
+  result.textContent = r.blocked
+    ? `${r.domain}: será bloqueado (${r.reason}).`
+    : `${r.domain}: será permitido (${r.reason}).`;
 }
 
 function renderRuleList(elId, cntId, arr, type){

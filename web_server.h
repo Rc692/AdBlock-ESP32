@@ -634,6 +634,37 @@ inline void handleSyncStatus() {
   gWebServer.send(200, "application/json", out);
 }
 
+inline void handleFilterCheck() {
+  if (!requireAuth()) return;
+  String domain = gWebServer.arg("domain");
+  char normalized[128];
+  if (!normalizeDomain(domain.c_str(), normalized, sizeof(normalized))) {
+    sendJsonErr(400, "Dominio invalido");
+    return;
+  }
+
+  uint8_t result = gHashEngine.checkDomain(normalized);
+  const char *reason = "permitido";
+  bool blocked = false;
+  if (result == QS_BLOCKED_CUSTOM || result == QS_BLOCKED_CATEGORY || result == QS_BLOCKED_APP ||
+      result == QS_BLOCKED_BEDTIME || result == QS_BLOCKED_NATIVE) {
+    blocked = true;
+  }
+  if (result == QS_WHITELISTED) reason = "permitido pela lista de excecoes";
+  else if (result == QS_BLOCKED_CUSTOM) reason = "bloqueio manual";
+  else if (result == QS_BLOCKED_CATEGORY) reason = "categoria bloqueada";
+  else if (result == QS_BLOCKED_APP) reason = "site ou aplicativo bloqueado";
+  else if (result == QS_BLOCKED_BEDTIME) reason = "pausa de horario";
+  else if (result == QS_BLOCKED_NATIVE) reason = "rastreador nativo";
+
+  String out = "{\"domain\":\""; appendJsonEscaped(out, normalized);
+  out += "\",\"blocked\":" + String(blocked ? "true" : "false");
+  out += ",\"reason\":\""; appendJsonEscaped(out, reason);
+  out += "\",\"protectionActive\":" + String(gDnsServer.isProtectionActiveNow() ? "true" : "false") + "}";
+  addSecurityHeaders();
+  gWebServer.send(200, "application/json", out);
+}
+
 inline void handleGetRules() {
   if (!requireAuth()) return;
   addSecurityHeaders();
@@ -1036,6 +1067,7 @@ inline void setupWebServerRoutes() {
   gWebServer.on("/api/rules", HTTP_GET, handleGetRules);
   gWebServer.on("/api/parental", HTTP_POST, handleSaveParental);
   gWebServer.on("/api/filters/toggle", HTTP_POST, handleFilterToggle);
+  gWebServer.on("/api/filters/check", HTTP_GET, handleFilterCheck);
   gWebServer.on("/api/rules/add", HTTP_POST, handleRuleAdd);
   gWebServer.on("/api/rules/remove", HTTP_POST, handleRuleRemove);
 
