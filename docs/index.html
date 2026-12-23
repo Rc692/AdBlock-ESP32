@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>DáUmBlock — Instalador Web ESP32 / Web Installer</title>
+<title>AdBlock-ESP32 — Instalador Web ESP32 / Web Installer</title>
 <link rel="icon" type="image/png" href="assets/logo-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -278,10 +278,10 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
 <header class="topbar">
   <div class="topbar-in">
     <div class="topbar-left">
-      <img src="assets/logo-full.png" alt="DáUmBlock">
+      <img src="assets/logo-full.png" alt="AdBlock-ESP32">
     </div>
     <div class="topbar-right">
-      <a class="gh-link" href="https://github.com/Rc692/DaUmBlock" target="_blank" rel="noopener">
+      <a class="gh-link" href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
         <span id="t-gh-btn">Ver no GitHub</span>
       </a>
@@ -296,7 +296,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
 <main class="wrap">
   <!-- HERO: CLEAN & CENTERED ABOVE THE FOLD -->
   <section class="hero">
-    <img src="assets/logo-full.png" alt="DáUmBlock" class="hero-logo">
+    <img src="assets/logo-full.png" alt="AdBlock-ESP32" class="hero-logo">
     <h1 id="t-hero-title">Bloqueie anúncios na casa toda com 1 clique</h1>
     <p class="hero-desc" id="t-hero-sub">Instale em qualquer placa da família ESP32 (com Wi-Fi e 4 MB+ de Flash) direto pelo navegador em menos de 1 minuto — grava no computador via USB e configura o Wi-Fi pelo celular.</p>
 
@@ -325,7 +325,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
       <esp-web-install-button id="esp-installer" manifest="manifest.json">
         <button slot="activate" class="install-btn" onclick="onInstallClicked()">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          <span id="t-install-label">Instalar DáUmBlock agora (via USB no PC)</span>
+          <span id="t-install-label">Instalar AdBlock-ESP32 agora (via USB no PC)</span>
         </button>
 
         <!-- Friendly Mobile Experience -->
@@ -333,7 +333,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
           <strong id="t-mob-t">Você está no celular — perfeito para o Passo 4!</strong>
           <p id="t-mob-d">A gravação na placa (Passos 1 a 3) precisa ser feita no Chrome ou Edge em um computador com cabo USB. Depois de gravar, você volta aqui no celular para configurar o Wi-Fi.</p>
           <div class="mob-actions">
-            <button type="button" class="btn-soft" onclick="copyText('https://rc692.github.io/DaUmBlock/')" id="t-mob-copy">Copiar link para abrir no PC</button>
+            <button type="button" class="btn-soft" onclick="copyText('https://rc692.github.io/AdBlock-ESP32/')" id="t-mob-copy">Copiar link para abrir no PC</button>
             <a class="btn-primary-sm" href="#step4-section" id="t-mob-go">Já gravei → Ir para o Passo 4</a>
           </div>
         </span>
@@ -442,7 +442,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
     <div class="mini-steps">
       <div class="ms-card">
         <h3 id="t-m1-t">4.1 Conecte no Wi-Fi da placa</h3>
-        <p id="t-m1-d">Abra o Wi-Fi do celular e entre na rede <span class="copy-wrap"><span class="code">DáUmBlock-Setup</span><button type="button" class="copy-btn" onclick="copyText('DáUmBlock-Setup')" data-copy-lbl>Copiar</button></span>. Ela não pede senha inicial.</p>
+        <p id="t-m1-d">Abra o Wi-Fi do celular e entre na rede <span class="copy-wrap"><span class="code">AdBlock-ESP32-Setup</span><button type="button" class="copy-btn" onclick="copyText('AdBlock-ESP32-Setup')" data-copy-lbl>Copiar</button></span>. Ela não pede senha inicial.</p>
       </div>
       <div class="ms-card">
         <h3 id="t-m2-t">4.2 Abra o endereço no navegador</h3>
@@ -454,23 +454,23 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
       </div>
       <div class="ms-card">
         <h3 id="t-m4-t">4.4 Ative na casa inteira (DNS Porta 53)</h3>
-        <p id="t-m4-d">Anote o IP final do DáUmBlock e coloque esse número como <strong>DNS Primário (Porta 53)</strong> no seu roteador (ou direto no Wi-Fi do celular/PC/TV).</p>
+        <p id="t-m4-d">Anote o IP final do AdBlock-ESP32 e coloque esse número como <strong>DNS Primário (Porta 53)</strong> no seu roteador (ou direto no Wi-Fi do celular/PC/TV).</p>
       </div>
     </div>
 
     <div class="ip-fixo-box">
       <strong id="t-ipf-t">Por que é muito importante ativar o IP Fixo (Estático)?</strong>
-      <p id="t-ipf-d">No modo automático (DHCP), se faltar luz ou o roteador reiniciar ele pode entregar outro IP para o ESP32 — e os aparelhos da casa perdem o DNS até você reconfigurar tudo. Com o <strong>IP Fixo ativado</strong>, o DáUmBlock mantém sempre o mesmo endereço (como <span class="code">192.168.1.53</span>) rodando 24/7 sem falhas.</p>
+      <p id="t-ipf-d">No modo automático (DHCP), se faltar luz ou o roteador reiniciar ele pode entregar outro IP para o ESP32 — e os aparelhos da casa perdem o DNS até você reconfigurar tudo. Com o <strong>IP Fixo ativado</strong>, o AdBlock-ESP32 mantém sempre o mesmo endereço (como <span class="code">192.168.1.53</span>) rodando 24/7 sem falhas.</p>
     </div>
   </section>
 
   <!-- STEP 5: INTERACTIVE DNS SETUP GUIDE (ROUTER / WINDOWS / ANDROID / IPHONE / SMART TV) -->
   <section class="card" id="dns-guide-section">
     <div class="card-title" id="t-dg-title">Passo 5: Ative o bloqueio nos aparelhos (Guia Interativo)</div>
-    <p class="card-sub" id="t-dg-sub">Digite o IP que apareceu no painel do DáUmBlock e escolha onde você quer configurar (se colocar no Roteador, já protege a casa inteira de uma vez):</p>
+    <p class="card-sub" id="t-dg-sub">Digite o IP que apareceu no painel do AdBlock-ESP32 e escolha onde você quer configurar (se colocar no Roteador, já protege a casa inteira de uma vez):</p>
 
     <div class="ip-toolbar">
-      <label for="dns-ip-input" id="t-dg-iplbl">Seu IP do DáUmBlock (Porta 53):</label>
+      <label for="dns-ip-input" id="t-dg-iplbl">Seu IP do AdBlock-ESP32 (Porta 53):</label>
       <div class="ip-input-row">
         <input id="dns-ip-input" class="ip-input" type="text" value="192.168.1.53" placeholder="192.168.1.53" oninput="updateDynIp()">
         <button type="button" class="copy-btn" style="min-height:42px;padding:8px 14px;font-size:13.5px" onclick="copyDynIp()" id="t-dg-copy">Copiar IP</button>
@@ -516,7 +516,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
         <li><span class="ds-n">2</span><span id="t-da-2">Toque em <strong>Opções avançadas</strong> e mude <strong>Configurações de IP</strong> de <em>DHCP</em> para <strong>Estático</strong>.</span></li>
         <li><span class="ds-n">3</span><span id="t-da-3">Role até <strong>DNS 1</strong>, apague o número antigo e digite <span class="code dyn-ip">192.168.1.53</span>. Apague o <strong>DNS 2</strong> (ou repita <span class="code dyn-ip">192.168.1.53</span>) e toque em <strong>Salvar</strong>.</span></li>
       </ol>
-      <div class="dns-tip" id="t-da-tip"><strong>Importante no Android:</strong> vá em <em>Configurações → Rede e Internet → DNS Privado</em> e deixe em <strong>Desativado</strong> (ou Automático). Se estiver configurado para outro provedor (ex.: dns.google), o celular ignora o DáUmBlock.</div>
+      <div class="dns-tip" id="t-da-tip"><strong>Importante no Android:</strong> vá em <em>Configurações → Rede e Internet → DNS Privado</em> e deixe em <strong>Desativado</strong> (ou Automático). Se estiver configurado para outro provedor (ex.: dns.google), o celular ignora o AdBlock-ESP32.</div>
     </div>
 
     <!-- Pane: iOS -->
@@ -538,16 +538,16 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
         <li><span class="ds-n">2</span><span id="t-dt-2">Mude <strong>Configuração DNS</strong> de <em>Obter automaticamente</em> para <strong>Digitar manualmente</strong>.</span></li>
         <li><span class="ds-n">3</span><span id="t-dt-3">Digite <span class="code dyn-ip">192.168.1.53</span> e confirme em <strong>OK / Salvar</strong>.</span></li>
       </ol>
-      <div class="dns-tip" id="t-dt-tip"><strong>Dica:</strong> na aba <em>Privacidade &amp; Listas</em> do painel do DáUmBlock, você também pode ligar o filtro <strong>Smart TVs (LG / Roku / Samsung)</strong> para bloquear anúncios da tela inicial da TV!</div>
+      <div class="dns-tip" id="t-dt-tip"><strong>Dica:</strong> na aba <em>Privacidade &amp; Listas</em> do painel do AdBlock-ESP32, você também pode ligar o filtro <strong>Smart TVs (LG / Roku / Samsung)</strong> para bloquear anúncios da tela inicial da TV!</div>
     </div>
 
     <div class="test-strip">
-      <span id="t-dg-test">Acesse o painel de controle do DáUmBlock pelo navegador para ver os bloqueios ao vivo:</span>
+      <span id="t-dg-test">Acesse o painel de controle do AdBlock-ESP32 pelo navegador para ver os bloqueios ao vivo:</span>
       <span class="copy-wrap">
         <span class="code" id="panel-url-chip">http://192.168.1.53</span>
         <button type="button" class="copy-btn" onclick="copyText('http://' + getCurIp())" data-copy-lbl>Copiar</button>
-        <span class="code">http://daumblock.local</span>
-        <button type="button" class="copy-btn" onclick="copyText('http://daumblock.local')" data-copy-lbl>Copiar</button>
+        <span class="code">http://adblock-esp32.local</span>
+        <button type="button" class="copy-btn" onclick="copyText('http://adblock-esp32.local')" data-copy-lbl>Copiar</button>
       </span>
     </div>
   </section>
@@ -563,11 +563,11 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
         </div>
         <div class="faq-item">
           <strong id="t-q2">Não consigo abrir http://192.168.4.1 pelo celular</strong>
-          <p id="t-a2">Desative o 4G/5G temporariamente enquanto estiver no Wi-Fi <span class="code">DáUmBlock-Setup</span> e confira se digitou <span class="code">http://</span> (sem "s") antes de <span class="code">192.168.4.1</span>.</p>
+          <p id="t-a2">Desative o 4G/5G temporariamente enquanto estiver no Wi-Fi <span class="code">AdBlock-ESP32-Setup</span> e confira se digitou <span class="code">http://</span> (sem "s") antes de <span class="code">192.168.4.1</span>.</p>
         </div>
         <div class="faq-item">
           <strong id="t-q3">Esqueci a senha, errei o IP fixo ou troquei de roteador (Reset)</strong>
-          <p id="t-a3">Com o ESP32 ligado na energia, segure o botão físico <strong>BOOT</strong> por <strong>5 segundos</strong> até o LED piscar rápido. Ele apaga tudo e volta limpo para o Wi-Fi <span class="code">DáUmBlock-Setup</span>.</p>
+          <p id="t-a3">Com o ESP32 ligado na energia, segure o botão físico <strong>BOOT</strong> por <strong>5 segundos</strong> até o LED piscar rápido. Ele apaga tudo e volta limpo para o Wi-Fi <span class="code">AdBlock-ESP32-Setup</span>.</p>
         </div>
       </div>
     </div>
@@ -575,7 +575,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
 
   <!-- COLLAPSIBLE FEATURES & SPECS -->
   <details class="acc">
-    <summary id="t-feat-sum">O que vem no DáUmBlock &amp; detalhes técnicos</summary>
+    <summary id="t-feat-sum">O que vem no AdBlock-ESP32 &amp; detalhes técnicos</summary>
     <div class="acc-body">
       <div class="feat-grid">
         <div class="feat-card"><h4 id="t-f1-t">Motor de Hash 64-bit</h4><p id="t-f1-d">Converte listas oficiais do AdGuard Home e GitHub em hashes de 8 bytes com Bloom Filter de 16 KB na RAM — bloqueio instantâneo com atualização incremental em segundo plano.</p></div>
@@ -588,7 +588,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
     </div>
   </details>
 
-  <footer>DáUmBlock &bull; Open-Source Multi-Board ESP32 DNS AdBlocker &bull; Powered by ESP Web Tools</footer>
+  <footer>AdBlock-ESP32 &bull; Open-Source Multi-Board ESP32 DNS AdBlocker &bull; Powered by ESP Web Tools</footer>
 </main>
 
 <div id="toast" class="toast">Copiado!</div>
@@ -602,14 +602,14 @@ const STATES = {
     wait:   { cls:'st-wait',   step:1, badge:'Aguardando conexão:',          desc:'Conecte o cabo USB de dados no computador e clique no botão verde acima.' },
     detect: { cls:'st-detect', step:2, badge:'Placa detectada:',             desc:'Escolha a porta USB da placa (USB JTAG/serial, CP210x ou CH340) na janela e clique em Conectar.' },
     flash:  { cls:'st-flash',  step:3, badge:'Gravando firmware...',         desc:'Mantenha o cabo firme e aguarde ~15 segundos sem fechar esta aba.' },
-    done:   { cls:'st-done',   step:4, badge:'Instalação concluída!',        desc:'Conecte seu celular no Wi-Fi "DáUmBlock-Setup", abra http://192.168.4.1 e ative o IP Fixo.' },
+    done:   { cls:'st-done',   step:4, badge:'Instalação concluída!',        desc:'Conecte seu celular no Wi-Fi "AdBlock-ESP32-Setup", abra http://192.168.4.1 e ative o IP Fixo.' },
     err:    { cls:'st-err',    step:2, badge:'Não foi possível abrir a porta:', desc:'Feche Arduino IDE / Monitor Serial, troque para outro cabo USB de dados e confira o Gerenciador de Dispositivos.' }
   },
   en: {
     wait:   { cls:'st-wait',   step:1, badge:'Waiting for connection:',      desc:'Plug a USB data cable into your computer and click the green button above.' },
     detect: { cls:'st-detect', step:2, badge:'Board detected:',              desc:'Select your board USB port (USB JTAG/serial, CP210x, or CH340) in the popup and click Connect.' },
     flash:  { cls:'st-flash',  step:3, badge:'Flashing firmware...',         desc:'Keep the USB cable steady and wait ~15 seconds without closing this tab.' },
-    done:   { cls:'st-done',   step:4, badge:'Installation complete!',       desc:'Join "DáUmBlock-Setup" Wi-Fi on your phone, open http://192.168.4.1, and enable Static IP.' },
+    done:   { cls:'st-done',   step:4, badge:'Installation complete!',       desc:'Join "AdBlock-ESP32-Setup" Wi-Fi on your phone, open http://192.168.4.1, and enable Static IP.' },
     err:    { cls:'st-err',    step:2, badge:'Could not open serial port:',  desc:'Close Arduino IDE / Serial Monitor, try a different USB data cable, and check Device Manager.' }
   }
 };
@@ -623,7 +623,7 @@ const I18N = {
     't-f2-step':'Selecione a porta','t-f2-next':'USB / CP210x / CH340',
     't-f3-step':'Grave o firmware','t-f3-next':'~15 segundos',
     't-f4-step':'Configure o Wi-Fi','t-f4-next':'Pelo celular',
-    't-install-label':'Instalar DáUmBlock agora (via USB no PC)',
+    't-install-label':'Instalar AdBlock-ESP32 agora (via USB no PC)',
     't-n16r8-note':'ESP32-S3 N16R8: use o instalador específico abaixo, não o instalador geral.',
     't-n16r8-label':'Instalar para ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)',
     't-mob-t':'Você está no celular — perfeito para o Passo 4!',
@@ -648,18 +648,18 @@ const I18N = {
     't-step4-title':'Passo 4: Configure o Wi-Fi pelo celular',
     't-step4-sub':'Terminou de gravar no computador? Agora você pode até ligar o ESP32 em uma tomada USB comum e terminar tudo pelo celular:',
     't-m1-t':'4.1 Conecte no Wi-Fi da placa',
-    't-m1-d':'Abra o Wi-Fi do celular e entre na rede <span class="copy-wrap"><span class="code">DáUmBlock-Setup</span><button type="button" class="copy-btn" onclick="copyText(\'DáUmBlock-Setup\')" data-copy-lbl>Copiar</button></span>. Ela não pede senha inicial.',
+    't-m1-d':'Abra o Wi-Fi do celular e entre na rede <span class="copy-wrap"><span class="code">AdBlock-ESP32-Setup</span><button type="button" class="copy-btn" onclick="copyText(\'AdBlock-ESP32-Setup\')" data-copy-lbl>Copiar</button></span>. Ela não pede senha inicial.',
     't-m2-t':'4.2 Abra o endereço no navegador',
     't-m2-d':'No Chrome ou Safari, abra <span class="copy-wrap"><span class="code">http://192.168.4.1</span><button type="button" class="copy-btn" onclick="copyText(\'http://192.168.4.1\')" data-copy-lbl>Copiar</button></span> (porta HTTP padrão <strong>80</strong>) e crie seu usuário e senha.',
     't-m3-t':'4.3 Escolha o Wi-Fi da casa + IP Fixo',
     't-m3-d':'Escolha seu Wi-Fi <strong>2.4 GHz</strong> (ESP32 não enxerga 5 GHz), digite a senha e ative <strong>Usar IP Fixo (Estático)</strong> — ex.: <span class="copy-wrap"><span class="code">192.168.1.53</span><button type="button" class="copy-btn" onclick="copyText(\'192.168.1.53\')" data-copy-lbl>Copiar</button></span>.',
     't-m4-t':'4.4 Ative na casa inteira (DNS Porta 53)',
-    't-m4-d':'Anote o IP final do DáUmBlock e coloque esse número como <strong>DNS Primário (Porta 53)</strong> no seu roteador (ou direto no Wi-Fi do celular/PC/TV).',
+    't-m4-d':'Anote o IP final do AdBlock-ESP32 e coloque esse número como <strong>DNS Primário (Porta 53)</strong> no seu roteador (ou direto no Wi-Fi do celular/PC/TV).',
     't-ipf-t':'Por que é muito importante ativar o IP Fixo (Estático)?',
-    't-ipf-d':'No modo automático (DHCP), se faltar luz ou o roteador reiniciar ele pode entregar outro IP para o ESP32 — e os aparelhos da casa perdem o DNS até você reconfigurar tudo. Com o <strong>IP Fixo ativado</strong>, o DáUmBlock mantém sempre o mesmo endereço (como <span class="code">192.168.1.53</span>) rodando 24/7 sem falhas.',
+    't-ipf-d':'No modo automático (DHCP), se faltar luz ou o roteador reiniciar ele pode entregar outro IP para o ESP32 — e os aparelhos da casa perdem o DNS até você reconfigurar tudo. Com o <strong>IP Fixo ativado</strong>, o AdBlock-ESP32 mantém sempre o mesmo endereço (como <span class="code">192.168.1.53</span>) rodando 24/7 sem falhas.',
     't-dg-title':'Passo 5: Ative o bloqueio nos aparelhos (Guia Interativo)',
-    't-dg-sub':'Digite o IP que apareceu no painel do DáUmBlock e escolha onde você quer configurar (se colocar no Roteador, já protege a casa inteira de uma vez):',
-    't-dg-iplbl':'Seu IP do DáUmBlock (Porta 53):',
+    't-dg-sub':'Digite o IP que apareceu no painel do AdBlock-ESP32 e escolha onde você quer configurar (se colocar no Roteador, já protege a casa inteira de uma vez):',
+    't-dg-iplbl':'Seu IP do AdBlock-ESP32 (Porta 53):',
     't-dg-copy':'Copiar IP',
     'dt-router':'Roteador (Casa Toda)','dt-windows':'Windows 10 / 11','dt-android':'Android','dt-ios':'iPhone / iPad','dt-tv':'Smart TV',
     't-dr-h':'Configurar no Roteador (protege todos os celulares, PCs e TVs automaticamente)',
@@ -677,7 +677,7 @@ const I18N = {
     't-da-1':'Abra <strong>Configurações → Wi-Fi</strong>, toque na engrenagem ao lado da sua rede Wi-Fi e depois no ícone de <strong>lápis (Editar)</strong>.',
     't-da-2':'Toque em <strong>Opções avançadas</strong> e mude <strong>Configurações de IP</strong> de <em>DHCP</em> para <strong>Estático</strong>.',
     't-da-3':'Role até <strong>DNS 1</strong>, apague o número antigo e digite <span class="code dyn-ip">192.168.1.53</span>. Apague o <strong>DNS 2</strong> (ou repita <span class="code dyn-ip">192.168.1.53</span>) e toque em <strong>Salvar</strong>.',
-    't-da-tip':'<strong>Importante no Android:</strong> vá em <em>Configurações → Rede e Internet → DNS Privado</em> e deixe em <strong>Desativado</strong> (ou Automático). Se estiver configurado para outro provedor (ex.: dns.google), o celular ignora o DáUmBlock.',
+    't-da-tip':'<strong>Importante no Android:</strong> vá em <em>Configurações → Rede e Internet → DNS Privado</em> e deixe em <strong>Desativado</strong> (ou Automático). Se estiver configurado para outro provedor (ex.: dns.google), o celular ignora o AdBlock-ESP32.',
     't-di-h':'Configurar no iPhone / iPad (iOS)',
     't-di-1':'Abra <strong>Ajustes → Wi-Fi</strong> e toque no ícone azul <strong>(i)</strong> ao lado da rede da sua casa.',
     't-di-2':'Role até <strong>Configurar DNS</strong> e mude de <em>Automático</em> para <strong>Manual</strong>.',
@@ -687,13 +687,13 @@ const I18N = {
     't-dt-1':'Abra <strong>Configurações → Geral → Rede → Status da Rede → Configurações IP</strong> (o nome varia pouco entre marcas).',
     't-dt-2':'Mude <strong>Configuração DNS</strong> de <em>Obter automaticamente</em> para <strong>Digitar manualmente</strong>.',
     't-dt-3':'Digite <span class="code dyn-ip">192.168.1.53</span> e confirme em <strong>OK / Salvar</strong>.',
-    't-dt-tip':'<strong>Dica:</strong> na aba <em>Privacidade &amp; Listas</em> do painel do DáUmBlock, você também pode ligar o filtro <strong>Smart TVs (LG / Roku / Samsung)</strong> para bloquear anúncios da tela inicial da TV!',
-    't-dg-test':'Acesse o painel de controle do DáUmBlock pelo navegador para ver os bloqueios ao vivo:',
+    't-dt-tip':'<strong>Dica:</strong> na aba <em>Privacidade &amp; Listas</em> do painel do AdBlock-ESP32, você também pode ligar o filtro <strong>Smart TVs (LG / Roku / Samsung)</strong> para bloquear anúncios da tela inicial da TV!',
+    't-dg-test':'Acesse o painel de controle do AdBlock-ESP32 pelo navegador para ver os bloqueios ao vivo:',
     't-faq-sum':'Solução de problemas (BOOT / RST, cabo USB e reset de fábrica)',
     't-q1':'A porta não aparece ou falha na hora de conectar (Modo BOOT/RST)','t-a1':'1) Use um cabo USB de dados (cabos só de carga não transferem dados). 2) Feche o Arduino IDE ou qualquer Monitor Serial aberto. 3) Se ainda falhar ao conectar, segure o botão <strong>BOOT</strong>, dê um toque rápido em <strong>RST</strong>, solte <strong>RST</strong> e depois solte <strong>BOOT</strong> — e clique em Instalar novamente.',
-    't-q2':'Não consigo abrir http://192.168.4.1 pelo celular','t-a2':'Desative o 4G/5G temporariamente enquanto estiver no Wi-Fi <span class="code">DáUmBlock-Setup</span> e confira se digitou <span class="code">http://</span> (sem "s") antes de <span class="code">192.168.4.1</span>.',
-    't-q3':'Esqueci a senha, errei o IP fixo ou troquei de roteador (Reset)','t-a3':'Com o ESP32 ligado na energia, segure o botão físico <strong>BOOT</strong> por <strong>5 segundos</strong> até o LED piscar rápido. Ele apaga tudo e volta limpo para o Wi-Fi <span class="code">DáUmBlock-Setup</span>.',
-    't-feat-sum':'O que vem no DáUmBlock &amp; detalhes técnicos',
+    't-q2':'Não consigo abrir http://192.168.4.1 pelo celular','t-a2':'Desative o 4G/5G temporariamente enquanto estiver no Wi-Fi <span class="code">AdBlock-ESP32-Setup</span> e confira se digitou <span class="code">http://</span> (sem "s") antes de <span class="code">192.168.4.1</span>.',
+    't-q3':'Esqueci a senha, errei o IP fixo ou troquei de roteador (Reset)','t-a3':'Com o ESP32 ligado na energia, segure o botão físico <strong>BOOT</strong> por <strong>5 segundos</strong> até o LED piscar rápido. Ele apaga tudo e volta limpo para o Wi-Fi <span class="code">AdBlock-ESP32-Setup</span>.',
+    't-feat-sum':'O que vem no AdBlock-ESP32 &amp; detalhes técnicos',
     't-f1-t':'Motor de Hash 64-bit','t-f1-d':'Converte listas oficiais do AdGuard Home e GitHub em hashes de 8 bytes com Bloom Filter de 16 KB na RAM — bloqueio instantâneo com atualização incremental em segundo plano.',
     't-f2-t':'DNS Privado (DoH)','t-f2-d':'Consultas criptografadas via HTTPS (AdGuard DNS / Quad9 ou servidor personalizado) protegendo a privacidade da rede doméstica.',
     't-f3-t':'Controle Parental','t-f3-d':'YouTube Modo Restrito (Estrito/Moderado), SafeSearch forçado, Horário de Dormir, categorias (Adulto, Apostas, Namoro) e bloqueio de 20 Apps/Jogos em 1 clique.',
@@ -704,12 +704,12 @@ const I18N = {
   en: {
     't-gh-btn':'View on GitHub',
     't-hero-title':'Block ads across your entire home in 1 click',
-    't-hero-sub':'Install DáUmBlock on any ESP32 family board (with Wi-Fi and 4 MB+ Flash) right from your browser in under 1 minute — flashes via PC USB and configures Wi-Fi from your phone.',
+    't-hero-sub':'Install AdBlock-ESP32 on any ESP32 family board (with Wi-Fi and 4 MB+ Flash) right from your browser in under 1 minute — flashes via PC USB and configures Wi-Fi from your phone.',
     't-f1-step':'Connect board','t-f1-next':'USB cable to PC',
     't-f2-step':'Select port','t-f2-next':'USB / CP210x / CH340',
     't-f3-step':'Flash firmware','t-f3-next':'~15 seconds',
     't-f4-step':'Setup Wi-Fi','t-f4-next':'From phone',
-    't-install-label':'Install DáUmBlock now (via PC USB)',
+    't-install-label':'Install AdBlock-ESP32 now (via PC USB)',
     't-n16r8-note':'ESP32-S3 N16R8: use the dedicated installer below, not the general installer.',
     't-n16r8-label':'Install for ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)',
     't-mob-t':'You are on a phone — great for Step 4!',
@@ -734,18 +734,18 @@ const I18N = {
     't-step4-title':'Step 4: Set up Wi-Fi from your phone',
     't-step4-sub':'Finished flashing on your computer? You can now plug the ESP32 into any USB wall adapter and complete setup from your phone:',
     't-m1-t':'4.1 Join the ESP32 Wi-Fi',
-    't-m1-d':'Open Wi-Fi on your phone and connect to <span class="copy-wrap"><span class="code">DáUmBlock-Setup</span><button type="button" class="copy-btn" onclick="copyText(\'DáUmBlock-Setup\')" data-copy-lbl>Copy</button></span> (no initial password).',
+    't-m1-d':'Open Wi-Fi on your phone and connect to <span class="copy-wrap"><span class="code">AdBlock-ESP32-Setup</span><button type="button" class="copy-btn" onclick="copyText(\'AdBlock-ESP32-Setup\')" data-copy-lbl>Copy</button></span> (no initial password).',
     't-m2-t':'4.2 Open the setup address',
     't-m2-d':'In Chrome or Safari, go to <span class="copy-wrap"><span class="code">http://192.168.4.1</span><button type="button" class="copy-btn" onclick="copyText(\'http://192.168.4.1\')" data-copy-lbl>Copy</button></span> (standard HTTP port <strong>80</strong>) and create your username &amp; password.',
     't-m3-t':'4.3 Pick Home Wi-Fi + Static IP',
     't-m3-d':'Select your <strong>2.4 GHz</strong> Wi-Fi (ESP32 does not see 5 GHz), enter the password, and toggle <strong>Enable Static IP</strong> — e.g. <span class="copy-wrap"><span class="code">192.168.1.53</span><button type="button" class="copy-btn" onclick="copyText(\'192.168.1.53\')" data-copy-lbl>Copy</button></span>.',
     't-m4-t':'4.4 Enable whole-home DNS (Port 53)',
-    't-m4-d':'Note DáUmBlock\'s LAN IP and set it as <strong>Primary DNS (Port 53)</strong> in your router (or directly on your phone/PC/TV Wi-Fi).',
+    't-m4-d':'Note AdBlock-ESP32\'s LAN IP and set it as <strong>Primary DNS (Port 53)</strong> in your router (or directly on your phone/PC/TV Wi-Fi).',
     't-ipf-t':'Why is enabling Static IP so important?',
-    't-ipf-d':'With automatic DHCP, a power outage or router reboot can assign a different IP to the ESP32 — breaking DNS across your home until reconfigured. With <strong>Static IP enabled</strong>, DáUmBlock always keeps the same address (such as <span class="code">192.168.1.53</span>) 24/7.',
+    't-ipf-d':'With automatic DHCP, a power outage or router reboot can assign a different IP to the ESP32 — breaking DNS across your home until reconfigured. With <strong>Static IP enabled</strong>, AdBlock-ESP32 always keeps the same address (such as <span class="code">192.168.1.53</span>) 24/7.',
     't-dg-title':'Step 5: Enable ad blocking on your devices (Interactive Guide)',
-    't-dg-sub':'Enter your DáUmBlock IP below and choose your device (setting it on your Router protects the entire home at once):',
-    't-dg-iplbl':'Your DáUmBlock IP (Port 53):',
+    't-dg-sub':'Enter your AdBlock-ESP32 IP below and choose your device (setting it on your Router protects the entire home at once):',
+    't-dg-iplbl':'Your AdBlock-ESP32 IP (Port 53):',
     't-dg-copy':'Copy IP',
     'dt-router':'Router (Whole Home)','dt-windows':'Windows 10 / 11','dt-android':'Android','dt-ios':'iPhone / iPad','dt-tv':'Smart TV',
     't-dr-h':'Router Setup (protects every phone, PC &amp; TV automatically)',
@@ -763,23 +763,23 @@ const I18N = {
     't-da-1':'Open <strong>Settings → Wi-Fi</strong>, tap the gear icon next to your Wi-Fi, then tap the <strong>pencil (Edit)</strong> icon.',
     't-da-2':'Tap <strong>Advanced options</strong> and switch <strong>IP settings</strong> from <em>DHCP</em> to <strong>Static</strong>.',
     't-da-3':'Scroll to <strong>DNS 1</strong>, enter <span class="code dyn-ip">192.168.1.53</span>, clear <strong>DNS 2</strong> (or repeat <span class="code dyn-ip">192.168.1.53</span>), and tap <strong>Save</strong>.',
-    't-da-tip':'<strong>Important on Android:</strong> go to <em>Settings → Network &amp; internet → Private DNS</em> and set it to <strong>Off</strong> (or Automatic). If locked to another DNS provider, Android ignores DáUmBlock.',
+    't-da-tip':'<strong>Important on Android:</strong> go to <em>Settings → Network &amp; internet → Private DNS</em> and set it to <strong>Off</strong> (or Automatic). If locked to another DNS provider, Android ignores AdBlock-ESP32.',
     't-di-h':'iPhone / iPad (iOS) Setup',
     't-di-1':'Open <strong>Settings → Wi-Fi</strong> and tap the blue <strong>(i)</strong> icon next to your home network.',
     't-di-2':'Scroll down to <strong>Configure DNS</strong> and switch from <em>Automatic</em> to <strong>Manual</strong>.',
     't-di-3':'Tap the red <strong>−</strong> button to remove old DNS servers, tap <strong>Add Server</strong>, type <span class="code dyn-ip">192.168.1.53</span>, and tap <strong>Save</strong>.',
-    't-di-tip':'<strong>Ready on iPhone!</strong> Apps and browsers now filter ads through DáUmBlock automatically.',
+    't-di-tip':'<strong>Ready on iPhone!</strong> Apps and browsers now filter ads through AdBlock-ESP32 automatically.',
     't-dt-h':'Smart TV Setup (Samsung / LG / Android TV)',
     't-dt-1':'Open <strong>Settings → General → Network → Network Status → IP Settings</strong> (exact wording varies slightly by brand).',
     't-dt-2':'Switch <strong>DNS Setting</strong> from <em>Get automatically</em> to <strong>Enter manually</strong>.',
     't-dt-3':'Enter <span class="code dyn-ip">192.168.1.53</span> and press <strong>OK / Save</strong>.',
-    't-dt-tip':'<strong>Tip:</strong> inside DáUmBlock\'s <em>Privacy &amp; Lists</em> tab, enable the <strong>Smart TVs (LG / Roku / Samsung)</strong> tracker filter to also block TV home-screen ads!',
-    't-dg-test':'Open the DáUmBlock dashboard in your browser to watch blocked requests live:',
+    't-dt-tip':'<strong>Tip:</strong> inside AdBlock-ESP32\'s <em>Privacy &amp; Lists</em> tab, enable the <strong>Smart TVs (LG / Roku / Samsung)</strong> tracker filter to also block TV home-screen ads!',
+    't-dg-test':'Open the AdBlock-ESP32 dashboard in your browser to watch blocked requests live:',
     't-faq-sum':'Troubleshooting (BOOT / RST, USB data cable & factory reset)',
     't-q1':'Port does not appear or fails to connect (BOOT/RST mode)','t-a1':'1) Use a USB data cable (charge-only cables cannot transfer data). 2) Close Arduino IDE or any Serial Monitor. 3) If it still fails, hold <strong>BOOT</strong>, tap <strong>RST</strong> once, release <strong>RST</strong>, then release <strong>BOOT</strong>, and click Install again.',
-    't-q2':'Cannot open http://192.168.4.1 on my phone','t-a2':'Temporarily disable mobile data (4G/5G) while connected to <span class="code">DáUmBlock-Setup</span> and make sure the address starts with <span class="code">http://</span> (no "s").',
-    't-q3':'Forgot password, wrong Static IP, or changed router (Reset)','t-a3':'While the ESP32 is powered on, hold the physical <strong>BOOT</strong> button for <strong>5 seconds</strong> until the LED blinks fast. It resets cleanly back to <span class="code">DáUmBlock-Setup</span>.',
-    't-feat-sum':'Inside DáUmBlock &amp; technical specs',
+    't-q2':'Cannot open http://192.168.4.1 on my phone','t-a2':'Temporarily disable mobile data (4G/5G) while connected to <span class="code">AdBlock-ESP32-Setup</span> and make sure the address starts with <span class="code">http://</span> (no "s").',
+    't-q3':'Forgot password, wrong Static IP, or changed router (Reset)','t-a3':'While the ESP32 is powered on, hold the physical <strong>BOOT</strong> button for <strong>5 seconds</strong> until the LED blinks fast. It resets cleanly back to <span class="code">AdBlock-ESP32-Setup</span>.',
+    't-feat-sum':'Inside AdBlock-ESP32 &amp; technical specs',
     't-f1-t':'64-bit Hash Engine','t-f1-d':'Converts official AdGuard Home and GitHub lists into 8-byte sorted hashes with a 16 KB RAM Bloom Filter — sub-millisecond lookups with automatic incremental background sync.',
     't-f2-t':'Encrypted DNS (DoH)','t-f2-d':'Encrypts upstream queries over HTTPS (AdGuard DNS / Quad9 or custom server) to protect your home network privacy.',
     't-f3-t':'Parental Controls','t-f3-d':'YouTube Restricted Mode (Moderate/Strict), forced SafeSearch, Bedtime schedule, categories (Adult, Gambling, Dating) and 20 1-click Apps &amp; Games.',

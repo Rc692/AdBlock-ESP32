@@ -1,6 +1,6 @@
-/*
+﻿/*
  * ============================================================================
- * DáUmBlock (DaUmBlock) — Multi-Board ESP32 Home DNS AdBlocker & Privacy
+ * AdBlock-ESP32 (AdBlock-ESP32) — Multi-Board ESP32 Home DNS AdBlocker & Privacy
  * ============================================================================
  * - Clean Green (#70ac76) & White Web Interface inspired by AdGuard Home
  * - Port 53 DNS Server with Encrypted DNS-over-HTTPS (DoH) Upstream
@@ -24,7 +24,7 @@
 #include <ESPmDNS.h>
 #include <time.h>
 #include <esp_task_wdt.h>
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
 #include <esp_ota_ops.h>
 #endif
 
@@ -163,7 +163,7 @@ void startSetupApMode() {
   gApSetupMode = true;
   WiFi.mode(WIFI_AP);
   WiFi.setSleep(false);
-  startSecuredSoftAp("DáUmBlock-Setup");
+  startSecuredSoftAp("AdBlock-ESP32-Setup");
   gDnsServer.begin(true, IPAddress(192, 168, 4, 1));
 }
 
@@ -188,7 +188,7 @@ void startHomeNetworkServices() {
   // Start production DNS Server on Port 53 (with DoH encrypted upstream)
   gDnsServer.begin(false);
 
-  Serial.printf("[NET] DaUmBlock online! Painel & DNS (Porta 53): http://%s\n", WiFi.localIP().toString().c_str());
+  Serial.printf("[NET] AdBlock-ESP32 online! Painel & DNS (Porta 53): http://%s\n", WiFi.localIP().toString().c_str());
   Serial.printf("[DNS] Modo: %s | Hashes: %lu | RAM livre: %lu B\n",
                 gConfig.upstreamMode == 0 ? "DoH (HTTPS Privado)" : "UDP 53",
                 (unsigned long)gHashEngine.totalHashes, (unsigned long)ESP.getFreeHeap());
@@ -233,7 +233,7 @@ bool connectStationWifi(uint32_t timeoutMs) {
 void setup() {
   Serial.begin(115200);
   delay(300);
-  Serial.printf("\n=== DaUmBlock — %s DNS AdBlock & Privacidade (reset=%d) ===\n",
+  Serial.printf("\n=== AdBlock-ESP32 — %s DNS AdBlock & Privacidade (reset=%d) ===\n",
                 ESP.getChipModel(), (int)esp_reset_reason());
 
   initStatusLed();
@@ -270,7 +270,7 @@ void setup() {
   }
 
   setupWebServerRoutes();
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
   const esp_partition_t *runningPartition = esp_ota_get_running_partition();
   esp_ota_img_states_t otaState;
   if (runningPartition &&
@@ -328,7 +328,7 @@ void maintainWifi24x7() {
     if (gConfig.recoveryApEnabled && !gRecoveryApStarted && (now - gWifiDisconnectedSinceMs > 120000UL)) {
       gRecoveryApStarted = true;
       WiFi.mode(WIFI_AP_STA);
-      startSecuredSoftAp("DáUmBlock-Recovery");
+      startSecuredSoftAp("AdBlock-ESP32-Recovery");
     }
   }
 }

@@ -1,5 +1,5 @@
-{
-  "name": "DáUmBlock — Whole-Home ESP32 DNS AdBlocker",
+﻿{
+  "name": "AdBlock-ESP32 — Whole-Home ESP32 DNS AdBlocker",
   "version": "3.2.0",
   "new_install_prompt_erase": false,
   "builds": [
@@ -9,7 +9,7 @@
         { "path": "firmware/esp32/bootloader.bin", "offset": 4096 },
         { "path": "firmware/esp32/partitions.bin", "offset": 32768 },
         { "path": "firmware/esp32/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32/daumblock.bin", "offset": 65536 }
+        { "path": "firmware/esp32/adblock-esp32.bin", "offset": 65536 }
       ]
     },
     {
@@ -18,7 +18,7 @@
         { "path": "firmware/esp32c3/bootloader.bin", "offset": 0 },
         { "path": "firmware/esp32c3/partitions.bin", "offset": 32768 },
         { "path": "firmware/esp32c3/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32c3/daumblock.bin", "offset": 65536 }
+        { "path": "firmware/esp32c3/adblock-esp32.bin", "offset": 65536 }
       ]
     },
     {
@@ -27,7 +27,7 @@
         { "path": "firmware/esp32s2/bootloader.bin", "offset": 4096 },
         { "path": "firmware/esp32s2/partitions.bin", "offset": 32768 },
         { "path": "firmware/esp32s2/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32s2/daumblock.bin", "offset": 65536 }
+        { "path": "firmware/esp32s2/adblock-esp32.bin", "offset": 65536 }
       ]
     },
     {
@@ -36,7 +36,7 @@
         { "path": "firmware/esp32s3/bootloader.bin", "offset": 0 },
         { "path": "firmware/esp32s3/partitions.bin", "offset": 32768 },
         { "path": "firmware/esp32s3/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32s3/daumblock.bin", "offset": 65536 }
+        { "path": "firmware/esp32s3/adblock-esp32.bin", "offset": 65536 }
       ]
     },
     {
@@ -45,7 +45,7 @@
         { "path": "firmware/esp32c6/bootloader.bin", "offset": 0 },
         { "path": "firmware/esp32c6/partitions.bin", "offset": 32768 },
         { "path": "firmware/esp32c6/boot_app0.bin", "offset": 57344 },
-        { "path": "firmware/esp32c6/daumblock.bin", "offset": 65536 }
+        { "path": "firmware/esp32c6/adblock-esp32.bin", "offset": 65536 }
       ]
     }
   ]

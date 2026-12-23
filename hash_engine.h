@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 
 #include <Arduino.h>
 #include <LittleFS.h>
@@ -1050,7 +1050,7 @@ private:
       http.setFollowRedirects(HTTPC_STRICT_FOLLOW_REDIRECTS);
       http.setTimeout(15000);
       http.setReuse(false);
-      http.setUserAgent("DaUmBlock-HashEngine/3.2");
+      http.setUserAgent("AdBlock-ESP32-HashEngine/3.2");
 
       bool began = false;
       if (isHttps) {

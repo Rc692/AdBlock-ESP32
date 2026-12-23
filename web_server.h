@@ -1,11 +1,11 @@
-#pragma once
+﻿#pragma once
 
 #include <Arduino.h>
 #include <WiFi.h>
 #include <WebServer.h>
 #include <LittleFS.h>
 #include <algorithm>
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
 #include <Update.h>
 #endif
 #include "config.h"
@@ -26,7 +26,7 @@ extern void enforceSafeOutboundDns();
 // Cybersecurity: Login brute-force rate limiter (5 failures -> 60s cooldown)
 static uint8_t gLoginFailures = 0;
 static uint32_t gLoginLockUntilMs = 0;
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
 static bool gOtaUploadAuthorized = false;
 static bool gOtaUploadStarted = false;
 static bool gOtaUploadSucceeded = false;
@@ -44,7 +44,7 @@ inline void addSecurityHeaders() {
 // Cybersecurity: CSRF protection via custom header required on all POST API calls
 inline bool requireCsrfHeader() {
   if (!gWebServer.hasHeader("X-Requested-With") ||
-      gWebServer.header("X-Requested-With") != "DaUmBlock") {
+      gWebServer.header("X-Requested-With") != "AdBlock-ESP32") {
     addSecurityHeaders();
     gWebServer.send(403, "application/json", "{\"ok\":false,\"error\":\"Requisicao bloqueada (protecao CSRF)\"}");
     return false;
@@ -130,7 +130,7 @@ inline void handleApiStatus() {
   out += "\"accountCreated\":" + String(gConfig.accountCreated ? "true" : "false") + ",";
   out += "\"wifiConfigured\":" + String(gConfig.wifiConfigured ? "true" : "false") + ",";
   out += "\"apMode\":" + String(gApSetupMode ? "true" : "false") + ",";
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
   out += "\"otaSupported\":true,";
 #else
   out += "\"otaSupported\":false,";
@@ -946,7 +946,7 @@ inline void handleFactoryReset() {
   sendJsonOk();
 }
 
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
 inline void handleFirmwareUploadChunk() {
   HTTPUpload &upload = gWebServer.upload();
   if (upload.status == UPLOAD_FILE_START) {
@@ -958,7 +958,7 @@ inline void handleFirmwareUploadChunk() {
     gOtaUploadError[0] = '\0';
 
     if (!gWebServer.hasHeader("X-Requested-With") ||
-        gWebServer.header("X-Requested-With") != "DaUmBlock") {
+        gWebServer.header("X-Requested-With") != "AdBlock-ESP32") {
       safeStrCopy(gOtaUploadError, "Requisição bloqueada pela proteção CSRF", sizeof(gOtaUploadError));
       return;
     }
@@ -1106,7 +1106,7 @@ inline void setupWebServerRoutes() {
   gWebServer.on("/api/system/reset-stats", HTTP_POST, handleResetStats);
   gWebServer.on("/api/system/reboot", HTTP_POST, handleReboot);
   gWebServer.on("/api/system/factory-reset", HTTP_POST, handleFactoryReset);
-#if defined(DAUMBLOCK_ENABLE_OTA)
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
   gWebServer.on("/api/system/firmware", HTTP_POST, handleFirmwareUploadComplete, handleFirmwareUploadChunk);
 #endif
 

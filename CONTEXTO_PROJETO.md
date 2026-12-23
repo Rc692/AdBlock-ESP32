@@ -1,19 +1,19 @@
-# CONTEXTO_PROJETO.md
+﻿# CONTEXTO_PROJETO.md
 
-# Projeto DáUmBlock versão otimizada — MODULO ESP32-S3 N16R8
+# Projeto AdBlock-ESP32 versão otimizada — MODULO ESP32-S3 N16R8
 
 ## 1. Objetivo do projeto
 
-O objetivo é utilizar o projeto original DáUmBlock como base para construir uma versão otimizada para o hardware ESP32-S3 N16R8.
+O objetivo é utilizar o projeto original AdBlock-ESP32 como base para construir uma versão otimizada para o hardware ESP32-S3 N16R8.
 
 Repositório original usado como base:
-https://github.com/celobytes/DaUmBlock
+https://github.com/celobytes/AdBlock-ESP32
 
 Repositório deste fork:
-https://github.com/Rc692/DaUmBlock
+https://github.com/Rc692/AdBlock-ESP32
 
 Instalador Web:
-https://rc692.github.io/DaUmBlock/
+https://rc692.github.io/AdBlock-ESP32/
 
 A intenção é transformar o ESP32 em um servidor DNS dedicado à filtragem de domínios, anúncios, rastreadores e conteúdo indesejado.
 
@@ -138,7 +138,7 @@ No OTA (2MB APP/2MB SPIFFS).
 
 A variante ESP32-S3 N16R8 usa a tabela OTA dedicada: ota_0 e ota_1 com 1.5 MB cada, otadata e o mesmo LittleFS/spiffs no mapa original. Essa variante só deve ser aplicada por uma instalação USB inicial.
 
-No painel, a atualização OTA aceita somente o binário da aplicação `docs/firmware/esp32s3-n16r8/daumblock.bin`, máximo de 1.5 MB. Não enviar bootloader, tabela de partições, boot_app0 ou binário de outro modelo/esquema pelo painel. Arquivo errado ou procedimento incorreto pode exigir reinstalação pelo USB e reconfiguração da rede/conta.
+No painel, a atualização OTA aceita somente o binário da aplicação `docs/firmware/esp32s3-n16r8/adblock-esp32.bin`, máximo de 1.5 MB. Não enviar bootloader, tabela de partições, boot_app0 ou binário de outro modelo/esquema pelo painel. Arquivo errado ou procedimento incorreto pode exigir reinstalação pelo USB e reconfiguração da rede/conta.
 
 Não alterar o esquema da variante sem analisar os requisitos de inicialização, rollback, armazenamento e compatibilidade do instalador Web.
 
@@ -255,7 +255,7 @@ Manter uma cópia original e outra de desenvolvimento.
 
 Estrutura sugerida:
 
-DaUmBlock/
+AdBlock-ESP32/
   CONTEXTO_PROJETO.md
   original/
   desenvolvimento/
@@ -318,7 +318,7 @@ Não realizar alterações nesta primeira etapa.
 
 ## 11. Objetivo final
 
-Construir uma versão estável do DáUmBlock otimizada para ESP32-S3 N16R8.
+Construir uma versão estável do AdBlock-ESP32 otimizada para ESP32-S3 N16R8.
 
 O equipamento deverá funcionar como filtro DNS independente na rede doméstica, mantendo o roteador responsável pelo roteamento.
 

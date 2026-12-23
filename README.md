@@ -1,15 +1,15 @@
-<p align="center">
-  <img src="docs/assets/logo-full.png" alt="DáUmBlock Logo" width="320" />
+﻿<p align="center">
+  <img src="docs/assets/logo-full.png" alt="AdBlock-ESP32 Logo" width="320" />
 </p>
 
-<h1 align="center">DáUmBlock — Whole-Home DNS AdBlocker on ESP32</h1>
+<h1 align="center">AdBlock-ESP32 — Whole-Home DNS AdBlocker on ESP32</h1>
 
 <p align="center">
   <strong>Turn any ESP32 board (ESP32, ESP32-C3, ESP32-S2, ESP32-S3, ESP32-C6 with Wi-Fi &amp; 4 MB+ Flash) into a 24/7 whole-home AdBlocker, Encrypted DoH DNS Server &amp; Parental Control appliance — no Raspberry Pi, no coding required.</strong>
 </p>
 
 <p align="center">
-  <a href="https://rc692.github.io/DaUmBlock/"><strong>Open 1-Click Web Installer</strong></a> &bull;
+  <a href="https://rc692.github.io/AdBlock-ESP32/"><strong>Open 1-Click Web Installer</strong></a> &bull;
   <a href="#hardware-compatibility">Compatibility</a> &bull;
   <a href="#4-step-guided-setup-no-coding-required">4-Step Setup</a> &bull;
   <a href="#troubleshooting">Troubleshooting</a> &bull;
@@ -20,18 +20,18 @@
 
 ## One-Click Web Installer (Computer + Phone)
 
-- **Steps 1–3 (Computer):** Flash the firmware directly from **Google Chrome** or **Microsoft Edge** at **https://rc692.github.io/DaUmBlock/** — no Arduino IDE, no Python, and no programming needed.
+- **Steps 1–3 (Computer):** Flash the firmware directly from **Google Chrome** or **Microsoft Edge** at **https://rc692.github.io/AdBlock-ESP32/** — no Arduino IDE, no Python, and no programming needed.
 - **Step 4 (Phone or PC):** Configure your home Wi-Fi in seconds right from your smartphone.
 
 ---
 
 ## Hardware Compatibility
 
-DáUmBlock supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://rc692.github.io/DaUmBlock/) automatically detects your chip and flashes the right firmware:
+AdBlock-ESP32 supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://rc692.github.io/AdBlock-ESP32/) automatically detects your chip and flashes the right firmware:
 
 > **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM):** choose the dedicated N16R8 installer option on the Web Installer page.
 >
-> **OTA migration and safety:** The N16R8 v3.3.0 installer prepares dual OTA slots. This migration requires one USB installation first. Later builds can be uploaded only through **Settings → Account & System → System Update** using `docs/firmware/esp32s3-n16r8/daumblock.bin`, with a maximum size of 1.5 MB.
+> **OTA migration and safety:** The N16R8 v3.3.0 installer prepares dual OTA slots. This migration requires one USB installation first. Later builds can be uploaded only through **Settings → Account & System → System Update** using `docs/firmware/esp32s3-n16r8/adblock-esp32.bin`, with a maximum size of 1.5 MB.
 >
 > **Do not upload:** `bootloader.bin`, `partitions.bin`, `boot_app0.bin`, a complete Web Installer package, an OTA image from another ESP32 model, or a bin from a different partition scheme. These files cannot replace the application image through the OTA API and may require reconfiguration or a USB recovery. Keep the dedicated USB installer available for recovery.
 
@@ -66,7 +66,7 @@ Example board reference (**ESP32-C3 Super Mini**):
 Plug your **ESP32** board into your computer using a **USB data cable** *(thin charge-only cables will not show a serial port)*.
 
 ### Step 2 — Select the Serial Port
-Open **https://rc692.github.io/DaUmBlock/** in Chrome or Edge, click **Install DáUmBlock now**, and select the port that appears when you plug in the board — usually **`USB JTAG/serial debug unit`** (ESP32-C3/S3/C6) or **`CP210x` / `CH340`** (classic ESP32 DevKit):
+Open **https://rc692.github.io/AdBlock-ESP32/** in Chrome or Edge, click **Install AdBlock-ESP32 now**, and select the port that appears when you plug in the board — usually **`USB JTAG/serial debug unit`** (ESP32-C3/S3/C6) or **`CP210x` / `CH340`** (classic ESP32 DevKit):
 
 <p align="center">
   <img src="docs/assets/port-picker-win.svg" alt="Selecting the ESP32-C3 COM Port in Browser" width="420" />
@@ -76,7 +76,7 @@ Open **https://rc692.github.io/DaUmBlock/** in Chrome or Edge, click **Install D
 - **Port failed to open?** Close Arduino IDE or any Serial Monitor, try a different USB data cable, and check Device Manager.
 
 ### Step 3 — Flash the Firmware
-Click **Connect** → **Install DáUmBlock** and wait about **15 seconds** until installation finishes.
+Click **Connect** → **Install AdBlock-ESP32** and wait about **15 seconds** until installation finishes.
 
 ### Step 4 — Configure Wi-Fi from Your Phone (or PC)
 
@@ -85,22 +85,22 @@ Click **Connect** → **Install DáUmBlock** and wait about **15 seconds** until
 </p>
 
 1. Once flashing completes, power your ESP32 (you can even plug it into a regular USB charger). Its status LED blinks slowly.
-2. On your **phone** (or PC), join the temporary Wi-Fi network named **`DáUmBlock-Setup`** *(no initial password)*.
+2. On your **phone** (or PC), join the temporary Wi-Fi network named **`AdBlock-ESP32-Setup`** *(no initial password)*.
 3. Open Chrome/Safari and type **`http://192.168.4.1`** *(uses standard HTTP port **80** — just type `http://192.168.4.1` cleanly without `https`)*.
 4. **Account:** Create your admin username and password.
 5. **Home Wi-Fi + Static IP:** Pick your **2.4 GHz** home Wi-Fi network *(ESP32 does not support 5 GHz)*, enter your router password, and **enable Static IP** (e.g., `192.168.1.53`).
-6. **Whole-Home Protection (DNS Port 53):** Note DáUmBlock's IP and set it as **Primary DNS (Port 53)** in your home router's DHCP settings (or directly on your phone, PC, or Smart TV Wi-Fi).
+6. **Whole-Home Protection (DNS Port 53):** Note AdBlock-ESP32's IP and set it as **Primary DNS (Port 53)** in your home router's DHCP settings (or directly on your phone, PC, or Smart TV Wi-Fi).
 
 > ### Why is enabling Static IP so important?
-> If you leave DHCP (automatic IP) enabled, a power outage or router reboot can give the ESP32 a different IP address — causing devices in your home to lose DNS until you reconfigure them. Enabling **Static IP** keeps DáUmBlock at the exact same address forever (e.g. `192.168.1.53`) for reliable 24/7 ad blocking.
+> If you leave DHCP (automatic IP) enabled, a power outage or router reboot can give the ESP32 a different IP address — causing devices in your home to lose DNS until you reconfigure them. Enabling **Static IP** keeps AdBlock-ESP32 at the exact same address forever (e.g. `192.168.1.53`) for reliable 24/7 ad blocking.
 
 ---
 
 ## Step 5 — How to Configure DNS (Router, Windows, Android, iPhone & Smart TV)
 
-> Tip: You can also use the **interactive IP generator** inside the [Web Installer page](https://rc692.github.io/DaUmBlock/#dns-guide-section).
+> Tip: You can also use the **interactive IP generator** inside the [Web Installer page](https://rc692.github.io/AdBlock-ESP32/#dns-guide-section).
 
-Replace `192.168.1.53` below with the IP address assigned to your DáUmBlock (**DNS Port 53**):
+Replace `192.168.1.53` below with the IP address assigned to your AdBlock-ESP32 (**DNS Port 53**):
 
 ### Option A: Router (Protects the Entire Home — Recommended)
 1. Open your router admin page in a browser (usually `http://192.168.1.1` or `http://192.168.0.1` — check the sticker under your router).
@@ -116,7 +116,7 @@ Replace `192.168.1.53` below with the IP address assigned to your DáUmBlock (**
 1. Open **Settings → Network & internet → Wi-Fi** (or **Ethernet**) → click your network **Properties**.
 2. Next to **DNS server assignment**, click **Edit**, switch to **Manual**, and turn on **IPv4**.
 3. Set **Preferred DNS** to `192.168.1.53` (leave Alternate DNS blank) and click **Save**.
-4. In Chrome/Edge (*Settings → Privacy & security → Security*), keep **Use secure DNS** set to your OS default or off so the browser does not bypass DáUmBlock.
+4. In Chrome/Edge (*Settings → Privacy & security → Security*), keep **Use secure DNS** set to your OS default or off so the browser does not bypass AdBlock-ESP32.
 
 </details>
 
@@ -158,9 +158,9 @@ Replace `192.168.1.53` below with the IP address assigned to your DáUmBlock (**
   3. Open **Windows Device Manager** (*Win + X → Device Manager → Ports (COM & LPT)*) and verify your board appears (`USB JTAG/serial debug unit`, `CP210x`, or `CH340`).
   4. **BOOT / RST Recovery Mode:** With the board plugged in, hold **BOOT**, tap **RST** (or **EN**) once, release **RST**, then release **BOOT**, and click Install again.
 - **Cannot open `http://192.168.4.1` on phone:**
-  Temporarily turn off mobile data (4G/5G) while connected to **`DáUmBlock-Setup`**, and make sure the URL starts with `http://` (not `https://`).
+  Temporarily turn off mobile data (4G/5G) while connected to **`AdBlock-ESP32-Setup`**, and make sure the URL starts with `http://` (not `https://`).
 - **Forgot password, mistyped Static IP, or changed router (Factory Reset):**
-  While the ESP32 is powered on, hold the physical **BOOT** button (`GPIO 0` on ESP32/S2/S3, `GPIO 9` on C3/C6) for **5 seconds** until the LED blinks rapidly. It resets cleanly back to **`DáUmBlock-Setup`**.
+  While the ESP32 is powered on, hold the physical **BOOT** button (`GPIO 0` on ESP32/S2/S3, `GPIO 9` on C3/C6) for **5 seconds** until the LED blinks rapidly. It resets cleanly back to **`AdBlock-ESP32-Setup`**.
 
 ---
 
