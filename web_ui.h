@@ -277,7 +277,7 @@ body{background:radial-gradient(ellipse at 50% -20%,#163122 0%,var(--bg) 48%);ba
 .sidebar,.mobile-bar,.bottom-nav{background:rgba(18,28,25,.96);border-color:var(--border);backdrop-filter:blur(16px)}
 .sidebar{box-shadow:10px 0 30px rgba(0,0,0,.12)}
 .sb-brand{border-color:var(--border)}
-.sb-brand img,.mobile-bar img,.brand-logo-img{background:#f8faf8;border-radius:10px;padding:5px}
+.sb-brand img,.mobile-bar img,.brand-logo-img{background:#000;border-radius:10px;padding:4px}
 .sb-item:hover,.btn-ghost:hover{background:#20352a}
 .sb-item.active{background:linear-gradient(100deg,#1d3b2a,#193126);color:var(--primary)}
 .sb-ip-box{background:var(--surface-2);border-color:var(--border)}
