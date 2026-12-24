@@ -1,209 +1,204 @@
 ﻿<p align="center">
-  <img src="docs/assets/logo-full.png" alt="AdBlock-ESP32 Logo" width="320" />
+  <img src="docs/assets/logo-full.png" alt="Logo do AdBlock-ESP32" width="320" />
 </p>
 
-<h1 align="center">AdBlock-ESP32 — Whole-Home DNS AdBlocker on ESP32</h1>
+<h1 align="center">AdBlock-ESP32</h1>
 
 <p align="center">
-  <strong>Turn any ESP32 board (ESP32, ESP32-C3, ESP32-S2, ESP32-S3, ESP32-C6 with Wi-Fi &amp; 4 MB+ Flash) into a 24/7 whole-home AdBlocker, Encrypted DoH DNS Server &amp; Parental Control appliance — no Raspberry Pi, no coding required.</strong>
+  <strong>Servidor DNS para proteção da rede doméstica em ESP32.</strong><br>
+  Bloqueio de anúncios, rastreadores e conteúdo indesejado com painel web e sincronização por Wi-Fi.
 </p>
 
 <p align="center">
-  <a href="https://rc692.github.io/AdBlock-ESP32/"><strong>Open 1-Click Web Installer</strong></a> &bull;
-  <a href="#hardware-compatibility">Compatibility</a> &bull;
-  <a href="#4-step-guided-setup-no-coding-required">4-Step Setup</a> &bull;
-  <a href="#troubleshooting">Troubleshooting</a> &bull;
-  <a href="#features">Features</a>
+  <a href="https://rc692.github.io/AdBlock-ESP32/"><strong>Abrir instalador web</strong></a> &bull;
+  <a href="#instalação">Instalação</a> &bull;
+  <a href="#dns-da-rede">DNS da rede</a> &bull;
+  <a href="#ota">Atualização OTA</a> &bull;
+  <a href="#recuperação">Recuperação</a>
 </p>
 
 ---
 
-## One-Click Web Installer (Computer + Phone)
+## Visão geral
 
-- **Steps 1–3 (Computer):** Flash the firmware directly from **Google Chrome** or **Microsoft Edge** at **https://rc692.github.io/AdBlock-ESP32/** — no Arduino IDE, no Python, and no programming needed.
-- **Step 4 (Phone or PC):** Configure your home Wi-Fi in seconds right from your smartphone.
+O AdBlock-ESP32 funciona como um servidor DNS local. Ele recebe consultas da rede, aplica listas e regras locais e encaminha consultas não bloqueadas para um upstream DoH.
 
----
+O projeto não precisa passar pelo DNS do provedor nem pela nuvem para fazer uma consulta: o ESP32 pode usar DNS criptografado para os provedores configurados, mas continua sendo o servidor consultado pelos aparelhos da casa.
 
-## Hardware Compatibility
+### Recursos
 
-AdBlock-ESP32 supports **any ESP32 family board with Wi-Fi and at least 4 MB of Flash** (4 MB, 8 MB, or 16 MB). The [1-Click Web Installer](https://rc692.github.io/AdBlock-ESP32/) automatically detects your chip and flashes the right firmware:
+- Bloqueio de anúncios, malware, rastreadores e categorias de conteúdo.
+- Listas AdGuard, URLHaus e outros feeds compatíveis.
+- Allowlist e blocklist personalizadas.
+- DNS sobre HTTPS, SafeSearch e controles parentais.
+- Cache DNS, estatísticas, sincronização em segundo plano e descoberta de dispositivos.
+- Painel web com login, sessão protegida e atualização OTA.
+- Wi-Fi 2,4 GHz, IP fixo e modo de recuperação quando o roteador muda.
 
-> **ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM):** choose the dedicated N16R8 installer option on the Web Installer page.
->
-> **OTA migration and safety:** The N16R8 v3.3.0 installer prepares dual OTA slots. This migration requires one USB installation first. Later builds can be uploaded only through **Settings → Account & System → System Update** using `docs/firmware/esp32s3-n16r8/adblock-esp32.bin`, with a maximum size of 1.5 MB.
->
-> **Do not upload:** `bootloader.bin`, `partitions.bin`, `boot_app0.bin`, a complete Web Installer package, an OTA image from another ESP32 model, or a bin from a different partition scheme. These files cannot replace the application image through the OTA API and may require reconfiguration or a USB recovery. Keep the dedicated USB installer available for recovery.
+> No hardware recomendado deste fork, use o perfil **ESP32-S3-WROOM-1-N16R8**, com 16 MB de Flash e 8 MB de PSRAM.
 
-| Chip Family | Example Boards | BOOT Button (Factory Reset 5s) | Default Status LED |
-| :--- | :--- | :--- | :--- |
-| **ESP32 (Classic)** | ESP32 DevKit v1, WROOM-32, NodeMCU-32S | `GPIO 0` | `GPIO 2` (Active HIGH) |
-| **ESP32-C3** | ESP32-C3 Super Mini, ESP32-C3 DevKitM | `GPIO 9` | `GPIO 8` (Active LOW) |
-| **ESP32-S2** | ESP32-S2 Mini, ESP32-S2 DevKit | `GPIO 0` | `LED_BUILTIN` / `GPIO 15` |
-| **ESP32-S3** | ESP32-S3 DevKitC, Super Mini, Zero | `GPIO 0` | `LED_BUILTIN` (RGB) |
-| **ESP32-C6** | ESP32-C6 DevKitC (Wi-Fi 6 2.4 GHz) | `GPIO 9` | `LED_BUILTIN` (RGB) |
+## Compatibilidade
 
-> **Not compatible:** ESP8266, ESP32-H2 (no Wi-Fi), or modules with only 2 MB Flash.
+| Família | Exemplos | Observação |
+| :--- | :--- | :--- |
+| ESP32 | DevKit, WROOM-32 | pelo menos 4 MB de Flash |
+| ESP32-C3 | Super Mini, DevKitM | USB nativo |
+| ESP32-S2 | Mini, DevKit | USB nativo |
+| ESP32-S3 | DevKitC, Super Mini, N16R8 | N16R8 usa instalador dedicado |
+| ESP32-C6 | DevKitC | Wi-Fi 6 2,4 GHz |
 
-Example board reference (**ESP32-C3 Super Mini**):
+Não compatível: ESP8266, ESP32-H2 sem Wi-Fi e módulos com apenas 2 MB de Flash.
 
-<p align="center">
-  <img src="docs/assets/esp32-c3-board.svg" alt="ESP32-C3 Super Mini Example Diagram" width="420" />
-</p>
+## Instalação
 
-1. **USB-C / Micro-USB port** (connects to your PC with a USB **data** cable)
-2. **2.4 GHz Wi-Fi antenna**
-3. **BOOT button** (hold 5s while powered on for Factory Reset)
-4. **RST / EN button** (reboots the board)
-5. **ESP32 / C3 / S2 / S3 / C6 chip (4 MB+ Flash)**
-6. **Status LED** (blinks on setup/sync/blocked queries)
+### 1. Instalar pelo USB
 
----
+Abra o [instalador web](https://rc692.github.io/AdBlock-ESP32/) no Chrome ou Edge.
 
-## 4-Step Guided Setup (No Coding Required)
+- Para placas comuns, use o instalador geral.
+- Para **ESP32-S3-N16R8**, use o botão específico do N16R8. Não use o instalador geral para esse modelo.
+- Conecte a placa por cabo USB com suporte a dados.
+- Selecione a porta serial correspondente e clique em instalar.
 
-### Step 1 — Connect the Board (PC)
-Plug your **ESP32** board into your computer using a **USB data cable** *(thin charge-only cables will not show a serial port)*.
+A instalação USB inicial é necessária para migrar o N16R8 para a tabela dedicada com dois slots OTA.
 
-### Step 2 — Select the Serial Port
-Open **https://rc692.github.io/AdBlock-ESP32/** in Chrome or Edge, click **Install AdBlock-ESP32 now**, and select the port that appears when you plug in the board — usually **`USB JTAG/serial debug unit`** (ESP32-C3/S3/C6) or **`CP210x` / `CH340`** (classic ESP32 DevKit):
+### 2. Conectar à rede
 
-<p align="center">
-  <img src="docs/assets/port-picker-win.svg" alt="Selecting the ESP32-C3 COM Port in Browser" width="420" />
-</p>
+Após concluir o flash:
 
-- **Not sure which port to pick?** Unplug the ESP32, click Install to see existing ports, close it, plug the ESP32 back in, and pick the **new port** that appeared (or check Windows *Device Manager → Ports (COM & LPT)*).
-- **Port failed to open?** Close Arduino IDE or any Serial Monitor, try a different USB data cable, and check Device Manager.
+1. Ligue o ESP32.
+2. Conecte o celular ao Wi-Fi `AdBlock-ESP32-Setup`.
+3. Abra `http://192.168.4.1`.
+4. Crie a conta administrativa.
+5. Selecione a rede Wi-Fi de 2,4 GHz.
+6. Informe a senha da rede.
+7. Ative **IP Fixo** e reserve o mesmo endereço no DHCP do roteador.
 
-### Step 3 — Flash the Firmware
-Click **Connect** → **Install AdBlock-ESP32** and wait about **15 seconds** until installation finishes.
+O IP fixo evita que o ESP32 mude após reinicialização ou queda de energia.
 
-### Step 4 — Configure Wi-Fi from Your Phone (or PC)
+### 3. Configurar o roteador
 
-<p align="center">
-  <img src="docs/assets/setup-phone-flow.svg" alt="Phone Wi-Fi Setup Flow" width="600" />
-</p>
+No DHCP/LAN do roteador, defina:
 
-1. Once flashing completes, power your ESP32 (you can even plug it into a regular USB charger). Its status LED blinks slowly.
-2. On your **phone** (or PC), join the temporary Wi-Fi network named **`AdBlock-ESP32-Setup`** *(no initial password)*.
-3. Open Chrome/Safari and type **`http://192.168.4.1`** *(uses standard HTTP port **80** — just type `http://192.168.4.1` cleanly without `https`)*.
-4. **Account:** Create your admin username and password.
-5. **Home Wi-Fi + Static IP:** Pick your **2.4 GHz** home Wi-Fi network *(ESP32 does not support 5 GHz)*, enter your router password, and **enable Static IP** (e.g., `192.168.1.53`).
-6. **Whole-Home Protection (DNS Port 53):** Note AdBlock-ESP32's IP and set it as **Primary DNS (Port 53)** in your home router's DHCP settings (or directly on your phone, PC, or Smart TV Wi-Fi).
+- Reserva DHCP: IP reservado para a placa.
+- DNS Primário: IP do ESP32.
+- DNS Secundário: deixe em branco ou repita o IP do ESP32.
 
-> ### Why is enabling Static IP so important?
-> If you leave DHCP (automatic IP) enabled, a power outage or router reboot can give the ESP32 a different IP address — causing devices in your home to lose DNS until you reconfigure them. Enabling **Static IP** keeps AdBlock-ESP32 at the exact same address forever (e.g. `192.168.1.53`) for reliable 24/7 ad blocking.
->
-> If a router reset changes the LAN subnet or gateway, the firmware checks the saved Static IP against the current DHCP network. If they no longer match, it keeps the device reachable on DHCP and starts the configured recovery AP; connect to it and update the network settings instead of reflashing over USB.
+Depois, renove o lease DHCP ou reinicie os aparelhos. Em DHCP centralizado, computadores cabeados também recebem o DNS do roteador.
+
+Se o roteador bloquear a alteração do DNS, configure o servidor manualmente em cada aparelho.
 
 ---
 
-## Step 5 — How to Configure DNS (Router, Windows, Android, iPhone & Smart TV)
+## DNS da rede
 
-> Tip: You can also use the **interactive IP generator** inside the [Web Installer page](https://rc692.github.io/AdBlock-ESP32/#dns-guide-section).
+Exemplo com reserva `192.168.1.5`:
 
-Replace `192.168.1.53` below with the IP address assigned to your AdBlock-ESP32 (**DNS Port 53**):
+```text
+DNS Primário: 192.168.1.5
+DNS Secundário: vazio
+```
 
-### Option A: Router (Protects the Entire Home — Recommended)
-1. Open your router admin page in a browser (usually `http://192.168.1.1` or `http://192.168.0.1` — check the sticker under your router).
-2. Go to **Network / LAN → DHCP Server** *(sometimes called LAN Settings or DHCP)*.
-3. Set **Primary DNS** to `192.168.1.53`. **Leave Secondary DNS blank** (or repeat `192.168.1.53`) so devices do not bypass ad blocking via `8.8.8.8`.
-4. Save and renew the network connection on your devices (or reboot the router). This applies to wired PCs only when the router's DHCP settings provide this DNS to its Ethernet clients.
+Substitua pelo IP efetivamente reservado à placa.
 
-> Some ISP-provided routers lock DHCP DNS settings. If yours does, configure DNS directly on your devices below:
+### Windows
 
-<details>
-<summary><strong>Windows 10 / 11</strong></summary>
+Em **Configurações → Rede e Internet → Wi-Fi ou Ethernet → Propriedades → DNS**, use modo manual e configure `192.168.1.5` como DNS preferencial. Limpe o cache com:
 
-1. Open **Settings → Network & internet → Wi-Fi** (or **Ethernet**) → click your network **Properties**.
-2. Next to **DNS server assignment**, click **Edit**, switch to **Manual**, and turn on **IPv4**.
-3. Set **Preferred DNS** to `192.168.1.53` (leave Alternate DNS blank) and click **Save**.
-4. In Chrome/Edge (*Settings → Privacy & security → Security*), turn **Use secure DNS** off or select the system provider so the browser does not bypass AdBlock-ESP32.
-5. Run `ipconfig /flushdns` in Command Prompt to clear cached DNS responses.
+```cmd
+ipconfig /flushdns
+```
 
-</details>
+Desative o DNS seguro do navegador se ele estiver configurado para outro provedor.
 
-<details>
-<summary><strong>Android</strong></summary>
+### Android
 
-1. Open **Settings → Wi-Fi**, tap the gear icon next to your Wi-Fi → **Edit (pencil)**.
-2. Tap **Advanced options** and change **IP settings** from *DHCP* to **Static**.
-3. Set **DNS 1** to `192.168.1.53`, clear **DNS 2** (or repeat `192.168.1.53`), and tap **Save**.
-4. **Important:** Open **Settings → Network & internet → Private DNS** and set it to **Off** (or Automatic), otherwise Android bypasses local DNS.
+No Wi-Fi da rede, configure o DNS 1 manualmente e desative o DNS privado. Evite modos privados fixados em `dns.google` ou similares.
 
-</details>
+### iPhone e iPad
 
-<details>
-<summary><strong>iPhone / iPad (iOS)</strong></summary>
+Em **Wi-Fi → Rede atual → Configurar DNS**, escolha manual e remova os servidores anteriores.
 
-1. Open **Settings → Wi-Fi** and tap the blue **(i)** next to your network.
-2. Scroll to **Configure DNS** and choose **Manual**.
-3. Tap the red **−** to delete existing servers, tap **Add Server**, type `192.168.1.53`, and tap **Save**.
+### Smart TV
 
-</details>
-
-<details>
-<summary><strong>Smart TV (Samsung / LG / Android TV)</strong></summary>
-
-1. Open **Settings → General → Network → Network Status → IP Settings**.
-2. Change **DNS Setting** to **Enter manually**.
-3. Type `192.168.1.53` and confirm **OK / Save**.
-
-</details>
+Em **Rede → Configurações de IP ou DNS**, configure manualmente o IP do ESP32.
 
 ---
 
-## Troubleshooting
+## OTA
 
-- **Browser says "Failed to open serial port" or board won't connect:**
-  1. Close **Arduino IDE** or any other **Serial Monitor** holding the COM port.
-  2. Switch to a verified **USB data cable** (some cables only deliver power).
-  3. Open **Windows Device Manager** (*Win + X → Device Manager → Ports (COM & LPT)*) and verify your board appears (`USB JTAG/serial debug unit`, `CP210x`, or `CH340`).
-  4. **BOOT / RST Recovery Mode:** With the board plugged in, hold **BOOT**, tap **RST** (or **EN**) once, release **RST**, then release **BOOT**, and click Install again.
-- **Cannot open `http://192.168.4.1` on phone:**
-  Temporarily turn off mobile data (4G/5G) while connected to **`AdBlock-ESP32-Setup`**, and make sure the URL starts with `http://` (not `https://`).
-- **Forgot password, mistyped Static IP, or changed router (Factory Reset):**
-  While the ESP32 is powered on, hold the physical **BOOT** button (`GPIO 0` on ESP32/S2/S3, `GPIO 9` on C3/C6) for **5 seconds** until the LED blinks rapidly. It resets cleanly back to **`AdBlock-ESP32-Setup`**.
+O perfil N16R8 usa dois slots OTA:
 
----
+- `ota_0`: 1,5 MB.
+- `ota_1`: 1,5 MB.
+- `otadata`: informações do slot ativo.
+- `spiffs`: armazenamento LittleFS preservado.
 
-## Features
+Após uma instalação USB válida, atualize somente pelo painel:
 
-- **64-bit Hash Engine + 16 KB Bloom Filter**
-  - Converts massive blocklists (Hosts, AdGuard `||domain^`, and domain lists) into compact 8-byte sorted hashes on LittleFS flash — saving ~70% storage and fitting **up to 96,000 unique blocked domains** on a 4 MB ESP32-C3 with room for incremental updates.
-  - Sub-millisecond DNS lookups using an in-RAM 16 KB Bloom Filter + 32-bucket binary search with automatic incremental per-list background sync.
-- **Official AdGuard Home Filter Catalog**
-  - Preloaded with **AdGuard DNS Filter** and **URLHaus Malware** enabled by default, plus a built-in browser for **60+ official AdGuard Home lists** (1-click add!).
-- **Encrypted DNS-over-HTTPS (DoH) Upstream**
-  - Encrypts all upstream DNS queries over HTTPS (RFC 8484) using AdGuard DNS DoH & Quad9 DoH out of the box, or enter any custom DoH URL (Cloudflare, Google, NextDNS, ControlD, etc.).
-- **Parental Controls (Whole-Home)**
-  - **YouTube Restricted Mode** (Moderate or Strict) forced at the DNS level across phones, tablets, PCs, and Smart TVs.
-  - **Forced SafeSearch** on Google and Bing.
-  - **Bedtime / Study Schedule** to automatically pause YouTube, Social Media, and Games during chosen hours.
-  - **Content Categories** (Adult/Pornography, Gambling, Dating, Social Media) and **20 1-Click Apps & Games** (TikTok, Instagram, Roblox, Fortnite, Minecraft, Free Fire, etc.).
-- **Native OS Tracker Blocking**
-  - Built-in instant protection + official **HaGeZi** feeds for Xiaomi, Samsung, Apple, Windows/Office, Smart TVs (LG/Roku), Android, and Huawei/Oppo/Vivo.
-- **Home Device Discovery & Custom Names**
-  - Automatically discovers device names on your LAN via NetBIOS, Router Reverse PTR, and mDNS — plus easy custom names and device icons (*Phone, PC, Smart TV, Console, Tablet*).
-- **Security & 24/7 Stability**
-  - Salted SHA-256 admin login with brute-force rate limiting, CSRF protection, security headers, SSRF URL checks, and LAN-only port 53 access.
-  - Anti-neighbor AP security (AP automatically turns off once connected to your router; optional WPA2 password, hidden SSID, or disabled recovery AP).
-  - Non-blocking DNS proxy with 32-entry RAM LRU cache, hardware watchdog (30s), Wi-Fi auto-reconnect, and flash-friendly 30-minute stat persistence.
+**Configurações → Conta e Sistema → Atualização do Sistema**
 
----
+Envie apenas:
 
-## Building from Source (Arduino IDE)
+```text
+docs/firmware/esp32s3-n16r8/adblock-esp32.bin
+```
 
-Zero external libraries are required — only the official **esp32 by Espressif Systems** board package.
+Não envie pelo painel:
 
-1. Open `AdBlock.ino` in **Arduino IDE** *(make sure the sketch folder is named `AdBlock` if opening directly in Arduino IDE)*.
-2. Under **Tools**, select:
-   - **Board**: Your target (`ESP32 Dev Module`, `ESP32C3 Dev Module`, `ESP32S2 Dev Module`, `ESP32S3 Dev Module`, or `ESP32C6 Dev Module`)
-   - **USB CDC On Boot**: `Enabled` *(for native-USB chips: C3 / S2 / S3 / C6)*
-   - **Flash Mode**: `DIO` *(recommended for broadest board compatibility)*
-   - **Flash Size**: `4MB (32Mb)` *(or larger)*
-   - **Partition Scheme**: **`No OTA (2MB APP/2MB SPIFFS)`** *(Required for generic manual builds)*
-   - **N16R8 OTA builds**: use `build-web-installer-n16r8.bat`; it uses dual OTA slots and keeps the LittleFS partition layout.
-3. Click **Upload**.
+- `bootloader.bin`
+- `partitions.bin`
+- `boot_app0.bin`
+- binário de outro modelo
+- binário de outro esquema de partição
+- pacote completo do instalador web
 
-To rebuild all 5 chip binaries for GitHub Pages after modifying code, simply run `build-web-installer.bat` on Windows.
+Arquivos incorretos podem interromper a atualização ou exigir reinstalação USB.
+
+## Recuperação
+
+### Voltar ao modo de configuração
+
+Com o ESP32 ligado, pressione e mantenha **BOOT** por 5 segundos. Isso limpa a configuração e volta a rede `AdBlock-ESP32-Setup`.
+
+### Recuperar um firmware N16R8
+
+Use novamente o instalador específico N16R8 pelo USB. A reinstalação USB pode apagar dados conforme a opção escolhida no navegador e exigirá nova configuração da rede e da conta.
+
+Mantenha o cabo de energia conectado durante a gravação e não desligue a placa durante OTA.
+
+## Compilação
+
+Pré-requisitos:
+
+- Windows.
+- Arduino CLI ou Arduino IDE.
+- Board package `esp32 by Espressif Systems`.
+- Core ESP32 3.3.12.
+
+O build específico é:
+
+```bat
+cd /d D:\Projetos\AdBlock-ESP32
+build-web-installer-n16r8.bat
+```
+
+Ele gera e publica os arquivos em `docs/firmware/esp32s3-n16r8/` e atualiza o instalador dedicado.
+
+## Solução rápida
+
+- **Não aparece porta serial:** use cabo USB com dados e feche Arduino IDE ou Serial Monitor.
+- **Não abre `192.168.4.1`:** desative dados móveis temporariamente e acesse por `http://`.
+- **DNS não bloqueia:** confirme DHCP/DNS do roteador e renove o lease do aparelho.
+- **Android ainda usa outro DNS:** desative DNS privado ou configure como automático.
+- **Navegador ignora o DNS local:** desative DNS seguro externo ou use a configuração do sistema.
+- **Domínio não bloqueado:** execute o teste pelo painel e aguarde a sincronização da lista.
+- **Fim de sessão:** faça login novamente; o painel usa cookie HttpOnly e proteção CSRF.
+
+## Licença e origem
+
+Este projeto é um fork baseado em [AdBlock-ESP32](https://github.com/celobytes/AdBlock-ESP32), adaptado e publicado em:
+
+- Repositório: https://github.com/Rc692/AdBlock-ESP32
+- Instalador: https://rc692.github.io/AdBlock-ESP32/
+
