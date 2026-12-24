@@ -106,7 +106,7 @@ Replace `192.168.1.53` below with the IP address assigned to your AdBlock-ESP32 
 1. Open your router admin page in a browser (usually `http://192.168.1.1` or `http://192.168.0.1` — check the sticker under your router).
 2. Go to **Network / LAN → DHCP Server** *(sometimes called LAN Settings or DHCP)*.
 3. Set **Primary DNS** to `192.168.1.53`. **Leave Secondary DNS blank** (or repeat `192.168.1.53`) so devices do not bypass ad blocking via `8.8.8.8`.
-4. Save and reconnect Wi-Fi on your devices (or reboot the router).
+4. Save and renew the network connection on your devices (or reboot the router). This applies to wired PCs only when the router's DHCP settings provide this DNS to its Ethernet clients.
 
 > Some ISP-provided routers lock DHCP DNS settings. If yours does, configure DNS directly on your devices below:
 
@@ -116,7 +116,8 @@ Replace `192.168.1.53` below with the IP address assigned to your AdBlock-ESP32 
 1. Open **Settings → Network & internet → Wi-Fi** (or **Ethernet**) → click your network **Properties**.
 2. Next to **DNS server assignment**, click **Edit**, switch to **Manual**, and turn on **IPv4**.
 3. Set **Preferred DNS** to `192.168.1.53` (leave Alternate DNS blank) and click **Save**.
-4. In Chrome/Edge (*Settings → Privacy & security → Security*), keep **Use secure DNS** set to your OS default or off so the browser does not bypass AdBlock-ESP32.
+4. In Chrome/Edge (*Settings → Privacy & security → Security*), turn **Use secure DNS** off or select the system provider so the browser does not bypass AdBlock-ESP32.
+5. Run `ipconfig /flushdns` in Command Prompt to clear cached DNS responses.
 
 </details>
 

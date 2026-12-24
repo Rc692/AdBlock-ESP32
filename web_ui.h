@@ -401,7 +401,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
     <div id="setup-step-3" class="hidden">
       <div class="banner ok" style="display:block">
         <strong>AdBlock-ESP32 conectado na sua rede!</strong><br>
-        Acessível de qualquer celular ou PC (inclusive no cabo de rede) com <strong>DNS Privado (DoH)</strong> ativado.
+        Acessível pelo IP em qualquer aparelho na mesma rede. Para filtrar o PC cabeado, configure o DNS do DHCP no roteador ou no Windows.
       </div>
       <div class="guide-step">
         <h4>Endereço do Painel &amp; Servidor DNS (Porta 53)</h4>
@@ -930,7 +930,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
               <div class="field">
                 <label>Nome local (mDNS)</label>
                 <input id="set-host" type="text" placeholder="adblock-esp32">
-                <small>Acessível em http://adblock-esp32.local (inclusive pelo PC no cabo de rede)</small>
+                <small>Na mesma rede, abra pelo IP do painel; se o endereço .local não funcionar no Windows, use o IP.</small>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
                 <div><strong>IP Fixo (Recomendado)</strong><div class="card-sub">Mantém o mesmo endereço DNS 24/7</div></div>
@@ -1038,11 +1038,11 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           </div>
           <div class="guide-step">
             <h4>1. No Roteador (Recomendado — Protege toda a casa + PC no cabo de rede)</h4>
-            <p style="font-size:13.5px">Abra o painel do roteador &rarr; vá em <strong>DHCP / LAN / DNS</strong> &rarr; coloque <span class="code-pill gd-ip"></span> como <strong>DNS Primário</strong> e deixe o Secundário vazio (ou igual). Todos os aparelhos da casa passarão pelo AdBlock-ESP32 automaticamente!</p>
+            <p style="font-size:13.5px">Abra o painel do roteador &rarr; vá em <strong>DHCP / LAN / DNS</strong> &rarr; coloque <span class="code-pill gd-ip"></span> como <strong>DNS Primário</strong> e deixe o Secundário vazio (ou igual). Isso configura os aparelhos que recebem DNS pelo DHCP do roteador, inclusive PCs no cabo. O ESP32 não consegue alterar o DNS do roteador ou do PC sozinho.</p>
           </div>
           <div class="guide-step">
             <h4>2. Windows 10 / 11 (PC com Cabo de Rede ou Wi-Fi)</h4>
-            <p style="font-size:13.5px"><strong>Configurações &rarr; Rede e Internet &rarr; Ethernet (ou Wi-Fi) &rarr; Atribuição de servidor DNS &rarr; Editar &rarr; Manual &rarr; IPv4</strong>. Informe <span class="code-pill gd-ip"></span> e salve. Painel acessível em <span class="code-pill gd-url"></span> ou <span class="code-pill gd-mdns"></span>.</p>
+            <p style="font-size:13.5px"><strong>Configurações &rarr; Rede e Internet &rarr; Ethernet &rarr; Atribuição de servidor DNS &rarr; Editar &rarr; Manual &rarr; IPv4</strong>. Informe <span class="code-pill gd-ip"></span> como DNS preferencial e deixe o alternativo vazio. No Chrome/Edge, desative <strong>Usar DNS seguro</strong> ou selecione o provedor do sistema. Depois, no Prompt de Comando, execute <code>ipconfig /flushdns</code>. Painel: <span class="code-pill gd-url"></span>.</p>
           </div>
           <div class="guide-step">
             <h4>3. Android (Celular / Tablet / TV Box)</h4>
