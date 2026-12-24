@@ -1102,6 +1102,10 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
       <label>Tipo de Dispositivo (Ícone)</label>
       <div class="icon-picker" id="md-icons"></div>
     </div>
+    <div class="field">
+      <label style="display:flex;align-items:center;gap:9px"><input id="md-cs2-mode" type="checkbox"> Modo CS2</label>
+      <div class="card-sub">Pausa os filtros DNS somente neste aparelho; o DNS continua funcionando e os outros dispositivos permanecem protegidos. Reserve o IP no roteador. Não filtra jogadores por país.</div>
+    </div>
     <div class="modal-actions">
       <button class="btn btn-outline" onclick="closeDeviceModal()">Cancelar</button>
       <button class="btn btn-primary" onclick="saveDeviceModal()">Salvar Dispositivo</button>
@@ -1621,6 +1625,7 @@ function renderDevices(arr){
         <div style="min-width:0">
           <div style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(c.name || 'Dispositivo sem nome')}</div>
           <div class="mono" style="color:var(--muted);font-size:12px">${esc(c.ip)}</div>
+          ${c.cs2Mode ? '<div class="badge b-ok" style="margin-top:4px">Modo CS2 ativo</div>' : ''}
         </div>
       </div>
       <button class="btn btn-outline btn-sm">Editar</button>
@@ -1630,7 +1635,7 @@ function renderDevices(arr){
       <span style="color:var(--danger)"><strong>${fmtNum(c.blocked)}</strong> bloqueados (${pct}%)</span>
     </div>
     <div class="rank-track"><div class="rank-fill red" style="width:${Math.min(100,Math.round(Number(pct)))}%"></div></div>`;
-    card.querySelector('button').onclick = ()=>openDeviceModal(c.ip, c.name||'', c.icon||0);
+    card.querySelector('button').onclick = ()=>openDeviceModal(c.ip, c.name||'', c.icon||0, c.cs2Mode);
     grid.appendChild(card);
   });
 }
@@ -1713,10 +1718,11 @@ function renderCatalogItems(){
 }
 
 // ==================== CUSTOM MODALS ====================
-function openDeviceModal(ip, name, icon){
+function openDeviceModal(ip, name, icon, cs2Mode){
   gState.modalDevIp = ip; gState.modalDevIcon = icon||0;
   $('md-ip-sub').textContent = 'Endereço IP: ' + ip;
   $('md-name').value = name || '';
+  $('md-cs2-mode').checked = !!cs2Mode;
   renderIconPicker();
   $('modal-device').classList.remove('hidden');
   setTimeout(()=>$('md-name').focus(), 50);
@@ -1728,8 +1734,9 @@ function renderIconPicker(){
 function pickDevIcon(id){ gState.modalDevIcon = id; renderIconPicker(); }
 async function saveDeviceModal(){
   const nm = $('md-name').value.trim();
-  const r = await api('/api/clients/rename',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`ip=${encodeURIComponent(gState.modalDevIp)}&name=${encodeURIComponent(nm)}&icon=${gState.modalDevIcon}`});
-  if(r.ok){ closeDeviceModal(); toast('Dispositivo atualizado!'); loadDashboard(); if(gState.currentTab==='querylog') loadQueryLog(); }
+  const cs2Mode = $('md-cs2-mode').checked ? '1' : '0';
+  const r = await api('/api/clients/rename',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`ip=${encodeURIComponent(gState.modalDevIp)}&name=${encodeURIComponent(nm)}&icon=${gState.modalDevIcon}&cs2Mode=${cs2Mode}`});
+  if(r.ok){ closeDeviceModal(); toast(cs2Mode==='1' ? 'Modo CS2 ativado neste aparelho.' : 'Dispositivo atualizado!'); loadDashboard(); if(gState.currentTab==='querylog') loadQueryLog(); }
 }
 
 function confirmAction(title, desc, cb){

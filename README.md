@@ -33,6 +33,7 @@ O projeto não precisa passar pelo DNS do provedor nem pela nuvem para fazer uma
 - DNS sobre HTTPS, SafeSearch e controles parentais.
 - Cache DNS, estatísticas, sincronização em segundo plano e descoberta de dispositivos.
 - Painel web com login, sessão protegida e atualização OTA.
+- Modo CS2 por dispositivo: pausa os filtros DNS apenas no aparelho selecionado, mantendo o DNS e os filtros dos demais clientes. Requer IP reservado; não filtra jogadores por país.
 - Wi-Fi 2,4 GHz, IP fixo e modo de recuperação quando o roteador muda.
 
 > No hardware recomendado deste fork, use o perfil **ESP32-S3-WROOM-1-N16R8**, com 16 MB de Flash e 8 MB de PSRAM.

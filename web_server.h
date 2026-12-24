@@ -412,7 +412,9 @@ inline void handleDashboard() {
     uint8_t cicon = gStats.getClientIcon(sortedC[i].ip);
     out += "{\"ip\":\"" + ipToStr(sortedC[i].ip) + "\",\"name\":\"";
     appendJsonEscaped(out, cname);
-    out += "\",\"icon\":" + String(cicon) + ",\"count\":" + String(sortedC[i].count) + ",\"blocked\":" + String(sortedC[i].blocked) + "}";
+        out += "\",\"icon\":" + String(cicon) + ",\"count\":" + String(sortedC[i].count) +
+          ",\"blocked\":" + String(sortedC[i].blocked) +
+          ",\"cs2Mode\":" + String(gDnsServer.isClientFilterBypassed(IPAddress(sortedC[i].ip)) ? "true" : "false") + "}";
     first = false;
   }
   out += "]}";
@@ -427,6 +429,17 @@ inline void handleRenameClient() {
   int icon   = gWebServer.hasArg("icon") ? gWebServer.arg("icon").toInt() : 255;
   IPAddress ip;
   if (!ip.fromString(ipS)) { sendJsonErr(400, "IP invalido"); return; }
+  if (gWebServer.hasArg("cs2Mode")) {
+    String mode = gWebServer.arg("cs2Mode");
+    if ((mode != "0" && mode != "1") || !isPrivateLanIp(ip) || ip == WiFi.localIP()) {
+      sendJsonErr(400, "Modo CS2 ou IP invalido");
+      return;
+    }
+    if (!gDnsServer.setClientFilterBypassed((uint32_t)ip, mode == "1")) {
+      sendJsonErr(500, "Nao foi possivel salvar o modo deste dispositivo ou o limite foi atingido");
+      return;
+    }
+  }
   nm.trim();
   gStats.setCustomClientName((uint32_t)ip, nm.c_str(), (uint8_t)icon);
   sendJsonOk();
