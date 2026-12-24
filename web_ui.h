@@ -8,7 +8,7 @@ static const char WEB_UI_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>AdBlock-ESP32 — Proteção DNS &amp; Controle Parental</title>
-<link rel="icon" type="image/png" href="/logo-icon.png">
+<link rel="icon" type="image/png" href="/logo-icon.png?v=2">
 <style>
 :root{
   color-scheme:dark;
@@ -351,7 +351,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 <div id="view-setup" class="auth-wrap hidden">
   <div class="auth-card">
     <div class="brand-logo-wrap">
-      <img src="/logo-full.png" alt="AdBlock-ESP32" class="brand-logo-img">
+      <img src="/logo-full.png?v=2" alt="AdBlock-ESP32" class="brand-logo-img">
       <div class="brand-sub">Configuração Inicial &bull; Bloqueio de Anúncios &amp; Privacidade</div>
     </div>
 
@@ -421,7 +421,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 <div id="view-login" class="auth-wrap hidden">
   <div class="auth-card" style="max-width:400px">
     <div class="brand-logo-wrap">
-      <img src="/logo-full.png" alt="AdBlock-ESP32" class="brand-logo-img">
+      <img src="/logo-full.png?v=2" alt="AdBlock-ESP32" class="brand-logo-img">
       <div class="brand-sub">DNS Privado (DoH) &amp; Proteção Residencial</div>
     </div>
     <div class="field"><label>Usuário</label><input id="lg-user" type="text" autocomplete="username"></div>
@@ -436,7 +436,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <!-- Desktop Sidebar -->
   <aside class="sidebar">
     <div class="sb-brand">
-      <img src="/logo-full.png" alt="AdBlock-ESP32">
+      <img src="/logo-full.png?v=2" alt="AdBlock-ESP32">
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
     <div class="sb-foot">
@@ -457,7 +457,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <!-- Main Column -->
   <div class="main-area">
     <div class="mobile-bar">
-      <img src="/logo-full.png" alt="AdBlock-ESP32">
+      <img src="/logo-full.png?v=2" alt="AdBlock-ESP32">
       <div style="display:flex;align-items:center;gap:7px">
         <span class="badge b-green mono" onclick="copyDnsIp()" id="mb-ip">...</span>
         <button class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
@@ -469,7 +469,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
       <section id="tab-dashboard">
         <div id="hero-card" class="hero-card">
           <div class="hero-left">
-            <div class="hero-shield"><img src="/logo-icon.png" alt="AdBlock-ESP32"></div>
+            <div class="hero-shield"><img src="/logo-icon.png?v=2" alt="AdBlock-ESP32"></div>
             <div>
               <div class="hero-title" id="hero-title">Sua casa está protegida</div>
               <div class="hero-sub" id="hero-sub">Carregando resumo da sua rede...</div>

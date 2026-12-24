@@ -110,13 +110,13 @@ inline void handleRoot() {
 
 inline void handleLogoFull() {
   addSecurityHeaders();
-  gWebServer.sendHeader("Cache-Control", "public, max-age=86400");
+  gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
   gWebServer.send_P(200, "image/png", (const char *)LOGO_FULL_PNG, LOGO_FULL_PNG_LEN);
 }
 
 inline void handleLogoIcon() {
   addSecurityHeaders();
-  gWebServer.sendHeader("Cache-Control", "public, max-age=86400");
+  gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
   gWebServer.send_P(200, "image/png", (const char *)LOGO_ICON_PNG, LOGO_ICON_PNG_LEN);
 }
 
