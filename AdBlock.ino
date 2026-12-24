@@ -57,6 +57,7 @@ uint32_t gPendingRebootMs = 0;
 static uint32_t gLastWifiCheckMs = 0;
 static uint32_t gWifiDisconnectedSinceMs = 0;
 static bool gRecoveryApStarted = false;
+static bool gStaticIpRecoveryRequired = false;
 static uint32_t gBootBtnPressStartMs = 0;
 static uint32_t gLedOffAtMs = 0;
 static uint32_t gLastAutoSyncCheckMs = 0;
@@ -167,14 +168,16 @@ void startSetupApMode() {
   gDnsServer.begin(true, IPAddress(192, 168, 4, 1));
 }
 
-void startHomeNetworkServices() {
+void startHomeNetworkServices(bool preserveRecoveryAp = false) {
   gApSetupMode = false;
-  gRecoveryApStarted = false;
   gWifiDisconnectedSinceMs = 0;
 
-  // Completely turn off ESP32 AP when connected to home router (invisible to neighbors!)
-  WiFi.softAPdisconnect(true);
-  WiFi.mode(WIFI_STA);
+  if (!preserveRecoveryAp) {
+    gRecoveryApStarted = false;
+    gStaticIpRecoveryRequired = false;
+    WiFi.softAPdisconnect(true);
+    WiFi.mode(WIFI_STA);
+  }
   WiFi.setSleep(false);
   enforceSafeOutboundDns();
 
@@ -198,6 +201,39 @@ void startHomeNetworkServices() {
   }
 }
 
+bool waitForStationIp(uint32_t timeoutMs) {
+  uint32_t start = millis();
+  while ((WiFi.status() != WL_CONNECTED || WiFi.localIP() == IPAddress(0, 0, 0, 0)) &&
+         (millis() - start) < timeoutMs) {
+    setLed(((millis() / 250) % 2) == 0);
+    esp_task_wdt_reset();
+    delay(100);
+  }
+  setLed(false);
+  return WiFi.status() == WL_CONNECTED && WiFi.localIP() != IPAddress(0, 0, 0, 0);
+}
+
+bool addressInSubnet(const IPAddress &address, const IPAddress &network, const IPAddress &mask) {
+  for (uint8_t i = 0; i < 4; i++) {
+    if ((address[i] & mask[i]) != (network[i] & mask[i])) return false;
+  }
+  return true;
+}
+
+bool staticNetworkMatchesDhcp(const IPAddress &staticIp, const IPAddress &staticGateway,
+                              const IPAddress &staticSubnet) {
+  IPAddress dhcpIp = WiFi.localIP();
+  IPAddress dhcpGateway = WiFi.gatewayIP();
+  IPAddress dhcpSubnet = WiFi.subnetMask();
+  return dhcpIp != IPAddress(0, 0, 0, 0) &&
+         dhcpGateway != IPAddress(0, 0, 0, 0) &&
+         staticGateway == dhcpGateway &&
+         staticSubnet == dhcpSubnet &&
+         staticIp != dhcpIp &&
+         addressInSubnet(staticIp, dhcpIp, dhcpSubnet) &&
+         addressInSubnet(staticGateway, dhcpIp, dhcpSubnet);
+}
+
 bool connectStationWifi(uint32_t timeoutMs) {
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
@@ -206,25 +242,65 @@ bool connectStationWifi(uint32_t timeoutMs) {
 
   if (gConfig.useStaticIp) {
     IPAddress sip, sgw, ssn, dns1;
-    if (sip.fromString(gConfig.staticIp) && sgw.fromString(gConfig.gateway) && ssn.fromString(gConfig.subnet)) {
-      if (!dns1.fromString(gConfig.upstream1)) dns1 = IPAddress(1, 1, 1, 1);
-      WiFi.config(sip, sgw, ssn, dns1);
+    if (!sip.fromString(gConfig.staticIp) || !sgw.fromString(gConfig.gateway) ||
+        !ssn.fromString(gConfig.subnet)) {
+      Serial.println("[WIFI] Configuracao de IP fixo invalida; usando DHCP e modo de recuperacao.");
+      gStaticIpRecoveryRequired = true;
+      WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE);
+      WiFi.begin(gConfig.wifiSsid, gConfig.wifiPass);
+      bool connected = waitForStationIp(timeoutMs);
+      if (!connected) gStaticIpRecoveryRequired = false;
+      return connected;
     }
-  } else {
+
+    if (!dns1.fromString(gConfig.upstream1)) dns1 = IPAddress(1, 1, 1, 1);
+
+    Serial.printf("[WIFI] Validando IP fixo '%s' com DHCP...\n", gConfig.staticIp);
     WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE);
+    WiFi.begin(gConfig.wifiSsid, gConfig.wifiPass);
+    uint32_t dhcpProbeTimeout = timeoutMs < 8000UL ? timeoutMs : 8000UL;
+    if (waitForStationIp(dhcpProbeTimeout)) {
+      if (!staticNetworkMatchesDhcp(sip, sgw, ssn)) {
+        gStaticIpRecoveryRequired = true;
+        Serial.printf("[WIFI] IP fixo '%s' nao corresponde a rede atual (gateway DHCP: %s). Usando DHCP para recuperacao.\n",
+                      gConfig.staticIp, WiFi.gatewayIP().toString().c_str());
+        return true;
+      }
+
+      WiFi.disconnect(false);
+      delay(100);
+      if (WiFi.config(sip, sgw, ssn, dns1)) {
+        WiFi.begin(gConfig.wifiSsid, gConfig.wifiPass);
+        if (waitForStationIp(timeoutMs) && WiFi.localIP() == sip) return true;
+      }
+
+      Serial.println("[WIFI] IP fixo nao iniciou corretamente; voltando para DHCP e modo de recuperacao.");
+      WiFi.disconnect(false);
+      delay(100);
+      WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE);
+      WiFi.begin(gConfig.wifiSsid, gConfig.wifiPass);
+      if (waitForStationIp(timeoutMs)) {
+        gStaticIpRecoveryRequired = true;
+        return true;
+      }
+      return false;
+    }
+
+    Serial.println("[WIFI] DHCP sem resposta; tentando IP fixo salvo.");
+    WiFi.disconnect(false);
+    delay(100);
+    if (!WiFi.config(sip, sgw, ssn, dns1)) {
+      Serial.println("[WIFI] Falha ao aplicar configuracao de IP fixo.");
+      return false;
+    }
+    WiFi.begin(gConfig.wifiSsid, gConfig.wifiPass);
+    return waitForStationIp(timeoutMs);
   }
 
   Serial.printf("[WIFI] Conectando em '%s'...\n", gConfig.wifiSsid);
+  WiFi.config(INADDR_NONE, INADDR_NONE, INADDR_NONE);
   WiFi.begin(gConfig.wifiSsid, gConfig.wifiPass);
-
-  uint32_t start = millis();
-  while (WiFi.status() != WL_CONNECTED && (millis() - start) < timeoutMs) {
-    setLed(((millis() / 250) % 2) == 0);
-    esp_task_wdt_reset();
-    delay(100);
-  }
-  setLed(false);
-  return (WiFi.status() == WL_CONNECTED);
+  return waitForStationIp(timeoutMs);
 }
 
 // ============================================================================
@@ -261,7 +337,17 @@ void setup() {
     startSetupApMode();
   } else {
     if (connectStationWifi(18000UL)) {
-      startHomeNetworkServices();
+      if (gStaticIpRecoveryRequired) {
+        Serial.println("[WIFI] Configuracao de rede precisa de ajuste. Acesse o AP de recuperacao em http://192.168.4.1.");
+        if (gConfig.recoveryApEnabled) {
+          gRecoveryApStarted = true;
+          WiFi.mode(WIFI_AP_STA);
+          startSecuredSoftAp("AdBlock-ESP32-Recovery");
+        }
+        startHomeNetworkServices(true);
+      } else {
+        startHomeNetworkServices();
+      }
     } else {
       Serial.println("[WIFI] Roteador indisponivel no boot. Tentando reconectar em segundo plano...");
       gWifiDisconnectedSinceMs = millis();
@@ -311,6 +397,11 @@ void maintainWifi24x7() {
   uint32_t now = millis();
   if (now - gLastWifiCheckMs < 15000UL) return;
   gLastWifiCheckMs = now;
+
+  if (gStaticIpRecoveryRequired) {
+    if (WiFi.status() != WL_CONNECTED) WiFi.reconnect();
+    return;
+  }
 
   if (WiFi.status() == WL_CONNECTED) {
     if (gWifiDisconnectedSinceMs != 0 || gRecoveryApStarted) {

@@ -93,6 +93,8 @@ Click **Connect** → **Install AdBlock-ESP32** and wait about **15 seconds** un
 
 > ### Why is enabling Static IP so important?
 > If you leave DHCP (automatic IP) enabled, a power outage or router reboot can give the ESP32 a different IP address — causing devices in your home to lose DNS until you reconfigure them. Enabling **Static IP** keeps AdBlock-ESP32 at the exact same address forever (e.g. `192.168.1.53`) for reliable 24/7 ad blocking.
+>
+> If a router reset changes the LAN subnet or gateway, the firmware checks the saved Static IP against the current DHCP network. If they no longer match, it keeps the device reachable on DHCP and starts the configured recovery AP; connect to it and update the network settings instead of reflashing over USB.
 
 ---
 

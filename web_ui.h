@@ -960,7 +960,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
                 <label class="switch"><input type="checkbox" id="set-aphidden"><span class="slider"></span></label>
               </div>
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-                <div><strong>AP de Recuperação se roteador cair</strong><div class="card-sub">Desative para segurança máxima (recuperação só pelo botão físico BOOT)</div></div>
+                <div><strong>AP de Recuperação se roteador cair</strong><div class="card-sub">Também ajuda se um reset do roteador deixar o IP fixo incompatível. Desative para exigir reset pelo botão BOOT.</div></div>
                 <label class="switch"><input type="checkbox" id="set-aprec"><span class="slider"></span></label>
               </div>
               <button class="btn btn-primary" onclick="saveApSecurity()">Salvar Segurança do AP</button>
