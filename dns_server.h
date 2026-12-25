@@ -24,14 +24,6 @@
 #define DNS_TIMEOUT_MS          1800UL
 #define DOH_QUEUE_SIZE          4
 #define DOH_MAX_PKT             320
-#define MAX_CLIENT_FILTER_BYPASS 16
-
-struct ClientFilterModeStore {
-  uint32_t magic;
-  uint8_t version;
-  uint8_t count;
-  uint32_t ips[MAX_CLIENT_FILTER_BYPASS];
-};
 
 struct DnsPendingSlot {
   bool active;
@@ -174,81 +166,6 @@ public:
   uint16_t pendingProbeTx[4] = {0, 0, 0, 0};
 
   volatile bool blockedPulseFlag = false;
-  uint32_t clientFilterBypassIps[MAX_CLIENT_FILTER_BYPASS] = {};
-
-  void loadClientFilterModes() {
-    memset(clientFilterBypassIps, 0, sizeof(clientFilterBypassIps));
-    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-    File f = LittleFS.open("/client-modes.bin", "r");
-    if (f) {
-      ClientFilterModeStore store = {};
-      size_t readSize = f.read((uint8_t *)&store, sizeof(store));
-      f.close();
-      if (readSize == sizeof(store) && store.magic == 0x43464D31UL &&
-          store.version == 1 && store.count <= MAX_CLIENT_FILTER_BYPASS) {
-        memcpy(clientFilterBypassIps, store.ips, sizeof(clientFilterBypassIps));
-      }
-    }
-    if (gFsMutex) xSemaphoreGive(gFsMutex);
-  }
-
-  bool isClientFilterBypassed(const IPAddress &ip) const {
-    uint32_t rawIp = (uint32_t)ip;
-    for (uint8_t i = 0; i < MAX_CLIENT_FILTER_BYPASS; i++) {
-      if (clientFilterBypassIps[i] == rawIp) return true;
-    }
-    return false;
-  }
-
-  bool setClientFilterBypassed(uint32_t ip, bool enabled) {
-    if (ip == 0) return false;
-    uint32_t previous[MAX_CLIENT_FILTER_BYPASS];
-    memcpy(previous, clientFilterBypassIps, sizeof(previous));
-
-    int found = -1;
-    int empty = -1;
-    for (uint8_t i = 0; i < MAX_CLIENT_FILTER_BYPASS; i++) {
-      if (clientFilterBypassIps[i] == ip) found = i;
-      else if (clientFilterBypassIps[i] == 0 && empty < 0) empty = i;
-    }
-
-    if (enabled) {
-      if (found >= 0) return true;
-      if (empty < 0) return false;
-      clientFilterBypassIps[empty] = ip;
-    } else {
-      if (found < 0) return true;
-      clientFilterBypassIps[found] = 0;
-    }
-
-    ClientFilterModeStore store = {};
-    store.magic = 0x43464D31UL;
-    store.version = 1;
-    memcpy(store.ips, clientFilterBypassIps, sizeof(clientFilterBypassIps));
-    for (uint8_t i = 0; i < MAX_CLIENT_FILTER_BYPASS; i++) {
-      if (store.ips[i] != 0) store.count++;
-    }
-
-    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-    File f = LittleFS.open("/client-modes.tmp", "w");
-    bool saved = false;
-    if (f) {
-      saved = f.write((const uint8_t *)&store, sizeof(store)) == sizeof(store);
-      f.close();
-      if (saved) {
-        LittleFS.remove("/client-modes.bin");
-        saved = LittleFS.rename("/client-modes.tmp", "/client-modes.bin");
-      }
-    }
-    if (!saved) LittleFS.remove("/client-modes.tmp");
-    if (gFsMutex) xSemaphoreGive(gFsMutex);
-
-    if (!saved) {
-      memcpy(clientFilterBypassIps, previous, sizeof(previous));
-      return false;
-    }
-    return true;
-  }
 
   void begin(bool captiveMode, IPAddress portalIp = IPAddress(192, 168, 4, 1)) {
     if (!dnsMutex) dnsMutex = xSemaphoreCreateMutex();
@@ -260,7 +177,6 @@ public:
     memset(dohReplyQueue, 0, sizeof(dohReplyQueue));
     dohHead = dohTail = 0;
     dohReplyHead = dohReplyTail = 0;
-    loadClientFilterModes();
     clearCache();
 
     clientUdp.begin(DNS_PORT);
@@ -1207,8 +1123,7 @@ private:
     // Only filter when protection is active (when paused/off, pass straight through!)
     uint8_t matchResult = QS_ALLOWED;
     bool protActive = isProtectionActiveNow();
-    bool clientFilterBypassed = isClientFilterBypassed(cip);
-    if (protActive && !clientFilterBypassed) {
+    if (protActive) {
       matchResult = gHashEngine.checkDomain(domain);
     }
 
@@ -1219,7 +1134,7 @@ private:
       return;
     }
 
-    if (protActive && !clientFilterBypassed && matchResult != QS_WHITELISTED) {
+    if (protActive && matchResult != QS_WHITELISTED) {
       IPAddress safeIp;
       if (getSafeRedirectIp(domain, safeIp)) {
         sendSafeRedirectReply(cip, cport, qEndOffset, qtype, safeIp);
