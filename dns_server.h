@@ -20,8 +20,8 @@
   #define DNS_CACHE_SLOTS       32
 #endif
 #define DNS_CACHE_MAX_LEN       192
-#define DNS_RETRY_MS            800UL
-#define DNS_TIMEOUT_MS          2600UL
+#define DNS_RETRY_MS            600UL
+#define DNS_TIMEOUT_MS          1800UL
 #define DOH_QUEUE_SIZE          4
 #define DOH_MAX_PKT             320
 #define MAX_CLIENT_FILTER_BYPASS 16
@@ -555,7 +555,7 @@ private:
     if (cli.write(query, queryLen) != queryLen) return -2;
 
     char line[160];
-    if (readHttpLine(cli, line, sizeof(line), 2500) < 0) return -3;
+    if (readHttpLine(cli, line, sizeof(line), 1200) < 0) return -3;
     int statusCode = 0;
     char *sp = strchr(line, ' ');
     if (sp) statusCode = atoi(sp + 1);
@@ -564,7 +564,7 @@ private:
     int contentLen = -1;
     bool chunked = false;
     while (true) {
-      int l = readHttpLine(cli, line, sizeof(line), 2000);
+      int l = readHttpLine(cli, line, sizeof(line), 1200);
       if (l < 0) return -5;
       if (l == 0) break;
       if (strncasecmp(line, "Content-Length:", 15) == 0) contentLen = atoi(line + 15);
@@ -575,13 +575,13 @@ private:
     int respLen = 0;
     if (chunked) {
       while (true) {
-        if (readHttpLine(cli, line, sizeof(line), 2000) < 0) return -6;
+        if (readHttpLine(cli, line, sizeof(line), 1200) < 0) return -6;
         int chunkSize = (int)strtol(line, nullptr, 16);
         if (chunkSize <= 0) { readHttpLine(cli, line, sizeof(line), 800); break; }
         int toStore = chunkSize;
         if (respLen + toStore > respMax) toStore = respMax - respLen;
         if (toStore > 0) {
-          int got = readExactBytes(cli, respOut + respLen, toStore, 2000);
+          int got = readExactBytes(cli, respOut + respLen, toStore, 1200);
           if (got != toStore) return -6;
           respLen += got;
         }
@@ -597,7 +597,7 @@ private:
       }
     } else if (contentLen > 0) {
       if (contentLen > respMax) { connClose = true; return -7; }
-      respLen = readExactBytes(cli, respOut, contentLen, 2500);
+      respLen = readExactBytes(cli, respOut, contentLen, 1200);
       if (respLen != contentLen) return -7;
     } else {
       connClose = true;
@@ -652,7 +652,7 @@ private:
         continue;
       }
 
-      if ((millis() - job.startMs) > 2500UL) {
+      if ((millis() - job.startMs) > 1200UL) {
         // Too old in DoH queue -> fail over to fast UDP!
         pushDohReply(job, job.queryBuf, job.queryLen, true);
         continue;
@@ -856,7 +856,7 @@ private:
     }
 
     uint32_t now = millis();
-    if (now - lastProbeMs >= 2500UL && WiFi.status() == WL_CONNECTED) {
+    if (now - lastProbeMs >= 1800UL && WiFi.status() == WL_CONNECTED) {
       lastProbeMs = now;
       uint32_t nextIpRaw = gStats.popNextClientToProbe();
       if (nextIpRaw != 0) {

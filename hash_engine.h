@@ -758,10 +758,10 @@ private:
     // 1. Pause DoH and WAIT until DoH TLS socket is 100% freed (~45KB heap reclaimed!)
     if (lifecycleHook) lifecycleHook(true);
     uint32_t waitStart = millis();
-    while (isTlsFreeHook && !isTlsFreeHook() && (millis() - waitStart) < 7000UL) {
+    while (isTlsFreeHook && !isTlsFreeHook() && (millis() - waitStart) < 2000UL) {
       vTaskDelay(pdMS_TO_TICKS(50));
     }
-    vTaskDelay(pdMS_TO_TICKS(100));
+    vTaskDelay(pdMS_TO_TICKS(20));
 
     // Close handle temporarily
     hashStoreReady = false;
