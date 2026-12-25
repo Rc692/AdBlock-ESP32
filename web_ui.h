@@ -1021,6 +1021,13 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <input id="ota-file" type="file" accept=".bin,application/octet-stream">
           </div>
           <progress id="ota-progress" class="hidden" max="100" value="0" style="width:100%;height:12px;margin-bottom:10px"></progress>
+          <div id="ota-reboot-panel" class="hidden" role="status" aria-live="polite" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px;border:1px solid var(--border);border-left:4px solid var(--primary);border-radius:6px;margin-bottom:10px">
+            <div style="min-width:0">
+              <div id="ota-reboot-title" style="font-weight:700">Reiniciando ESP32</div>
+              <div id="ota-reboot-detail" class="card-sub">Firmware validado. Aguarde a placa iniciar; não desligue a alimentação.</div>
+            </div>
+            <span id="ota-reboot-countdown" class="badge b-ok" style="flex-shrink:0">60 s</span>
+          </div>
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
             <button id="ota-upload-btn" class="btn btn-primary" onclick="confirmAction('Atualizar firmware?','Não desligue a placa durante o envio. Ela reiniciará ao concluir.',uploadFirmware)">Enviar e Atualizar</button>
             <span id="ota-status" class="card-sub" role="status" aria-live="polite">Escolha o .bin N16R8 gerado pelo build do projeto.</span>
@@ -1258,6 +1265,62 @@ async function api(url, opts={}){
   return data;
 }
 
+function waitForFirmwareRestart(status, button, progress){
+  const startedAt = Date.now();
+  const rebootPanel = $('ota-reboot-panel');
+  const rebootTitle = $('ota-reboot-title');
+  const rebootDetail = $('ota-reboot-detail');
+  const countdown = $('ota-reboot-countdown');
+  let sawDisconnect = false;
+  const updateCountdown = ()=>{
+    const remaining = Math.max(0, 60 - Math.floor((Date.now() - startedAt) / 1000));
+    countdown.textContent = `${remaining} s`;
+    return remaining;
+  };
+  status.classList.add('hidden');
+  progress.classList.add('hidden');
+  rebootPanel.classList.remove('hidden');
+  updateCountdown();
+  const countdownTimer = setInterval(updateCountdown, 1000);
+
+  async function checkDevice(){
+    if(Date.now() - startedAt >= 60000){
+      clearInterval(countdownTimer);
+      rebootTitle.textContent = 'A placa ainda não respondeu';
+      rebootDetail.textContent = 'O tempo de espera terminou. Confira o Wi-Fi e abra o painel novamente.';
+      countdown.textContent = '60 s';
+      button.disabled = false;
+      button.textContent = 'Enviar e Atualizar';
+      return;
+    }
+    let abortTimer = 0;
+    try{
+      const controller = new AbortController();
+      abortTimer = setTimeout(()=>controller.abort(), 1500);
+      const response = await fetch('/api/status',{cache:'no-store',signal:controller.signal});
+      clearTimeout(abortTimer);
+      if(!response.ok) throw new Error('disconnected');
+      const device = await response.json();
+      if(sawDisconnect || Date.now() - startedAt >= 8000){
+        clearInterval(countdownTimer);
+        const version = device.firmwareVersion ? ` v${device.firmwareVersion}` : '';
+        rebootPanel.classList.add('hidden');
+        status.classList.remove('hidden');
+        status.textContent = `Placa online novamente. Firmware${version} ativo.`;
+        button.disabled = false;
+        button.textContent = 'Enviar e Atualizar';
+        if(device.firmwareVersion && $('footer-version')) $('footer-version').textContent = 'v' + device.firmwareVersion;
+        return;
+      }
+    }catch(e){
+      if(abortTimer) clearTimeout(abortTimer);
+      sawDisconnect = true;
+    }
+    setTimeout(checkDevice, 2000);
+  }
+  setTimeout(checkDevice, 2000);
+}
+
 function uploadFirmware(){
   const file = $('ota-file').files[0];
   if(!file){
@@ -1296,7 +1359,10 @@ function uploadFirmware(){
       return;
     }
     if(request.status >= 200 && request.status < 300 && result.ok){
-      status.textContent = 'Firmware validado. A placa está reiniciando; aguarde até um minuto.';
+      status.textContent = 'Firmware validado. Reiniciando o ESP32; não desligue a placa.';
+      button.textContent = 'Reiniciando...';
+      toast('Firmware validado. O ESP32 está reiniciando.');
+      waitForFirmwareRestart(status, button, progress);
     } else {
       status.textContent = result.error || 'Falha ao atualizar. O firmware atual foi mantido.';
       button.disabled = false;
