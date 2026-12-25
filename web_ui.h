@@ -1330,6 +1330,7 @@ async function boot(){
   initChrome();
   try{
     const st = await api('/api/status');
+    $('footer-version').textContent = 'v' + (st.firmwareVersion || '—');
     gState.ip = st.ip || '';
     gState.hostname = st.hostname || 'adblock-esp32';
     gState.otaSupported = !!st.otaSupported;
@@ -2017,9 +2018,10 @@ function renderQueryLog(){
   rows.forEach(e=>{
     const isB = (e.status===1||e.status===2||e.status===3||e.status===6||e.status===7||e.status===9);
     const actType = isB ? 'allow' : 'deny';
+    const modeBadge = e.cs2ModeNow ? '<div><span class="badge b-ok">Modo CS2 ativo agora</span></div>' : '';
     const cliHtml = e.clientName
-      ? `<strong>${esc(e.clientName)}</strong><div class="mono" style="font-size:11px;color:var(--muted)">${esc(e.client)}</div>`
-      : `<span class="mono">${esc(e.client)}</span>`;
+      ? `<strong>${esc(e.clientName)}</strong><div class="mono" style="font-size:11px;color:var(--muted)">${esc(e.client)}</div>${modeBadge}`
+      : `<span class="mono">${esc(e.client)}</span>${modeBadge}`;
 
     const tr = document.createElement('tr');
     tr.innerHTML = `<td class="mono">${fmtTime(e.ts)}</td>
@@ -2037,6 +2039,7 @@ function renderQueryLog(){
     mc.innerHTML = `<div class="log-mtop">${statusBadge(e.status)}<span class="mono" style="color:var(--muted);font-size:11.5px">${fmtTime(e.ts)} &bull; ${e.lat} ms</span></div>
       <div class="log-mdom mono">${esc(e.domain)}</div>
       <div class="log-mbot"><span style="font-size:12px;color:var(--muted)">${esc(e.clientName||e.client)} (${qTypeName(e.qtype)})</span><button class="btn ${isB?'btn-success':'btn-danger'} btn-sm">${isB?'Liberar':'Bloquear'}</button></div>`;
+    if(e.cs2ModeNow) mc.querySelector('.log-mbot').insertAdjacentHTML('afterbegin', '<span class="badge b-ok">CS2 ativo agora</span>');
     mc.querySelector('button').onclick = ()=>quickRule(actType, e.domain);
     mob.appendChild(mc);
   });
@@ -2140,5 +2143,6 @@ function updateGuideIps(){
 
 boot();
 </script>
+<footer style="text-align:center;color:var(--muted);font-size:12px;padding:12px 16px 20px;border-top:1px solid var(--border);margin-top:24px">AdBlock-ESP32 <span id="footer-version">versão</span></footer>
 </body>
 </html>)rawliteral";
