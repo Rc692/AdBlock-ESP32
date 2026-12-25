@@ -79,6 +79,12 @@
   #endif
 #endif
 
+#if defined(ADBLOCK_ESP32_ENABLE_OTA)
+  #define ADBLOCK_FIRMWARE_VERSION "3.3.0"
+#else
+  #define ADBLOCK_FIRMWARE_VERSION "3.2.0"
+#endif
+
 #define MAX_BLOCKLISTS       16
 #define MAX_CUSTOM_DOMAINS   160
 #define MAX_SESSIONS         4

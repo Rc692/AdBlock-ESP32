@@ -127,6 +127,7 @@ inline void handleApiStatus() {
   addSecurityHeaders();
   String ipStr = (WiFi.status() == WL_CONNECTED) ? WiFi.localIP().toString() : WiFi.softAPIP().toString();
   String out = "{";
+  out += "\"firmwareVersion\":\"" ADBLOCK_FIRMWARE_VERSION "\",";
   out += "\"accountCreated\":" + String(gConfig.accountCreated ? "true" : "false") + ",";
   out += "\"wifiConfigured\":" + String(gConfig.wifiConfigured ? "true" : "false") + ",";
   out += "\"apMode\":" + String(gApSetupMode ? "true" : "false") + ",";
