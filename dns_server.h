@@ -247,7 +247,6 @@ public:
       memcpy(clientFilterBypassIps, previous, sizeof(previous));
       return false;
     }
-    clearCache();
     return true;
   }
 

@@ -483,7 +483,9 @@ inline void appendLogRingJson(String &out, const QueryLogEntry *ring, int ringSi
     out += "\",\"client\":\"" + ipToStr(e.clientIp) + "\",\"clientName\":\"";
     appendJsonEscaped(out, cname);
     out += "\",\"qtype\":" + String(e.qtype) +
-           ",\"status\":" + String(e.status) + ",\"lat\":" + String(e.latencyMs) + "}";
+          ",\"status\":" + String(e.status) +
+          ",\"cs2ModeNow\":" + String(gDnsServer.isClientFilterBypassed(IPAddress(e.clientIp)) ? "true" : "false") +
+          ",\"lat\":" + String(e.latencyMs) + "}";
     first = false;
   }
   out += "]";
