@@ -15,6 +15,9 @@
 #if defined(CONFIG_IDF_TARGET_ESP32S2)
   #define DNS_PENDING_SLOTS     8
   #define DNS_CACHE_SLOTS       12
+#elif defined(ADBLOCK_ESP32_ENABLE_OTA)
+  #define DNS_PENDING_SLOTS     12
+  #define DNS_CACHE_SLOTS       64
 #else
   #define DNS_PENDING_SLOTS     12
   #define DNS_CACHE_SLOTS       32
@@ -534,7 +537,7 @@ private:
       bool shouldClose = dohPausedForSync || dohResetRequested ||
                          (gConfig.upstreamMode != 0) ||
                          (WiFi.status() != WL_CONNECTED) ||
-                         (tls && tls->connected() && (millis() - lastUsedMs > 25000UL));
+                         (tls && tls->connected() && (millis() - lastUsedMs > 45000UL));
       if (shouldClose && tls) {
         tls->stop();
         delete tls;

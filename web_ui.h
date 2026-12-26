@@ -1440,7 +1440,7 @@ function showApp(){
     if(gState.wasSyncing) return;
     if(gState.currentTab==='dashboard' || gState.currentTab==='devices') loadDashboard();
     else if(gState.currentTab==='querylog') loadQueryLog();
-  }, 6000);
+  }, 10000);
 }
 
 // ==================== SETUP WIZARD & AUTH ====================
