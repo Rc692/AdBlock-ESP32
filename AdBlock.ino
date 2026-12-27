@@ -129,8 +129,8 @@ void initHardwareWatchdog() {
 #endif
 }
 
-// Hardware profile diagnostics. This is intentionally observational: PSRAM is
-// reported when present, but no existing allocation is moved to it yet.
+// Hardware profile diagnostics. Hash synchronization uses PSRAM for temporary
+// staging and sorting buffers when an external heap is available.
 void logHardwareMemoryProfile() {
   const size_t psramSize = ESP.getPsramSize();
   const size_t psramFree = ESP.getFreePsram();

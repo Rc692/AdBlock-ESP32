@@ -342,6 +342,16 @@ inline void handleDashboard() {
   out += "\"blockedPct\":" + String(gStats.getBlockedPercent(), 2) + ",";
   out += "\"avgLatencyMs\":" + String(gStats.getAvgLatencyMs(), 2) + ",";
   out += "\"cacheHitPct\":" + String(gStats.getCacheHitPercent(), 2) + ",";
+  out += "\"latencyPaths\":{";
+  const char *latencyPathNames[DNS_LATENCY_PATH_COUNT] = { "filter", "cache", "doh", "udp" };
+  for (uint8_t i = 0; i < DNS_LATENCY_PATH_COUNT; i++) {
+    if (i > 0) out += ",";
+    const DnsLatencyMetric &metric = gDnsServer.latencyByPath[i];
+    out += "\""; out += latencyPathNames[i]; out += "\":{";
+    out += "\"count\":" + String(metric.count) + ",";
+    out += "\"avgMs\":" + String(metric.averageMs(), 1) + "}";
+  }
+  out += "},";
 
   out += "\"totalHashes\":" + String(gHashEngine.totalHashes) + ",";
   out += "\"estRawBytes\":" + String(gHashEngine.estRawBytes) + ",";
@@ -353,6 +363,8 @@ inline void handleDashboard() {
   out += "\"totalHeap\":" + String(ESP.getHeapSize()) + ",";
   out += "\"fsUsed\":" + String(LittleFS.usedBytes()) + ",";
   out += "\"fsTotal\":" + String(LittleFS.totalBytes()) + ",";
+  out += "\"freePsram\":" + String(ESP.getFreePsram()) + ",";
+  out += "\"totalPsram\":" + String(ESP.getPsramSize()) + ",";
   out += "\"cacheUsed\":" + String(gDnsServer.getCacheUsedCount()) + ",";
   out += "\"cacheMax\":" + String(DNS_CACHE_SLOTS) + ",";
 
@@ -625,6 +637,7 @@ inline void handleSyncStatus() {
   out += "\"done\":" + String(s.done ? "true" : "false") + ",";
   out += "\"hadError\":" + String(s.hadError ? "true" : "false") + ",";
   out += "\"flashLimit\":" + String(s.flashLimitReached ? "true" : "false") + ",";
+  out += "\"usedPsram\":" + String(s.usedPsram ? "true" : "false") + ",";
   out += "\"phase\":" + String(s.phase) + ",";
   out += "\"currentListIdx\":" + String(s.currentListIdx) + ",";
   out += "\"currentListName\":\""; appendJsonEscaped(out, s.currentListName); out += "\",";
@@ -649,11 +662,12 @@ inline void handleFilterCheck() {
   uint8_t result = gHashEngine.checkDomain(normalized);
   const char *reason = "permitido";
   bool blocked = false;
-  if (result == QS_BLOCKED_CUSTOM || result == QS_BLOCKED_CATEGORY || result == QS_BLOCKED_APP ||
+  if (result == QS_BLOCKED_LIST || result == QS_BLOCKED_CUSTOM || result == QS_BLOCKED_CATEGORY || result == QS_BLOCKED_APP ||
       result == QS_BLOCKED_BEDTIME || result == QS_BLOCKED_NATIVE) {
     blocked = true;
   }
   if (result == QS_WHITELISTED) reason = "permitido pela lista de excecoes";
+  else if (result == QS_BLOCKED_LIST) reason = "lista de bloqueio sincronizada";
   else if (result == QS_BLOCKED_CUSTOM) reason = "bloqueio manual";
   else if (result == QS_BLOCKED_CATEGORY) reason = "categoria bloqueada";
   else if (result == QS_BLOCKED_APP) reason = "site ou aplicativo bloqueado";

@@ -79,6 +79,28 @@ struct DnsCacheEntry {
   uint8_t payload[DNS_CACHE_MAX_LEN];
 };
 
+enum DnsLatencyPath : uint8_t {
+  DNS_LATENCY_BLOCKED = 0,
+  DNS_LATENCY_CACHE,
+  DNS_LATENCY_DOH,
+  DNS_LATENCY_UDP,
+  DNS_LATENCY_PATH_COUNT
+};
+
+struct DnsLatencyMetric {
+  uint32_t count = 0;
+  uint64_t totalMs = 0;
+
+  void record(uint16_t latencyMs) {
+    count++;
+    totalMs += latencyMs;
+  }
+
+  float averageMs() const {
+    return count ? (float)totalMs / (float)count : 0.0f;
+  }
+};
+
 struct ParsedDohUrl {
   char host[96];
   char path[96];
@@ -161,6 +183,11 @@ public:
   volatile bool dohTlsActive = false;
   volatile uint32_t dohQueriesServed = 0;
   volatile uint32_t dohErrors = 0;
+  DnsLatencyMetric latencyByPath[DNS_LATENCY_PATH_COUNT];
+
+  void recordLatency(DnsLatencyPath path, uint16_t latencyMs) {
+    if (path < DNS_LATENCY_PATH_COUNT) latencyByPath[path].record(latencyMs);
+  }
 
   // Discovery timer
   uint32_t lastProbeMs = 0;
@@ -399,6 +426,7 @@ private:
         clientUdp.endPacket();
 
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - r.startMs);
+        recordLatency(DNS_LATENCY_DOH, lat);
         gStats.recordQuery(r.domain, (uint32_t)r.clientIp, r.qtype,
                            r.whitelisted ? QS_WHITELISTED : QS_ALLOWED, lat);
       }
@@ -1133,7 +1161,9 @@ private:
     if (isBlockedStatus(matchResult)) {
       sendBlockedReply(cip, cport, qEndOffset, qtype);
       blockedPulseFlag = true;
-      gStats.recordQuery(domain, clientIpRaw, qtype, matchResult, (uint16_t)(millis() - t0));
+      uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
+      recordLatency(DNS_LATENCY_BLOCKED, lat);
+      gStats.recordQuery(domain, clientIpRaw, qtype, matchResult, lat);
       return;
     }
 
@@ -1141,13 +1171,17 @@ private:
       IPAddress safeIp;
       if (getSafeRedirectIp(domain, safeIp)) {
         sendSafeRedirectReply(cip, cport, qEndOffset, qtype, safeIp);
-        gStats.recordQuery(domain, clientIpRaw, qtype, QS_SAFE_REDIRECT, (uint16_t)(millis() - t0));
+        uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
+        recordLatency(DNS_LATENCY_BLOCKED, lat);
+        gStats.recordQuery(domain, clientIpRaw, qtype, QS_SAFE_REDIRECT, lat);
         return;
       }
     }
 
     if (tryServeFromCache(domain, qtype, origTxId, cip, cport)) {
-      gStats.recordQuery(domain, clientIpRaw, qtype, QS_CACHED, (uint16_t)(millis() - t0));
+      uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
+      recordLatency(DNS_LATENCY_CACHE, lat);
+      gStats.recordQuery(domain, clientIpRaw, qtype, QS_CACHED, lat);
       return;
     }
 
@@ -1181,6 +1215,7 @@ private:
         clientUdp.endPacket();
 
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - s.startMs);
+        recordLatency(DNS_LATENCY_UDP, lat);
         gStats.recordQuery(s.domain, (uint32_t)s.clientIp, s.qtype,
                            s.whitelisted ? QS_WHITELISTED : QS_ALLOWED, lat);
         s.active = false;

@@ -506,7 +506,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <div class="kpi-sub"><span class="badge b-red" id="k-pct">0%</span> de bloqueio</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Velocidade Média</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-label">Latência Média DNS</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></div>
             <div class="kpi-val" id="k-lat">0 ms</div>
             <div class="kpi-sub"><span class="badge b-ok" id="k-cache">0%</span> via cache RAM</div>
           </div>
@@ -514,6 +514,21 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <div class="kpi-top"><span class="kpi-label">Domínios em Hash</span><span class="kpi-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span></div>
             <div class="kpi-val" id="k-hashes">0</div>
             <div class="kpi-sub" id="k-ratio">Compactado na Flash</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Latência média por resposta DNS</div>
+              <div class="card-sub">Desde a inicialização do ESP32; os tempos incluem o percurso completo da consulta.</div>
+            </div>
+          </div>
+          <div class="grid-4" style="margin-bottom:0">
+            <div><div class="card-sub">Filtro / redirecionamento</div><div id="lat-filter" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-filter-count" class="card-sub">0 consultas</div></div>
+            <div><div class="card-sub">Cache</div><div id="lat-cache" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-cache-count" class="card-sub">0 consultas</div></div>
+            <div><div class="card-sub">DoH</div><div id="lat-doh" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-doh-count" class="card-sub">0 consultas</div></div>
+            <div><div class="card-sub">DNS UDP</div><div id="lat-udp" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-udp-count" class="card-sub">0 consultas</div></div>
           </div>
         </div>
 
@@ -559,6 +574,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
               <div class="card-sub">RAM Livre</div>
               <div style="font-size:16px;font-weight:800;margin-top:3px" id="sys-ram">-</div>
               <div class="rank-track" style="margin-top:6px"><div id="bar-ram" class="rank-fill" style="width:40%"></div></div>
+              <div class="card-sub" style="margin-top:4px" id="sys-psram">PSRAM: -</div>
             </div>
             <div>
               <div class="card-sub">Espaço na Flash (Hashes)</div>
@@ -672,7 +688,10 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <input id="filter-test-domain" type="text" placeholder="Ex: facebook.com" style="max-width:360px">
             <button class="btn btn-outline" onclick="testFilterDomain()">Testar bloqueio</button>
           </div>
-          <div id="filter-test-result" class="card-sub" style="margin-top:10px" role="status" aria-live="polite"></div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px">
+            <div id="filter-test-result" class="card-sub" role="status" aria-live="polite"></div>
+            <button id="filter-test-allow" class="btn btn-success btn-sm hidden" onclick="allowTestDomain()">Liberar este domínio</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1620,6 +1639,13 @@ async function loadDashboard(){
     $('k-cache').textContent = Number(d.cacheHitPct||0).toFixed(1)+'%';
     $('k-hashes').textContent = fmtNum(d.totalHashes);
 
+    const latencyPaths = d.latencyPaths || {};
+    [['filter','lat-filter'],['cache','lat-cache'],['doh','lat-doh'],['udp','lat-udp']].forEach(([key,id])=>{
+      const m = latencyPaths[key] || {count:0,avgMs:0};
+      $(id).textContent = m.count ? Number(m.avgMs||0).toFixed(1)+' ms' : '—';
+      $(id+'-count').textContent = `${fmtNum(m.count||0)} ${m.count===1?'consulta':'consultas'}`;
+    });
+
     const hashBytes = (d.totalHashes||0)*8;
     if(d.estRawBytes > hashBytes && d.totalHashes > 0){
       const savedPct = (100 - (hashBytes*100/d.estRawBytes)).toFixed(0);
@@ -1631,6 +1657,9 @@ async function loadDashboard(){
     if(d.chipModel && $('sys-chip-title')) $('sys-chip-title').textContent = `Saúde do ${d.chipModel} (Operação 24/7)`;
     $('sys-uptime').textContent = 'Ligado há ' + fmtUptime(d.uptimeSec||0);
     $('sys-ram').textContent = `${fmtBytes(d.freeHeap)} livres`;
+    $('sys-psram').textContent = d.totalPsram
+      ? `PSRAM: ${fmtBytes(d.freePsram)} livres de ${fmtBytes(d.totalPsram)}`
+      : 'PSRAM não detectada';
     const totalHeap = d.totalHeap || 327680;
     const ramPct = Math.max(5, Math.min(100, Math.round((1 - (d.freeHeap/totalHeap))*100)));
     $('bar-ram').style.width = ramPct+'%';
@@ -1933,14 +1962,28 @@ async function toggleMask(group, bit, en, hasGithubList){
 async function testFilterDomain(){
   const input = $('filter-test-domain');
   const result = $('filter-test-result');
+  const allowButton = $('filter-test-allow');
+  allowButton.classList.add('hidden');
   const domain = input.value.trim();
   if(!domain){ result.textContent = 'Digite um domínio para testar.'; return; }
   const r = await api('/api/filters/check?domain='+encodeURIComponent(domain));
   if(!r.domain){ result.textContent = r.error || 'Não foi possível testar o domínio.'; return; }
   if(!r.protectionActive){ result.textContent = `${r.domain}: proteção pausada ou desligada.`; return; }
+  allowButton.classList.toggle('hidden', !r.blocked);
   result.textContent = r.blocked
     ? `${r.domain}: será bloqueado (${r.reason}).`
     : `${r.domain}: será permitido (${r.reason}).`;
+}
+
+async function allowTestDomain(){
+  const domain = $('filter-test-domain').value.trim();
+  if(!domain) return;
+  const r = await api('/api/rules/add',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:`type=allow&domain=${encodeURIComponent(domain)}`});
+  if(r.ok){
+    toast('Domínio liberado pela allowlist');
+    await testFilterDomain();
+    loadRules();
+  } else toast(r.error||'Não foi possível liberar o domínio');
 }
 
 function renderRuleList(elId, cntId, arr, type){
@@ -2040,7 +2083,8 @@ async function pollSyncStatus(){
       gState.wasSyncing = true;
       $('sync-now-btn').disabled = true;
       const currentList = s.currentListName ? `Lista: ${s.currentListName}. ` : '';
-      $('sync-status').textContent = `${currentList}${fmtNum(s.linesParsed)} linhas lidas; ${fmtNum(s.uniqueHashes)} hashes encontrados. ${s.message||''}`;
+      const memoryTarget = s.usedPsram ? 'Buffers temporários na PSRAM. ' : '';
+      $('sync-status').textContent = `${memoryTarget}${currentList}${fmtNum(s.linesParsed)} linhas lidas; ${fmtNum(s.uniqueHashes)} hashes encontrados. ${s.message||''}`;
       clearTimeout(gState.syncTimer);
       gState.syncTimer = setTimeout(pollSyncStatus, 3000);
     } else {
@@ -2049,7 +2093,7 @@ async function pollSyncStatus(){
         gState.wasSyncing = false;
         $('sync-status').textContent = s.hadError
           ? `Sincronização terminou com erro: ${s.message||'verifique a conexão e o status das listas.'}`
-          : `Sincronização concluída: ${fmtNum(s.uniqueHashes)} hashes encontrados.`;
+          : `Sincronização concluída: ${fmtNum(s.uniqueHashes)} hashes encontrados.${s.usedPsram?' Buffers temporários na PSRAM.':''}`;
         loadDashboard();
         if(gState.currentTab==='privacy') loadLists();
       } else if(s.hadError){

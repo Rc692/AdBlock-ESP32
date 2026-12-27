@@ -7,6 +7,7 @@
 #include <HTTPClient.h>
 #include <algorithm>
 #include <esp_task_wdt.h>
+#include <esp_heap_caps.h>
 #include "config.h"
 #include "stats.h"
 
@@ -17,7 +18,7 @@
   #define BLOOM_BYTES            8192U                 // 8 KB compact Bloom/sync buffer for ESP32-S2 DRAM
   #define BUCKET_BUF_HASHES      32U                   // 32 * 32 * 8B = 8,192B exact fit
 #else
-  #define BLOOM_BYTES            16384U                // 16 KB (reused as sync buffer -> huge TLS heap headroom!)
+  #define BLOOM_BYTES            16384U                // 16 KB Bloom/sync staging buffer size
   #define BUCKET_BUF_HASHES      64U                   // 32 * 64 * 8B = 16,384B exact fit (512B per flush!)
 #endif
 #define BLOOM_BITS             (BLOOM_BYTES * 8U)
@@ -35,6 +36,7 @@ struct SyncProgress {
   volatile bool done;
   volatile bool hadError;
   volatile bool flashLimitReached;
+  volatile bool usedPsram;
   volatile uint8_t phase;          // 0=idle, 1=downloading, 2=compacting, 3=bloom, 4=done
   volatile uint8_t currentListIdx;
   volatile uint8_t totalEnabledLists;
@@ -537,6 +539,7 @@ public:
     sync.done = false;
     sync.hadError = false;
     sync.flashLimitReached = false;
+    sync.usedPsram = false;
     sync.phase = 1;
     sync.currentListIdx = 0;
     sync.linesParsed = 0;
@@ -738,6 +741,22 @@ private:
     return (total - used) > MIN_FREE_FLASH_BYTES;
   }
 
+  void *allocateSyncMemory(size_t bytes, bool &isPsram) {
+    void *memory = heap_caps_malloc(bytes, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if (memory) {
+      isPsram = true;
+      return memory;
+    }
+    isPsram = false;
+    return malloc(bytes);
+  }
+
+  void releaseSyncMemory(void *memory, bool isPsram) {
+    if (!memory) return;
+    if (isPsram) heap_caps_free(memory);
+    else free(memory);
+  }
+
   void flushBucketBuffer(uint8_t b, uint64_t *bucketsBase, uint16_t *counts) {
     uint16_t cnt = counts[b];
     if (cnt == 0) return;
@@ -823,7 +842,9 @@ private:
     vTaskDelay(pdMS_TO_TICKS(20));
 
     // Build the next list separately so DNS keeps using the current filter.
-    uint8_t *syncBuffer = (uint8_t *)malloc(BLOOM_BYTES);
+    bool syncBufferIsPsram = false;
+    uint8_t *syncBuffer = (uint8_t *)allocateSyncMemory(BLOOM_BYTES, syncBufferIsPsram);
+    sync.usedPsram = syncBufferIsPsram;
     if (!syncBuffer) {
       sync.phase = 4;
       sync.hadError = true;
@@ -905,7 +926,7 @@ private:
     // If every download failed, discard staging files and keep the active store.
     if (sync.hashesCollected == 0 && enabledTotal > 0) {
       cleanupTempBuckets();
-      free(syncBuffer);
+      releaseSyncMemory(syncBuffer, syncBufferIsPsram);
       sync.phase = 4;
       sync.hadError = true;
       safeStrCopy(sync.message, "Falha ao baixar listas. Hashes anteriores mantidos.", sizeof(sync.message));
@@ -921,7 +942,7 @@ private:
 
     if (sync.flashLimitReached) {
       cleanupTempBuckets();
-      free(syncBuffer);
+      releaseSyncMemory(syncBuffer, syncBufferIsPsram);
       sync.phase = 4;
       sync.hadError = true;
       sync.done = true;
@@ -951,7 +972,7 @@ private:
     if (!outBin) {
       if (oldBin) oldBin.close();
       cleanupTempBuckets();
-      free(syncBuffer);
+      releaseSyncMemory(syncBuffer, syncBufferIsPsram);
       sync.hadError = true;
       safeStrCopy(sync.message, "Erro de escrita na Flash (LittleFS)", sizeof(sync.message));
       sync.running = false;
@@ -961,7 +982,9 @@ private:
     }
 
     size_t sortCap = MAX_HASHES_PER_BUCKET;
-    uint64_t *heapSortBuf = (uint64_t *)malloc(sortCap * 8U);
+    bool heapSortBufferIsPsram = false;
+    uint64_t *heapSortBuf = (uint64_t *)allocateSyncMemory(sortCap * 8U, heapSortBufferIsPsram);
+    if (heapSortBufferIsPsram) sync.usedPsram = true;
     uint64_t *sortBuf = heapSortBuf ? heapSortBuf : (uint64_t *)syncBuffer;
     if (!heapSortBuf) sortCap = BLOOM_BYTES / 8U;
     char p[20];
@@ -1014,14 +1037,14 @@ private:
       }
       vTaskDelay(pdMS_TO_TICKS(2));
     }
-    if (heapSortBuf) free(heapSortBuf);
+    if (heapSortBuf) releaseSyncMemory(heapSortBuf, heapSortBufferIsPsram);
     newOffsets[HASH_BUCKETS] = totalUnique;
 
     if (sync.hadError) {
       if (oldBin) oldBin.close();
       outBin.close();
       cleanupTempBuckets();
-      free(syncBuffer);
+      releaseSyncMemory(syncBuffer, syncBufferIsPsram);
       sync.phase = 4;
       sync.done = true;
       sync.running = false;
@@ -1066,7 +1089,7 @@ private:
 
     if (!candidateReady) {
       cleanupTempBuckets();
-      free(syncBuffer);
+      releaseSyncMemory(syncBuffer, syncBufferIsPsram);
       sync.phase = 4;
       sync.hadError = true;
       sync.done = true;
@@ -1134,7 +1157,7 @@ private:
     }
     if (gFsMutex) xSemaphoreGive(gFsMutex);
 
-    free(syncBuffer);
+    releaseSyncMemory(syncBuffer, syncBufferIsPsram);
     if (!committed) {
       cleanupTempBuckets();
       sync.phase = 4;
