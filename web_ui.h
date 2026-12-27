@@ -1187,11 +1187,11 @@ const APPS_GAMES = [
   {bit:2, name:'Instagram', cat:'social', tag:'Rede'}, {bit:3, name:'Twitter / X', cat:'social', tag:'Rede'},
   {bit:4, name:'YouTube', cat:'social', tag:'Vídeo'}, {bit:5, name:'WhatsApp', cat:'social', tag:'App'},
   {bit:6, name:'Discord', cat:'social', tag:'App'}, {bit:7, name:'Twitch', cat:'social', tag:'Vídeo'},
-  {bit:8, name:'Netflix', cat:'social', tag:'Vídeo'}, {bit:9, name:'Reddit', cat:'social', tag:'Site'},
+  {bit:9, name:'Reddit', cat:'social', tag:'Site'},
   {bit:10, name:'Snapchat', cat:'social', tag:'App'}, {bit:11, name:'Telegram', cat:'social', tag:'App'},
   {bit:12, name:'Roblox', cat:'game', tag:'Jogo'}, {bit:13, name:'Fortnite (Epic)', cat:'game', tag:'Jogo'},
   {bit:14, name:'Minecraft', cat:'game', tag:'Jogo'}, {bit:15, name:'Free Fire', cat:'game', tag:'Jogo'},
-  {bit:16, name:'League of Legends', cat:'game', tag:'Jogo'}, {bit:17, name:'Steam', cat:'game', tag:'Jogo'},
+  {bit:16, name:'League of Legends', cat:'game', tag:'Jogo'},
   {bit:18, name:'PlayStation Network', cat:'game', tag:'Jogo'}, {bit:19, name:'Xbox Live', cat:'game', tag:'Jogo'}
 ];
 

@@ -721,7 +721,7 @@ inline void handleFilterToggle() {
   } else if (grp == "category" && bit >= 0 && bit < MAX_CATEGORIES) {
     if (en) gConfig.categoriesMask |= (uint16_t)(1U << bit);
     else    gConfig.categoriesMask &= (uint16_t)~(1U << bit);
-  } else if (grp == "app" && bit >= 0 && bit < MAX_APPS_GAMES) {
+  } else if (grp == "app" && bit >= 0 && bit < MAX_APPS_GAMES && bit != 8 && bit != 17) {
     if (en) gConfig.blockedAppsMask |= (1UL << bit);
     else    gConfig.blockedAppsMask &= ~(1UL << bit);
   } else {

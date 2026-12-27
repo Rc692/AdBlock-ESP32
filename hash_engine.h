@@ -188,8 +188,8 @@ static const char *const *const APP_GAME_CORES[MAX_APPS_GAMES] = {
   APP_FREEFIRE, APP_LOL, APP_STEAM, APP_PSN, APP_XBOX
 };
 
-// Bedtime entertainment indices (TikTok, FB, IG, YouTube, Discord, Twitch, Netflix, Games)
-static const uint8_t BEDTIME_APP_INDICES[] = { 0, 1, 2, 4, 6, 7, 8, 12, 13, 14, 15, 16, 17, 18, 19 };
+// Bedtime entertainment indices; core services Netflix and Steam are excluded.
+static const uint8_t BEDTIME_APP_INDICES[] = { 0, 1, 2, 4, 6, 7, 12, 13, 14, 15, 16, 18, 19 };
 
 // ============================================================================
 // Hash Functions
@@ -338,6 +338,7 @@ public:
 
     appHashCount = 0;
     for (int a = 0; a < MAX_APPS_GAMES; a++) {
+      if (a == 8 || a == 17) continue;
       if (gConfig.blockedAppsMask & (1UL << a)) {
         const char *const *list = APP_GAME_CORES[a];
         for (int i = 0; list[i] != nullptr && appHashCount < MAX_RAM_APP_HASHES; i++) {
