@@ -1388,8 +1388,16 @@ async function uploadFirmware(){
     }
   };
   request.onerror = ()=>{
-    status.textContent = 'Conexão interrompida. Aguarde e confira se a placa voltou ao painel.';
-    button.disabled = false;
+    if(progress.value >= 95){
+      status.textContent = 'Envio concluído. Aguarde a placa reiniciar.';
+      button.textContent = 'Reiniciando...';
+      toast('Envio concluído. O ESP32 está reiniciando.');
+      waitForFirmwareRestart(status, button, progress);
+    }else{
+      status.textContent = 'Conexão interrompida antes do envio terminar. O firmware atual pode ter sido mantido.';
+      button.disabled = false;
+      button.textContent = 'Enviar e Atualizar';
+    }
   };
   request.onabort = ()=>{
     status.textContent = 'Envio cancelado pelo navegador. O firmware atual foi mantido.';

@@ -1082,7 +1082,7 @@ inline void handleFirmwareUploadComplete() {
 
   sendJsonOk("\"restarting\":true");
   gPendingReboot = true;
-  gPendingRebootMs = millis() + 1500UL;
+  gPendingRebootMs = millis() + 5000UL;
 }
 #endif
 
