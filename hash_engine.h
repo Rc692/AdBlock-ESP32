@@ -265,6 +265,7 @@ public:
     cleanupTempBuckets();
 
     reloadCustomRules();
+    ensureStreamingAllowlist();
     rebuildBuiltinHashes();
     buildBedtimeHashes();
     bool hashStoreLoaded = loadHashStoreFromFlash();
@@ -363,6 +364,18 @@ public:
   void reloadCustomRules() {
     allowCount = loadDomainFileHashes("/allow.txt", allowHashes, MAX_CUSTOM_DOMAINS);
     denyCount  = loadDomainFileHashes("/deny.txt", denyHashes, MAX_CUSTOM_DOMAINS);
+  }
+
+  void ensureStreamingAllowlist() {
+    // Netflix uses these domains for its web app, artwork, and video delivery.
+    // Suffix matching also exempts their subdomains from downloaded blocklists.
+    static const char *const domains[] = {
+      "netflix.com", "netflix.net", "nflxvideo.net", "nflximg.net",
+      "nflxso.net", "nflxext.com", nullptr
+    };
+    for (uint8_t i = 0; domains[i] != nullptr; i++) {
+      addCustomDomain(true, domains[i]);
+    }
   }
 
   bool addCustomDomain(bool isAllow, const char *rawDomain) {
