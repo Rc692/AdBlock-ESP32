@@ -1326,12 +1326,6 @@ function waitForFirmwareRestart(status, button, progress){
   setTimeout(checkDevice, 2000);
 }
 
-async function calculateSha256(file){
-  const buffer = await file.arrayBuffer();
-  const digest = await crypto.subtle.digest('SHA-256', buffer);
-  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
-}
-
 async function uploadFirmware(){
   const file = $('ota-file').files[0];
   if(!file){
@@ -1350,14 +1344,6 @@ async function uploadFirmware(){
   progress.value = 0;
   progress.classList.remove('hidden');
   status.textContent = 'Calculando integridade do firmware...';
-  let sha256 = '';
-  try{
-    sha256 = await calculateSha256(file);
-  }catch(e){
-    status.textContent = 'Não foi possível calcular o checksum do firmware.';
-    button.disabled = false;
-    return;
-  }
   status.textContent = 'Enviando firmware; não desligue a placa.';
 
   const request = new XMLHttpRequest();
@@ -1365,24 +1351,14 @@ async function uploadFirmware(){
   request.withCredentials = true;
   request.setRequestHeader('X-Requested-With', 'AdBlock-ESP32');
   request.setRequestHeader('X-OTA-Size', String(file.size));
-  request.setRequestHeader('X-OTA-SHA256', sha256);
-  let uploadReachedEnd = false;
+
   request.upload.onprogress = (event)=>{
     if(event.lengthComputable){
       progress.value = Math.round((event.loaded / event.total) * 100);
-      if(progress.value >= 100){
-        uploadReachedEnd = true;
-        progress.value = 100;
-        status.textContent = 'Envio concluído. Validando checksum e reiniciando...';
-        button.textContent = 'Aguardando reinício...';
-        waitForFirmwareRestart(status, button, progress);
-      }else{
-        status.textContent = `Enviando firmware: ${progress.value}%`;
-      }
+      status.textContent = `Enviando firmware: ${progress.value}%`;
     }
   };
   request.onload = ()=>{
-    uploadReachedEnd = true;
     let result = {};
     try{ result = JSON.parse(request.responseText); }catch(e){}
     if(request.status === 401){
@@ -1400,16 +1376,9 @@ async function uploadFirmware(){
     }
   };
   request.onerror = ()=>{
-    if(uploadReachedEnd || progress.value >= 100){
-      status.textContent = 'Envio concluído. Validando firmware e aguardando reinicialização.';
-      button.textContent = 'Aguardando reinício...';
-      toast('Envio concluído. O ESP32 está reiniciando.');
-      if(!progress._restartMonitor) waitForFirmwareRestart(status, button, progress);
-    }else{
-      status.textContent = 'Conexão interrompida antes do envio terminar. O firmware atual pode ter sido mantido.';
-      button.disabled = false;
-      button.textContent = 'Enviar e Atualizar';
-    }
+    status.textContent = 'Conexão interrompida. Aguarde e confira se a placa voltou ao painel.';
+    button.disabled = false;
+    button.textContent = 'Enviar e Atualizar';
   };
   request.onabort = ()=>{
     status.textContent = 'Envio cancelado pelo navegador. O firmware atual foi mantido.';

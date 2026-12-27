@@ -54,8 +54,6 @@ uint32_t gPendingFinishMs = 0;
 bool gPendingReboot = false;
 uint32_t gPendingRebootMs = 0;
 
-static uint32_t gOtaStabilizeUntilMs = 0;
-static bool gOtaValidationCompleted = false;
 static uint32_t gLastWifiCheckMs = 0;
 static uint32_t gWifiDisconnectedSinceMs = 0;
 static bool gRecoveryApStarted = false;
@@ -364,9 +362,8 @@ void setup() {
   if (runningPartition &&
       esp_ota_get_state_partition(runningPartition, &otaState) == ESP_OK &&
       otaState == ESP_OTA_IMG_PENDING_VERIFY) {
-    gOtaStabilizeUntilMs = millis() + 90000UL;
-    gOtaValidationCompleted = false;
-    Serial.println("[OTA] Novo firmware aguardando 90 segundos de estabilizacao...");
+    esp_err_t result = esp_ota_mark_app_valid_cancel_rollback();
+    Serial.printf("[OTA] Boot validation result: %d\n", (int)result);
   }
 #endif
   setLed(false);
@@ -486,18 +483,6 @@ void loop() {
     gPendingReboot = false;
     ESP.restart();
   }
-
-#if defined(ADBLOCK_ESP32_ENABLE_OTA)
-  if (!gOtaValidationCompleted && gOtaStabilizeUntilMs > 0 &&
-      (int32_t)(millis() - gOtaStabilizeUntilMs) >= 0) {
-    if (WiFi.status() == WL_CONNECTED && gDnsServer.running && !gApSetupMode) {
-      esp_err_t result = esp_ota_mark_app_valid_cancel_rollback();
-      gOtaValidationCompleted = true;
-      gOtaStabilizeUntilMs = 0;
-      Serial.printf("[OTA] Firmware validado apos estabilizacao: %d\n", (int)result);
-    }
-  }
-#endif
 
   checkBootButtonFactoryReset();
   maintainWifi24x7();

@@ -7,7 +7,6 @@
 #include <algorithm>
 #if defined(ADBLOCK_ESP32_ENABLE_OTA)
 #include <Update.h>
-#include <mbedtls/sha256.h>
 #endif
 #include "config.h"
 #include "stats.h"
@@ -34,8 +33,6 @@ static bool gOtaUploadSucceeded = false;
 static size_t gOtaUploadBytes = 0;
 static size_t gOtaUploadExpected = 0;
 static char gOtaUploadError[128] = {0};
-static char gOtaExpectedSha256[65] = {0};
-static mbedtls_sha256_context gOtaSha256Ctx;
 #endif
 
 inline void addSecurityHeaders() {
@@ -960,7 +957,6 @@ inline void handleFirmwareUploadChunk() {
     gOtaUploadBytes = 0;
     gOtaUploadExpected = 0;
     gOtaUploadError[0] = '\0';
-    gOtaExpectedSha256[0] = '\0';
 
     if (!gWebServer.hasHeader("X-Requested-With") ||
         gWebServer.header("X-Requested-With") != "AdBlock-ESP32") {
@@ -978,24 +974,6 @@ inline void handleFirmwareUploadChunk() {
       safeStrCopy(gOtaUploadError, "Selecione um arquivo de firmware .bin", sizeof(gOtaUploadError));
       return;
     }
-
-    if (!gWebServer.hasHeader("X-OTA-SHA256") || gWebServer.header("X-OTA-SHA256").length() != 64) {
-      safeStrCopy(gOtaUploadError, "Checksum SHA-256 ausente ou invalido", sizeof(gOtaUploadError));
-      return;
-    }
-    String sha = gWebServer.header("X-OTA-SHA256");
-    sha.toLowerCase();
-    for (uint8_t i = 0; i < 64; i++) {
-      char c = sha.charAt(i);
-      if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) {
-        safeStrCopy(gOtaUploadError, "Checksum SHA-256 invalido", sizeof(gOtaUploadError));
-        return;
-      }
-    }
-    safeStrCopy(gOtaExpectedSha256, sha.c_str(), sizeof(gOtaExpectedSha256));
-
-    mbedtls_sha256_init(&gOtaSha256Ctx);
-    mbedtls_sha256_starts(&gOtaSha256Ctx, 0);
 
     gOtaUploadAuthorized = true;
     size_t otaSize = upload.totalSize;
@@ -1018,9 +996,7 @@ inline void handleFirmwareUploadChunk() {
     if (!gOtaUploadAuthorized || !gOtaUploadStarted || gOtaUploadError[0] != '\0') return;
     size_t written = Update.write(upload.buf, upload.currentSize);
     gOtaUploadBytes += written;
-    if (written > 0) mbedtls_sha256_update(&gOtaSha256Ctx, upload.buf, written);
     if (written != upload.currentSize) {
-      mbedtls_sha256_free(&gOtaSha256Ctx);
       safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
       Update.abort();
       gOtaUploadStarted = false;
@@ -1034,22 +1010,6 @@ inline void handleFirmwareUploadChunk() {
       gOtaUploadStarted = false;
       return;
     }
-    uint8_t digest[32];
-    mbedtls_sha256_finish(&gOtaSha256Ctx, digest);
-    mbedtls_sha256_free(&gOtaSha256Ctx);
-    static const char hex[] = "0123456789abcdef";
-    char actualSha[65];
-    for (uint8_t i = 0; i < 32; i++) {
-      actualSha[i * 2] = hex[digest[i] >> 4];
-      actualSha[i * 2 + 1] = hex[digest[i] & 0x0F];
-    }
-    actualSha[64] = '\0';
-    if (strcmp(actualSha, gOtaExpectedSha256) != 0) {
-      Update.abort();
-      safeStrCopy(gOtaUploadError, "Checksum SHA-256 nao confere. O firmware atual foi mantido.", sizeof(gOtaUploadError));
-      gOtaUploadStarted = false;
-      return;
-    }
     if (!Update.end()) {
       safeStrCopy(gOtaUploadError, Update.errorString(), sizeof(gOtaUploadError));
       gOtaUploadStarted = false;
@@ -1058,7 +1018,6 @@ inline void handleFirmwareUploadChunk() {
     gOtaUploadStarted = false;
     gOtaUploadSucceeded = true;
   } else if (upload.status == UPLOAD_FILE_ABORTED) {
-    mbedtls_sha256_free(&gOtaSha256Ctx);
     if (gOtaUploadStarted) Update.abort();
     gOtaUploadStarted = false;
     safeStrCopy(gOtaUploadError, "Envio do firmware interrompido", sizeof(gOtaUploadError));
@@ -1082,7 +1041,7 @@ inline void handleFirmwareUploadComplete() {
 
   sendJsonOk("\"restarting\":true");
   gPendingReboot = true;
-  gPendingRebootMs = millis() + 5000UL;
+  gPendingRebootMs = millis() + 1500UL;
 }
 #endif
 
@@ -1097,8 +1056,8 @@ inline void handleNotFound() {
 }
 
 inline void setupWebServerRoutes() {
-  static const char *headerKeys[] = { "Cookie", "X-Requested-With", "X-OTA-Size", "X-OTA-SHA256" };
-  gWebServer.collectHeaders(headerKeys, 4);
+  static const char *headerKeys[] = { "Cookie", "X-Requested-With", "X-OTA-Size" };
+  gWebServer.collectHeaders(headerKeys, 3);
 
   gWebServer.on("/", HTTP_GET, handleRoot);
   gWebServer.on("/logo-full.png", HTTP_ANY, handleLogoFull);
