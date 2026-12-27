@@ -224,6 +224,7 @@ public:
   uint32_t estRawBytes = 0;
   uint32_t flushCount = 0;
   bool hashStoreReady = false;
+  uint32_t hashStoreGeneration = 0;
   volatile bool resyncRequested = false;
   volatile bool resyncFullRebuild = false;
   volatile bool syncFullRebuild = true;
@@ -264,21 +265,30 @@ public:
     reloadCustomRules();
     rebuildBuiltinHashes();
     buildBedtimeHashes();
-    if (loadHashStoreFromFlash() && totalHashes > 0) {
+    bool hashStoreLoaded = loadHashStoreFromFlash();
+    if (!hashStoreLoaded && restorePreviousBlocklist(true)) {
+      hashStoreLoaded = loadHashStoreFromFlash();
+    }
+    if (hashStoreLoaded) discardPreviousBlocklist();
+    if (hashStoreLoaded && totalHashes > 0) {
       syncedNativeMask = gConfig.nativeTrackersMask;
       syncedCategoriesMask = gConfig.categoriesMask;
     }
   }
 
   inline void bloomAdd(uint64_t h) {
+    bloomAddTo(sharedBuf, h);
+  }
+
+  inline void bloomAddTo(uint8_t *filter, uint64_t h) const {
     uint64_t m1 = splitmix64(h);
     uint64_t m2 = splitmix64(m1);
     uint32_t b1 = (uint32_t)(h & (BLOOM_BITS - 1));
     uint32_t b2 = (uint32_t)(m1 & (BLOOM_BITS - 1));
     uint32_t b3 = (uint32_t)(m2 & (BLOOM_BITS - 1));
-    sharedBuf[b1 >> 3] |= (uint8_t)(1U << (b1 & 7));
-    sharedBuf[b2 >> 3] |= (uint8_t)(1U << (b2 & 7));
-    sharedBuf[b3 >> 3] |= (uint8_t)(1U << (b3 & 7));
+    filter[b1 >> 3] |= (uint8_t)(1U << (b1 & 7));
+    filter[b2 >> 3] |= (uint8_t)(1U << (b2 & 7));
+    filter[b3 >> 3] |= (uint8_t)(1U << (b3 & 7));
   }
 
   inline bool bloomMightContain(uint64_t h) const {
@@ -437,17 +447,24 @@ public:
     if (isBedtimeNow() && bedtimeHashCount > 0 && matchSuffixInArray(domain, bedtimeHashes, bedtimeHashCount)) return QS_BLOCKED_BEDTIME;
     if (nativeHashCount > 0 && matchSuffixInArray(domain, nativeHashes, nativeHashCount)) return QS_BLOCKED_NATIVE;
 
-    if (!hashStoreReady || sync.running || totalHashes == 0) return QS_ALLOWED;
-
-    const char *p = domain;
-    while (p && *p) {
-      const char *dot = strchr(p, '.');
-      if (!dot) break;
-      uint64_t h = fnv1a64(p);
-      if (bloomMightContain(h)) {
-        if (binarySearchFlash(h)) return QS_BLOCKED_LIST;
+    for (uint8_t attempt = 0; attempt < 3; attempt++) {
+      uint32_t generation = __atomic_load_n(&hashStoreGeneration, __ATOMIC_ACQUIRE);
+      if (generation & 1U) {
+        if (gFsMutex && xSemaphoreTake(gFsMutex, pdMS_TO_TICKS(20)) == pdTRUE) xSemaphoreGive(gFsMutex);
+        else taskYIELD();
+        continue;
       }
-      p = dot + 1;
+      if (!hashStoreReady || totalHashes == 0) return QS_ALLOWED;
+
+      const char *p = domain;
+      while (p && *p) {
+        const char *dot = strchr(p, '.');
+        if (!dot) break;
+        uint64_t h = fnv1a64(p);
+        if (bloomMightContain(h) && binarySearchFlash(h)) return QS_BLOCKED_LIST;
+        p = dot + 1;
+      }
+      if (generation == __atomic_load_n(&hashStoreGeneration, __ATOMIC_ACQUIRE)) return QS_ALLOWED;
     }
     return QS_ALLOWED;
   }
@@ -553,15 +570,16 @@ public:
 
 private:
   bool binarySearchFlash(uint64_t target) {
+    if (gFsMutex && xSemaphoreTake(gFsMutex, pdMS_TO_TICKS(20)) != pdTRUE) return false;
+    if (!hashStoreReady || !bloomMightContain(target) || !blockFile) {
+      if (gFsMutex) xSemaphoreGive(gFsMutex);
+      return false;
+    }
+
     uint32_t b = (uint32_t)(target >> 59);
     uint32_t lo = bucketOffset[b];
     uint32_t hi = bucketOffset[b + 1];
-    if (lo >= hi) return false;
-
-    if (gFsMutex) {
-      if (xSemaphoreTake(gFsMutex, pdMS_TO_TICKS(20)) != pdTRUE) return false;
-    }
-    if (!blockFile) {
+    if (lo >= hi) {
       if (gFsMutex) xSemaphoreGive(gFsMutex);
       return false;
     }
@@ -670,6 +688,46 @@ private:
       if (LittleFS.exists(p)) LittleFS.remove(p);
     }
     if (LittleFS.exists("/blocklist.new")) LittleFS.remove("/blocklist.new");
+    if (LittleFS.exists("/blocklist.new.idx")) LittleFS.remove("/blocklist.new.idx");
+    if (gFsMutex) xSemaphoreGive(gFsMutex);
+  }
+
+  bool restorePreviousBlocklist(bool force) {
+    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+
+    // Recover a power loss between moving the old data and index files.
+    bool prevBin = LittleFS.exists("/blocklist.prev.bin");
+    bool prevIdx = LittleFS.exists("/blocklist.prev.idx");
+    bool liveBin = LittleFS.exists("/blocklist.bin");
+    bool liveIdx = LittleFS.exists("/blocklist.idx");
+    bool restored = false;
+    if (prevBin && !prevIdx && !liveBin && liveIdx) {
+      prevIdx = LittleFS.rename("/blocklist.idx", "/blocklist.prev.idx");
+      liveIdx = !prevIdx;
+    }
+    if (!prevBin && prevIdx && liveBin && !liveIdx) {
+      liveIdx = LittleFS.rename("/blocklist.prev.idx", "/blocklist.idx");
+      prevIdx = !liveIdx;
+      restored = liveIdx;
+    }
+
+    if (prevBin && prevIdx && (force || !liveBin || !liveIdx)) {
+      if (blockFile) blockFile.close();
+      if (liveBin) LittleFS.remove("/blocklist.bin");
+      if (liveIdx) LittleFS.remove("/blocklist.idx");
+      bool binOk = LittleFS.rename("/blocklist.prev.bin", "/blocklist.bin");
+      bool idxOk = LittleFS.rename("/blocklist.prev.idx", "/blocklist.idx");
+      restored = binOk && idxOk;
+    }
+
+    if (gFsMutex) xSemaphoreGive(gFsMutex);
+    return restored;
+  }
+
+  void discardPreviousBlocklist() {
+    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+    if (LittleFS.exists("/blocklist.prev.bin")) LittleFS.remove("/blocklist.prev.bin");
+    if (LittleFS.exists("/blocklist.prev.idx")) LittleFS.remove("/blocklist.prev.idx");
     if (gFsMutex) xSemaphoreGive(gFsMutex);
   }
 
@@ -764,21 +822,21 @@ private:
     }
     vTaskDelay(pdMS_TO_TICKS(20));
 
-    // Close handle temporarily
-    hashStoreReady = false;
-    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-    if (blockFile) blockFile.close();
-    bool deletedOldEarly = false;
-    if (!incremental && freeBefore < 700U * 1024U) {
-      LittleFS.remove("/blocklist.bin");
-      LittleFS.remove("/blocklist.idx");
-      deletedOldEarly = true;
+    // Build the next list separately so DNS keeps using the current filter.
+    uint8_t *syncBuffer = (uint8_t *)malloc(BLOOM_BYTES);
+    if (!syncBuffer) {
+      sync.phase = 4;
+      sync.hadError = true;
+      sync.done = true;
+      sync.running = false;
+      safeStrCopy(sync.message, "Memoria insuficiente para atualizar sem pausar o filtro", sizeof(sync.message));
+      if (lifecycleHook) lifecycleHook(false);
+      return;
     }
-    if (gFsMutex) xSemaphoreGive(gFsMutex);
 
     cleanupTempBuckets();
 
-    uint64_t *bucketsBase = (uint64_t *)sharedBuf;
+    uint64_t *bucketsBase = (uint64_t *)syncBuffer;
     uint16_t bucketCounts[HASH_BUCKETS];
     memset(bucketCounts, 0, sizeof(bucketCounts));
 
@@ -844,10 +902,10 @@ private:
       vTaskDelay(pdMS_TO_TICKS(40));
     }
 
-    // Safety Guard: If ALL downloads failed (0 hashes collected) and we didn't delete old store, preserve old store!
-    if (sync.hashesCollected == 0 && enabledTotal > 0 && !deletedOldEarly) {
+    // If every download failed, discard staging files and keep the active store.
+    if (sync.hashesCollected == 0 && enabledTotal > 0) {
       cleanupTempBuckets();
-      loadHashStoreFromFlash();
+      free(syncBuffer);
       sync.phase = 4;
       sync.hadError = true;
       safeStrCopy(sync.message, "Falha ao baixar listas. Hashes anteriores mantidos.", sizeof(sync.message));
@@ -861,11 +919,16 @@ private:
       flushBucketBuffer(b, bucketsBase, bucketCounts);
     }
 
-    if (!incremental && !deletedOldEarly) {
-      if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-      LittleFS.remove("/blocklist.bin");
-      LittleFS.remove("/blocklist.idx");
-      if (gFsMutex) xSemaphoreGive(gFsMutex);
+    if (sync.flashLimitReached) {
+      cleanupTempBuckets();
+      free(syncBuffer);
+      sync.phase = 4;
+      sync.hadError = true;
+      sync.done = true;
+      sync.running = false;
+      safeStrCopy(sync.message, "Espaco insuficiente; lista anterior mantida", sizeof(sync.message));
+      if (lifecycleHook) lifecycleHook(false);
+      return;
     }
 
     // PHASE 2: Sort & Deduplicate (merging with existing /blocklist.bin in incremental mode!)
@@ -888,7 +951,7 @@ private:
     if (!outBin) {
       if (oldBin) oldBin.close();
       cleanupTempBuckets();
-      loadHashStoreFromFlash();
+      free(syncBuffer);
       sync.hadError = true;
       safeStrCopy(sync.message, "Erro de escrita na Flash (LittleFS)", sizeof(sync.message));
       sync.running = false;
@@ -899,7 +962,7 @@ private:
 
     size_t sortCap = MAX_HASHES_PER_BUCKET;
     uint64_t *heapSortBuf = (uint64_t *)malloc(sortCap * 8U);
-    uint64_t *sortBuf = heapSortBuf ? heapSortBuf : (uint64_t *)sharedBuf;
+    uint64_t *sortBuf = heapSortBuf ? heapSortBuf : (uint64_t *)syncBuffer;
     if (!heapSortBuf) sortCap = BLOOM_BYTES / 8U;
     char p[20];
 
@@ -941,7 +1004,9 @@ private:
         size_t uniq = (size_t)(endPtr - sortBuf);
 
         if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-        outBin.write((const uint8_t *)sortBuf, uniq * 8U);
+        if (outBin.write((const uint8_t *)sortBuf, uniq * 8U) != uniq * 8U) {
+          sync.hadError = true;
+        }
         if (gFsMutex) xSemaphoreGive(gFsMutex);
 
         totalUnique += (uint32_t)uniq;
@@ -952,35 +1017,141 @@ private:
     if (heapSortBuf) free(heapSortBuf);
     newOffsets[HASH_BUCKETS] = totalUnique;
 
+    if (sync.hadError) {
+      if (oldBin) oldBin.close();
+      outBin.close();
+      cleanupTempBuckets();
+      free(syncBuffer);
+      sync.phase = 4;
+      sync.done = true;
+      sync.running = false;
+      safeStrCopy(sync.message, "Erro ao preparar nova lista; lista anterior mantida", sizeof(sync.message));
+      if (lifecycleHook) lifecycleHook(false);
+      return;
+    }
+
     uint32_t finalEstRaw = rawBytesEstimate + (incremental ? oldEstRaw : 0);
 
-    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
     if (oldBin) oldBin.close();
     outBin.close();
-    if (incremental) {
-      LittleFS.remove("/blocklist.bin");
-      LittleFS.remove("/blocklist.idx");
-    }
-    LittleFS.rename("/blocklist.new", "/blocklist.bin");
 
-    File idx = LittleFS.open("/blocklist.idx", "w");
-    if (idx) {
-      uint32_t magic = 0x48415348;
-      idx.write((const uint8_t *)&magic, 4);
-      idx.write((const uint8_t *)&totalUnique, 4);
-      idx.write((const uint8_t *)&finalEstRaw, 4);
-      idx.write((const uint8_t *)newOffsets, sizeof(newOffsets));
-      idx.close();
+    bool candidateReady = false;
+    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+    File candidate = LittleFS.open("/blocklist.new", "r");
+    if (candidate && candidate.size() == (size_t)totalUnique * 8U) {
+      File idx = LittleFS.open("/blocklist.new.idx", "w");
+      if (idx) {
+        uint32_t magic = 0x48415348;
+        bool idxOk = idx.write((const uint8_t *)&magic, 4) == 4 &&
+                     idx.write((const uint8_t *)&totalUnique, 4) == 4 &&
+                     idx.write((const uint8_t *)&finalEstRaw, 4) == 4 &&
+                     idx.write((const uint8_t *)newOffsets, sizeof(newOffsets)) == sizeof(newOffsets);
+        idx.close();
+        if (idxOk) {
+          memset(syncBuffer, 0, BLOOM_BYTES);
+          uint64_t hashes[64];
+          while (candidate.available()) {
+            size_t bytes = candidate.read((uint8_t *)hashes, sizeof(hashes));
+            if (bytes == 0) break;
+            size_t count = bytes / 8U;
+            for (size_t i = 0; i < count; i++) bloomAddTo(syncBuffer, hashes[i]);
+            if ((bytes % 8U) != 0) break;
+          }
+          candidateReady = candidate.position() == candidate.size();
+        }
+      }
+    }
+    if (candidate) candidate.close();
+    if (gFsMutex) xSemaphoreGive(gFsMutex);
+
+    if (!candidateReady) {
+      cleanupTempBuckets();
+      free(syncBuffer);
+      sync.phase = 4;
+      sync.hadError = true;
+      sync.done = true;
+      sync.running = false;
+      safeStrCopy(sync.message, "Nova lista incompleta; lista anterior mantida", sizeof(sync.message));
+      if (lifecycleHook) lifecycleHook(false);
+      return;
+    }
+
+    bool committed = false;
+    if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+    LittleFS.remove("/blocklist.prev.bin");
+    LittleFS.remove("/blocklist.prev.idx");
+    bool hadOldPair = LittleFS.exists("/blocklist.bin") && LittleFS.exists("/blocklist.idx");
+    bool oldPairBackedUp = false;
+    bool canInstall = true;
+    if (blockFile) blockFile.close();
+    if (hadOldPair) {
+      bool movedBin = LittleFS.rename("/blocklist.bin", "/blocklist.prev.bin");
+      bool movedIdx = movedBin && LittleFS.rename("/blocklist.idx", "/blocklist.prev.idx");
+      if (movedIdx) {
+        oldPairBackedUp = true;
+      } else {
+        if (movedBin) LittleFS.rename("/blocklist.prev.bin", "/blocklist.bin");
+        canInstall = false;
+      }
+    }
+    if (canInstall && !LittleFS.rename("/blocklist.new", "/blocklist.bin")) canInstall = false;
+    if (canInstall && !LittleFS.rename("/blocklist.new.idx", "/blocklist.idx")) canInstall = false;
+
+    if (canInstall) {
+      blockFile = LittleFS.open("/blocklist.bin", "r");
+      canInstall = blockFile && blockFile.size() == (size_t)totalUnique * 8U;
+    }
+    if (canInstall) {
+      __atomic_add_fetch(&hashStoreGeneration, 1U, __ATOMIC_RELEASE);
+      memcpy(sharedBuf, syncBuffer, BLOOM_BYTES);
+      memcpy(bucketOffset, newOffsets, sizeof(bucketOffset));
+      totalHashes = totalUnique;
+      estRawBytes = finalEstRaw;
+      hashStoreReady = true;
+      __atomic_add_fetch(&hashStoreGeneration, 1U, __ATOMIC_RELEASE);
+      if (hadOldPair) {
+        LittleFS.remove("/blocklist.prev.bin");
+        LittleFS.remove("/blocklist.prev.idx");
+      }
+      committed = true;
+    } else {
+      if (blockFile) blockFile.close();
+      if (oldPairBackedUp) {
+        if (LittleFS.exists("/blocklist.bin")) LittleFS.remove("/blocklist.bin");
+        if (LittleFS.exists("/blocklist.idx")) LittleFS.remove("/blocklist.idx");
+        LittleFS.rename("/blocklist.prev.bin", "/blocklist.bin");
+        LittleFS.rename("/blocklist.prev.idx", "/blocklist.idx");
+      } else if (hadOldPair && LittleFS.exists("/blocklist.prev.bin") && !LittleFS.exists("/blocklist.bin")) {
+        LittleFS.rename("/blocklist.prev.bin", "/blocklist.bin");
+      }
+      if (hadOldPair) blockFile = LittleFS.open("/blocklist.bin", "r");
+      else {
+        if (LittleFS.exists("/blocklist.bin")) LittleFS.remove("/blocklist.bin");
+        if (LittleFS.exists("/blocklist.idx")) LittleFS.remove("/blocklist.idx");
+      }
+      if (LittleFS.exists("/blocklist.new")) LittleFS.remove("/blocklist.new");
+      if (LittleFS.exists("/blocklist.new.idx")) LittleFS.remove("/blocklist.new.idx");
     }
     if (gFsMutex) xSemaphoreGive(gFsMutex);
+
+    free(syncBuffer);
+    if (!committed) {
+      cleanupTempBuckets();
+      sync.phase = 4;
+      sync.hadError = true;
+      sync.done = true;
+      sync.running = false;
+      safeStrCopy(sync.message, "Falha ao ativar nova lista; lista anterior mantida", sizeof(sync.message));
+      if (lifecycleHook) lifecycleHook(false);
+      return;
+    }
 
     syncedNativeMask = gConfig.nativeTrackersMask;
     syncedCategoriesMask = gConfig.categoriesMask;
 
-    // PHASE 3: Rebuild 32 KB Bloom Filter
+    // The new Bloom filter and flash index are now active together.
     sync.phase = 3;
-    safeStrCopy(sync.message, "Construindo filtro Bloom na RAM...", sizeof(sync.message));
-    loadHashStoreFromFlash();
+    safeStrCopy(sync.message, "Nova lista ativada sem pausar o filtro", sizeof(sync.message));
 
     time_t now = time(nullptr);
     gConfig.lastSyncEpoch = (now > 1700000000) ? (uint32_t)now : (millis() / 1000UL);
