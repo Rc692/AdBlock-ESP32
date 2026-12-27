@@ -1285,8 +1285,14 @@ function waitForFirmwareRestart(status, button, progress){
   status.classList.add('hidden');
   progress.classList.add('hidden');
   rebootPanel.classList.remove('hidden');
+  rebootTitle.textContent = 'Validando firmware e reiniciando';
+  rebootDetail.textContent = 'A carga chegou a 100%. Não desligue a placa enquanto a verificação termina.';
   updateCountdown();
   const countdownTimer = setInterval(updateCountdown, 1000);
+  progress._stopRestartMonitor = ()=>{
+    clearInterval(countdownTimer);
+    rebootPanel.classList.add('hidden');
+  };
 
   async function checkDevice(){
     if(Date.now() - startedAt >= 60000){
@@ -1343,7 +1349,6 @@ async function uploadFirmware(){
   button.disabled = true;
   progress.value = 0;
   progress.classList.remove('hidden');
-  status.textContent = 'Calculando integridade do firmware...';
   status.textContent = 'Enviando firmware; não desligue a placa.';
 
   const request = new XMLHttpRequest();
@@ -1355,10 +1360,20 @@ async function uploadFirmware(){
   request.upload.onprogress = (event)=>{
     if(event.lengthComputable){
       progress.value = Math.round((event.loaded / event.total) * 100);
-      status.textContent = `Enviando firmware: ${progress.value}%`;
+      if(progress.value >= 100){
+        progress.value = 100;
+        status.textContent = 'Envio concluído; validando a Flash e reiniciando...';
+        button.textContent = 'Validando firmware...';
+        if(!progress._restartMonitor) waitForFirmwareRestart(status, button, progress);
+      }else{
+        status.textContent = `Enviando firmware: ${progress.value}%`;
+      }
     }
   };
   request.onload = ()=>{
+    if(progress.value >= 100 && !progress._restartMonitor){
+      waitForFirmwareRestart(status, button, progress);
+    }
     let result = {};
     try{ result = JSON.parse(request.responseText); }catch(e){}
     if(request.status === 401){
@@ -1371,14 +1386,25 @@ async function uploadFirmware(){
       toast('Firmware validado. O ESP32 está reiniciando.');
       waitForFirmwareRestart(status, button, progress);
     } else {
+      if(progress._stopRestartMonitor) progress._stopRestartMonitor();
+      progress._restartMonitor = false;
+      progress.classList.remove('hidden');
+      status.classList.remove('hidden');
       status.textContent = result.error || 'Falha ao atualizar. O firmware atual foi mantido.';
       button.disabled = false;
+      button.textContent = 'Enviar e Atualizar';
     }
   };
   request.onerror = ()=>{
-    status.textContent = 'Conexão interrompida. Aguarde e confira se a placa voltou ao painel.';
-    button.disabled = false;
-    button.textContent = 'Enviar e Atualizar';
+    if(progress.value >= 100){
+      status.textContent = 'Envio concluído. Validando a Flash e aguardando reinicialização.';
+      button.textContent = 'Aguardando reinício...';
+      if(!progress._restartMonitor) waitForFirmwareRestart(status, button, progress);
+    }else{
+      status.textContent = 'Conexão interrompida antes do envio terminar. O firmware atual pode ter sido mantido.';
+      button.disabled = false;
+      button.textContent = 'Enviar e Atualizar';
+    }
   };
   request.onabort = ()=>{
     status.textContent = 'Envio cancelado pelo navegador. O firmware atual foi mantido.';
