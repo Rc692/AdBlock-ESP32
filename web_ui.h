@@ -1364,13 +1364,21 @@ async function uploadFirmware(){
   request.setRequestHeader('X-Requested-With', 'AdBlock-ESP32');
   request.setRequestHeader('X-OTA-Size', String(file.size));
   request.setRequestHeader('X-OTA-SHA256', sha256);
+  let uploadReachedEnd = false;
   request.upload.onprogress = (event)=>{
     if(event.lengthComputable){
       progress.value = Math.round((event.loaded / event.total) * 100);
-      status.textContent = `Enviando firmware: ${progress.value}%`;
+      if(progress.value >= 100){
+        uploadReachedEnd = true;
+        progress.value = 100;
+        status.textContent = 'Envio concluído. Validando checksum e reiniciando...';
+      }else{
+        status.textContent = `Enviando firmware: ${progress.value}%`;
+      }
     }
   };
   request.onload = ()=>{
+    uploadReachedEnd = true;
     let result = {};
     try{ result = JSON.parse(request.responseText); }catch(e){}
     if(request.status === 401){
@@ -1388,8 +1396,8 @@ async function uploadFirmware(){
     }
   };
   request.onerror = ()=>{
-    if(progress.value >= 95){
-      status.textContent = 'Envio concluído. Aguarde a placa reiniciar.';
+    if(uploadReachedEnd || progress.value >= 100){
+      status.textContent = 'Envio concluído. Validando firmware e aguardando reinicialização.';
       button.textContent = 'Reiniciando...';
       toast('Envio concluído. O ESP32 está reiniciando.');
       waitForFirmwareRestart(status, button, progress);
