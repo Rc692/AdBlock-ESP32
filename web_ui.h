@@ -1324,7 +1324,13 @@ function waitForFirmwareRestart(status, button, progress){
   setTimeout(checkDevice, 2000);
 }
 
-function uploadFirmware(){
+async function calculateSha256(file){
+  const buffer = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buffer);
+  return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+async function uploadFirmware(){
   const file = $('ota-file').files[0];
   if(!file){
     $('ota-status').textContent = 'Escolha primeiro o arquivo .bin do firmware N16R8.';
@@ -1341,6 +1347,15 @@ function uploadFirmware(){
   button.disabled = true;
   progress.value = 0;
   progress.classList.remove('hidden');
+  status.textContent = 'Calculando integridade do firmware...';
+  let sha256 = '';
+  try{
+    sha256 = await calculateSha256(file);
+  }catch(e){
+    status.textContent = 'Não foi possível calcular o checksum do firmware.';
+    button.disabled = false;
+    return;
+  }
   status.textContent = 'Enviando firmware; não desligue a placa.';
 
   const request = new XMLHttpRequest();
@@ -1348,6 +1363,7 @@ function uploadFirmware(){
   request.withCredentials = true;
   request.setRequestHeader('X-Requested-With', 'AdBlock-ESP32');
   request.setRequestHeader('X-OTA-Size', String(file.size));
+  request.setRequestHeader('X-OTA-SHA256', sha256);
   request.upload.onprogress = (event)=>{
     if(event.lengthComputable){
       progress.value = Math.round((event.loaded / event.total) * 100);
