@@ -1269,6 +1269,8 @@ async function api(url, opts={}){
 }
 
 function waitForFirmwareRestart(status, button, progress){
+  if(progress._restartMonitor) return;
+  progress._restartMonitor = true;
   const startedAt = Date.now();
   const rebootPanel = $('ota-reboot-panel');
   const rebootTitle = $('ota-reboot-title');
@@ -1372,6 +1374,8 @@ async function uploadFirmware(){
         uploadReachedEnd = true;
         progress.value = 100;
         status.textContent = 'Envio concluído. Validando checksum e reiniciando...';
+        button.textContent = 'Aguardando reinício...';
+        waitForFirmwareRestart(status, button, progress);
       }else{
         status.textContent = `Enviando firmware: ${progress.value}%`;
       }
@@ -1398,9 +1402,9 @@ async function uploadFirmware(){
   request.onerror = ()=>{
     if(uploadReachedEnd || progress.value >= 100){
       status.textContent = 'Envio concluído. Validando firmware e aguardando reinicialização.';
-      button.textContent = 'Reiniciando...';
+      button.textContent = 'Aguardando reinício...';
       toast('Envio concluído. O ESP32 está reiniciando.');
-      waitForFirmwareRestart(status, button, progress);
+      if(!progress._restartMonitor) waitForFirmwareRestart(status, button, progress);
     }else{
       status.textContent = 'Conexão interrompida antes do envio terminar. O firmware atual pode ter sido mantido.';
       button.disabled = false;
