@@ -340,9 +340,12 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   .subtabs{display:flex;width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
   .subtab{flex:0 0 auto}
   .card-head{gap:8px}
-  .hero-card{padding:18px}
-  .hero-left{min-width:0}
+  .hero-card{padding:18px;flex-direction:column;align-items:stretch;gap:14px}
+  .hero-left{min-width:0;width:100%;flex:0 1 auto;align-items:flex-start}
+  .hero-left>div:last-child{min-width:0;flex:1}
   .hero-title{font-size:18px}
+  .hero-actions{width:100%;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+  .hero-actions>.btn,.hero-actions>select{width:100%!important;max-width:100%;box-sizing:border-box}
   .card{padding:16px}
   .page-title{font-size:20px}
   #toast{left:12px;right:12px;top:12px;max-width:none}
