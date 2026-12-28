@@ -520,7 +520,10 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           </div>
         </div>
 
-        <div class="card-sub" id="doh-provider-diagnostics" style="margin-top:8px">DoH primário/backup: aguardando consultas.</div>
+        <div id="doh-health-card" role="status" aria-live="polite" style="margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)">
+          <div id="doh-health-title" style="font-weight:700">Saúde do DNS criptografado</div>
+          <div id="doh-provider-diagnostics" class="card-sub" style="margin-top:3px">Primário/backup: aguardando consultas.</div>
+        </div>
 
         <div class="card">
           <div class="card-head">
@@ -1655,6 +1658,30 @@ async function loadDashboard(){
     const dp = d.dohProviders || {};
     const fmtProvider = (name, p) => `${name}: ${p?.successes||0} ok, ${p?.failures||0} falhas${p?.attempts?`, média por tentativa ${Number(p.avgMs||0).toFixed(1)} ms`:''}`;
     $('doh-provider-diagnostics').textContent = `${fmtProvider('Primário',dp.primary)} · ${fmtProvider('Backup',dp.backup)} · fallback UDP: ${d.dohUdpFallbacks||0}`;
+    const primaryRate = dp.primary?.attempts ? (dp.primary.failures / dp.primary.attempts) : 0;
+    const backupRate = dp.backup?.attempts ? (dp.backup.failures / dp.backup.attempts) : 0;
+    const primaryIssue = (dp.primary?.attempts||0) >= 20 && primaryRate >= 0.05;
+    const backupIssue = (dp.backup?.attempts||0) >= 3 && backupRate >= 0.5;
+    const dohHealth = $('doh-health-card');
+    const dohHealthTitle = $('doh-health-title');
+    if (d.upstreamMode !== 0) {
+      dohHealthTitle.textContent = 'DNS em modo UDP';
+      dohHealth.style.borderColor = 'var(--border)';
+      dohHealth.style.background = 'var(--surface-2)';
+    } else if (primaryIssue || backupIssue) {
+      const affected = [primaryIssue && 'primário', backupIssue && 'backup'].filter(Boolean).join(' e ');
+      dohHealthTitle.textContent = `Atenção: falhas no DoH ${affected}`;
+      dohHealth.style.borderColor = 'var(--danger)';
+      dohHealth.style.background = 'var(--danger-soft)';
+    } else if ((dp.primary?.attempts||0) < 20) {
+      dohHealthTitle.textContent = 'Coletando amostras do DoH';
+      dohHealth.style.borderColor = 'var(--border)';
+      dohHealth.style.background = 'var(--surface-2)';
+    } else {
+      dohHealthTitle.textContent = 'DoH funcionando sem falhas frequentes';
+      dohHealth.style.borderColor = 'var(--success)';
+      dohHealth.style.background = 'var(--success-soft)';
+    }
 
     const hashBytes = (d.totalHashes||0)*8;
     if(d.estRawBytes > hashBytes && d.totalHashes > 0){
