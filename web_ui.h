@@ -903,7 +903,9 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
                 <option value="https://dns.quad9.net/dns-query|https://cloudflare-dns.com/dns-query">Quad9 Security DoH (Anti-Malware) + Cloudflare</option>
                 <option value="https://cloudflare-dns.com/dns-query|https://dns.adguard-dns.com/dns-query">Cloudflare DoH (1.1.1.1) + AdGuard</option>
                 <option value="https://dns.google/dns-query|https://cloudflare-dns.com/dns-query">Google DoH + Cloudflare</option>
+                <option value="https://dns.google/dns-query|https://dns10.quad9.net/dns-query">Google DoH + Quad9 sem bloqueio de ameaças</option>
                 <option value="https://family.adguard-dns.com/dns-query|https://dns.quad9.net/dns-query">AdGuard Família DoH (Proteção Infantil)</option>
+                <option value="https://dns.google/dns-query|https://dns10.quad9.net/dns-query">Google + Quad9</option>
               </select>
             </div>
             <div class="grid-2" style="margin-bottom:0">
