@@ -517,6 +517,8 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           </div>
         </div>
 
+        <div class="card-sub" id="doh-provider-diagnostics" style="margin-top:8px">DoH primário/backup: aguardando consultas.</div>
+
         <div class="card">
           <div class="card-head">
             <div>
@@ -1645,6 +1647,9 @@ async function loadDashboard(){
       $(id).textContent = m.count ? Number(m.avgMs||0).toFixed(1)+' ms' : '—';
       $(id+'-count').textContent = `${fmtNum(m.count||0)} ${m.count===1?'consulta':'consultas'}`;
     });
+    const dp = d.dohProviders || {};
+    const fmtProvider = (name, p) => `${name}: ${p?.successes||0} ok, ${p?.failures||0} falhas${p?.attempts?`, média por tentativa ${Number(p.avgMs||0).toFixed(1)} ms`:''}`;
+    $('doh-provider-diagnostics').textContent = `${fmtProvider('Primário',dp.primary)} · ${fmtProvider('Backup',dp.backup)} · fallback UDP: ${d.dohUdpFallbacks||0}`;
 
     const hashBytes = (d.totalHashes||0)*8;
     if(d.estRawBytes > hashBytes && d.totalHashes > 0){

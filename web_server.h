@@ -352,6 +352,14 @@ inline void handleDashboard() {
     out += "\"avgMs\":" + String(metric.averageMs(), 1) + "}";
   }
   out += "},";
+  out += "\"dohProviders\":{";
+  for (uint8_t i = 0; i < 2; i++) {
+    if (i) out += ",";
+    const DohProviderMetric &m = gDnsServer.dohProviderMetrics[i];
+    out += i == 0 ? "\"primary\":{" : "\"backup\":{";
+    out += "\"attempts\":" + String(m.attempts) + ",\"successes\":" + String(m.successes) + ",\"failures\":" + String(m.failures) + ",\"avgMs\":" + String(m.averageMs(), 1) + "}";
+  }
+  out += "},\"dohUdpFallbacks\":" + String(gDnsServer.dohUdpFallbacks) + ",";
 
   out += "\"totalHashes\":" + String(gHashEngine.totalHashes) + ",";
   out += "\"estRawBytes\":" + String(gHashEngine.estRawBytes) + ",";

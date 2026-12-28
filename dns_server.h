@@ -51,6 +51,7 @@ struct DohJob {
   uint16_t origTxId;
   uint16_t qtype;
   uint32_t startMs;
+  uint8_t providerIndex;
   char domain[64];
   uint16_t queryLen;
   uint8_t queryBuf[DOH_MAX_PKT];
@@ -65,6 +66,7 @@ struct DohReply {
   uint16_t origTxId;
   uint16_t qtype;
   uint32_t startMs;
+  uint8_t providerIndex;
   char domain[64];
   uint16_t len;
   uint8_t buf[DOH_MAX_PKT];
@@ -99,6 +101,19 @@ struct DnsLatencyMetric {
   float averageMs() const {
     return count ? (float)totalMs / (float)count : 0.0f;
   }
+};
+
+struct DohProviderMetric {
+  uint32_t attempts = 0;
+  uint32_t successes = 0;
+  uint32_t failures = 0;
+  uint64_t totalMs = 0;
+  void record(bool ok, uint16_t ms) {
+    attempts++;
+    if (ok) successes++; else failures++;
+    totalMs += ms;
+  }
+  float averageMs() const { return attempts ? (float)totalMs / (float)attempts : 0.0f; }
 };
 
 struct ParsedDohUrl {
@@ -183,6 +198,8 @@ public:
   volatile bool dohTlsActive = false;
   volatile uint32_t dohQueriesServed = 0;
   volatile uint32_t dohErrors = 0;
+  DohProviderMetric dohProviderMetrics[2];
+  volatile uint32_t dohUdpFallbacks = 0;
   DnsLatencyMetric latencyByPath[DNS_LATENCY_PATH_COUNT];
 
   void recordLatency(DnsLatencyPath path, uint16_t latencyMs) {
@@ -354,6 +371,7 @@ private:
         j.origTxId = origTxId;
         j.qtype = qtype;
         j.startMs = startMs;
+        j.providerIndex = 0;
         safeStrCopy(j.domain, domain, sizeof(j.domain));
         j.queryLen = (uint16_t)queryLen;
         memcpy(j.queryBuf, rawQuery, queryLen);
@@ -392,6 +410,7 @@ private:
       r.origTxId = job.origTxId;
       r.qtype = job.qtype;
       r.startMs = job.startMs;
+      r.providerIndex = job.providerIndex;
       safeStrCopy(r.domain, job.domain, sizeof(r.domain));
       r.len = (len <= DOH_MAX_PKT) ? len : DOH_MAX_PKT;
       if (buf && r.len > 0) memcpy(r.buf, buf, r.len);
@@ -414,6 +433,7 @@ private:
       if (!has) break;
 
       if (r.failed) {
+        dohUdpFallbacks++;
         // Transparent failover to fast UDP upstream so the client NEVER loses internet!
         forwardQueryViaUdp(r.clientIp, r.clientPort, r.origTxId, r.qtype,
                            r.whitelisted, r.startMs, r.domain, r.buf, r.len);
@@ -613,6 +633,7 @@ private:
         if (!targetUrl || targetUrl[0] == '\0') continue;
         ParsedDohUrl parsed;
         if (!parseDohUrl(targetUrl, parsed)) continue;
+        job.providerIndex = (uint8_t)attempt;
 
         if (!tls) {
           tls = new WiFiClientSecure();
@@ -626,6 +647,7 @@ private:
         }
 
         bool connClose = false;
+        uint32_t providerStartMs = millis();
         respLen = executeDohExchange(*tls, parsed, job.queryBuf, job.queryLen, respBuf, DOH_MAX_PKT, connClose);
         if (respLen < 12) {
           tls->stop();
@@ -635,6 +657,8 @@ private:
         if (connClose) { tls->stop(); dohConnected = false; }
         else if (respLen >= 12) { dohConnected = true; lastUsedMs = millis(); }
 
+        dohProviderMetrics[attempt].record(respLen >= 12,
+          (uint16_t)min((uint32_t)65535UL, millis() - providerStartMs));
         if (respLen >= 12) break;
       }
 
