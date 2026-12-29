@@ -353,6 +353,24 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}
 }
+/* Premium dark polish: visual-only, keeps all existing dashboard controls and APIs. */
+:root{--accent-blue:#74b8ff;--accent-blue-soft:#1b2a36}
+body{background:radial-gradient(ellipse at 82% -18%,rgba(45,132,177,.2),transparent 38rem),radial-gradient(ellipse at 12% 0,rgba(35,132,75,.17),transparent 31rem),var(--bg);background-attachment:fixed}
+.sidebar,.mobile-bar,.bottom-nav{background:rgba(14,22,19,.94);box-shadow:0 12px 36px rgba(0,0,0,.2)}
+.card{background:linear-gradient(145deg,rgba(18,29,25,.98),rgba(15,23,20,.98));border-color:#293d33;box-shadow:0 12px 34px rgba(0,0,0,.2);transition:border-color .18s,box-shadow .18s,transform .18s}
+.card:hover{border-color:#3d614b;box-shadow:0 16px 42px rgba(0,0,0,.25)}
+.hero-card{background:radial-gradient(ellipse at 100% 0,rgba(61,145,183,.13),transparent 45%),linear-gradient(120deg,#153022,#111c18 70%);border-color:#3a6149}
+.hero-card.paused{background:linear-gradient(120deg,#382e1c,#1d211b);border-color:#6c5428}
+.hero-card.off{background:linear-gradient(120deg,#392326,#211a1c);border-color:#704044}
+.btn-primary{background:linear-gradient(135deg,#70efa0,#38c979);box-shadow:0 8px 22px rgba(56,201,121,.2)}
+.btn-primary:hover{box-shadow:0 11px 28px rgba(56,201,121,.27)}
+.btn-outline{background:rgba(20,31,27,.88);border-color:#385744}
+.btn-outline:hover{background:#193426;border-color:#4a865f}
+.subtab.active{background:linear-gradient(135deg,#65e992,#3ec979);box-shadow:0 4px 14px rgba(63,201,121,.18)}
+.kpi-icon.blue{background:var(--accent-blue-soft);color:var(--accent-blue)}
+.table-wrap,.chart-wrap{border-color:#293b32}
+.banner{box-shadow:inset 0 1px rgba(255,255,255,.025)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
 </style>
 </head>
 <body>
