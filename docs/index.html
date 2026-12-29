@@ -44,6 +44,9 @@ p{max-width:64ch}
 .topbar-in{max-width:980px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .topbar-left{display:flex;align-items:center;gap:12px}
 .topbar img{height:36px;width:auto;object-fit:contain}
+.topbar-nav{display:flex;align-items:center;gap:18px;margin-left:auto;margin-right:12px}
+.topbar-nav a{color:var(--muted);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;transition:color .15s}
+.topbar-nav a:hover{color:var(--primary)}
 .topbar-right{display:flex;align-items:center;gap:10px}
 .gh-link{
   display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:7px 13px;border-radius:10px;
@@ -54,7 +57,8 @@ p{max-width:64ch}
 .lang-sw{display:inline-flex;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:3px;gap:3px}
 .lang-btn{border:none;background:transparent;min-height:34px;padding:5px 12px;border-radius:7px;font-family:inherit;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;transition:.15s all}
 .lang-btn.active{background:var(--primary);color:#fff}
-@media(max-width:520px){.gh-link span{display:none}}
+@media(max-width:760px){.topbar-nav{display:none}}
+@media(max-width:520px){.gh-link span{display:none}.topbar-in{padding:10px 14px}.topbar img{height:31px}}
 
 .wrap{max-width:980px;margin:0 auto;padding:30px 18px 80px}
 
@@ -160,6 +164,40 @@ esp-web-install-button{
 }
 .chip-pill small{font-weight:600;color:var(--muted)}
 .trust-dot{width:7px;height:7px;border-radius:999px;background:var(--primary-light)}
+
+/* Project overview */
+.project-overview{margin:0 0 30px}
+.overview-lead{display:grid;grid-template-columns:1.08fr .92fr;gap:22px;align-items:stretch;margin-bottom:16px}
+@media(max-width:740px){.overview-lead{grid-template-columns:1fr}}
+.overview-copy,.overview-flow{border:1px solid var(--border);border-radius:20px;background:linear-gradient(145deg,#fff,#f3faf3);padding:25px;box-shadow:var(--shadow)}
+.eyebrow{font-size:11px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--primary);margin-bottom:9px}
+.overview-copy h2{font-size:23px;line-height:1.25;letter-spacing:-.35px;margin-bottom:10px}
+.overview-copy>p:last-child{color:var(--muted);font-size:14px}
+.overview-flow{display:flex;flex-direction:column;justify-content:center;gap:12px;background:linear-gradient(145deg,#eaf5eb,#fff)}
+.flow-node{display:flex;align-items:center;gap:11px;padding:11px 13px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.86);font-size:13px;font-weight:750;color:var(--text)}
+.flow-node span:first-child{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--primary-soft);color:var(--primary);font-size:16px;flex-shrink:0}
+.flow-arrow{height:8px;border-left:2px solid var(--primary-light);margin:-10px 0 -10px 28px}
+.overview-flow small{color:var(--muted);font-size:11.5px;padding-left:44px}
+.project-features{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:860px){.project-features{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:520px){.project-features{grid-template-columns:1fr}}
+.project-feature{position:relative;overflow:hidden;background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;box-shadow:var(--shadow);transition:transform .18s,border-color .18s,box-shadow .18s}
+.project-feature:hover{transform:translateY(-2px);border-color:var(--border-strong);box-shadow:var(--shadow-lg)}
+.pf-icon{display:grid;place-items:center;width:36px;height:36px;border-radius:11px;background:var(--primary-soft);color:var(--primary);font-size:18px;font-weight:800;margin-bottom:12px}
+.project-feature h3{font-size:14px;margin-bottom:5px;color:var(--text)}
+.project-feature p{font-size:12.5px;color:var(--muted);line-height:1.55}
+.feature-note{margin-top:12px;padding:12px 15px;border:1px solid var(--border);border-radius:13px;background:#f9fcf9;color:var(--muted);font-size:12.5px}
+
+/* Community contribution */
+.contribute-card{display:flex;align-items:center;justify-content:space-between;gap:22px;margin:30px 0 0;padding:24px 26px;border:1px solid var(--border-strong);border-radius:20px;background:radial-gradient(ellipse at 92% 0%,rgba(112,172,118,.18),transparent 42%),linear-gradient(135deg,#fff,#eff8f0);box-shadow:var(--shadow)}
+.contribute-copy h2{font-size:20px;line-height:1.3;margin-bottom:6px}
+.contribute-copy p{font-size:13.5px;color:var(--muted)}
+.contribute-actions{display:flex;flex-wrap:wrap;gap:9px;flex-shrink:0}
+.contribute-link{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;border:1px solid var(--border-strong);border-radius:11px;background:#fff;color:var(--primary);font-size:13px;font-weight:800;text-decoration:none;transition:.15s all}
+.contribute-link:hover{background:var(--primary-soft);transform:translateY(-1px)}
+.contribute-link.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.contribute-link.primary:hover{filter:brightness(1.07)}
+@media(max-width:700px){.contribute-card{align-items:flex-start;flex-direction:column;padding:21px}.contribute-actions{width:100%}.contribute-link{flex:1}}
 
 /* Soft Section Cards */
 .card{background:#fff;border:1px solid var(--border);border-radius:22px;padding:30px;box-shadow:var(--shadow);margin-bottom:28px}
@@ -280,6 +318,12 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
     <div class="topbar-left">
       <img src="assets/logo-full.png" alt="AdBlock-ESP32">
     </div>
+    <nav class="topbar-nav" aria-label="Navegação principal">
+      <a href="#overview-section" id="t-nav-overview">O projeto</a>
+      <a href="#project-features" id="t-nav-features">Recursos</a>
+      <a href="#install-section" id="t-nav-install">Instalar</a>
+      <a href="#contribute-section" id="t-nav-contribute">Contribuir</a>
+    </nav>
     <div class="topbar-right">
       <a class="gh-link" href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
@@ -295,7 +339,7 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
 
 <main class="wrap">
   <!-- HERO: CLEAN & CENTERED ABOVE THE FOLD -->
-  <section class="hero">
+  <section class="hero" id="install-section">
     <img src="assets/logo-full.png" alt="AdBlock-ESP32" class="hero-logo">
     <h1 id="t-hero-title">Bloqueie anúncios na casa toda com 1 clique</h1>
     <p class="hero-desc" id="t-hero-sub">Instale em qualquer placa da família ESP32 (com Wi-Fi e 4 MB+ de Flash) direto pelo navegador em menos de 1 minuto — grava no computador via USB e configura o Wi-Fi pelo celular.</p>
@@ -379,6 +423,29 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
     <span class="trust-item"><span class="trust-dot"></span><span id="t-tr-3">Roda local na sua casa</span></span>
     <span class="trust-item"><span class="trust-dot"></span><span id="t-tr-4">Sem mensalidade</span></span>
   </div>
+
+  <section class="project-overview" id="overview-section" aria-labelledby="t-overview-title">
+    <div class="overview-lead">
+      <div class="overview-copy">
+        <p class="eyebrow" id="t-overview-kicker">Proteção DNS na sua rede</p>
+        <h2 id="t-overview-title">Você escolhe o que o AdBlock-ESP32 filtra</h2>
+        <p id="t-overview-desc">O ESP32 recebe as consultas DNS dos aparelhos, aplica as listas e regras que você ativou e resolve as consultas permitidas. O tráfego normal da internet continua seguindo pelo roteador.</p>
+      </div>
+      <div class="overview-flow" aria-label="Como o DNS passa pelo projeto">
+        <div class="flow-node"><span aria-hidden="true">⌂</span><span id="t-flow-home">Celulares, TVs e computadores</span></div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node"><span aria-hidden="true">⌕</span><span id="t-flow-esp">ESP32: filtro, regras e cache DNS</span></div>
+        <small id="t-flow-note">Somente consultas DNS passam pelo ESP32.</small>
+      </div>
+    </div>
+    <div class="project-features" id="project-features">
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true">◎</span><h3 id="t-pf1-title">Filtros ajustáveis</h3><p id="t-pf1-desc">Ative listas contra anúncios, rastreadores e domínios maliciosos; inclua regras próprias quando precisar.</p></article>
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true">↗</span><h3 id="t-pf2-title">DNS criptografado</h3><p id="t-pf2-desc">Encaminhe consultas permitidas por provedores DoH configuráveis, com opção de servidor secundário.</p></article>
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true">ϟ</span><h3 id="t-pf3-title">Cache e atualização</h3><p id="t-pf3-desc">Respostas frequentes podem vir do cache, enquanto a sincronização das listas roda em segundo plano.</p></article>
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true">▤</span><h3 id="t-pf4-title">Painel de controle</h3><p id="t-pf4-desc">Acompanhe consultas e latência, ajuste a proteção e veja o estado do ESP32 pelo navegador.</p></article>
+    </div>
+    <p class="feature-note" id="t-overview-note">O bloqueio acontece no nível DNS. Serviços que entregam anúncios pelo mesmo domínio do conteúdo podem não ser filtrados sem afetar o próprio serviço.</p>
+  </section>
 
   <!-- COMPATIBILITY CARD -->
   <section class="card">
@@ -588,6 +655,18 @@ footer{text-align:center;color:var(--muted);font-size:13.5px;margin-top:34px}
     </div>
   </details>
 
+  <section class="contribute-card" id="contribute-section">
+    <div class="contribute-copy">
+      <p class="eyebrow" id="t-contribute-kicker">Feito em comunidade</p>
+      <h2 id="t-contribute-title">Ajude o projeto a melhorar</h2>
+      <p id="t-contribute-desc">Relate um problema, sugira uma melhoria, contribua com código ou documentação pelo GitHub.</p>
+    </div>
+    <div class="contribute-actions">
+      <a class="contribute-link" href="https://github.com/Rc692/AdBlock-ESP32/issues/new" target="_blank" rel="noopener" id="t-contribute-issue">Sugerir ou relatar</a>
+      <a class="contribute-link primary" href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener" id="t-contribute-github">Contribuir no GitHub</a>
+    </div>
+  </section>
+
   <footer>AdBlock-ESP32 &bull; Open-Source Multi-Board ESP32 DNS AdBlocker &bull; Powered by ESP Web Tools</footer>
 </main>
 
@@ -617,6 +696,15 @@ const STATES = {
 const I18N = {
   pt: {
     't-gh-btn':'Ver no GitHub',
+    't-nav-overview':'O projeto','t-nav-features':'Recursos','t-nav-install':'Instalar','t-nav-contribute':'Contribuir',
+    't-overview-kicker':'Proteção DNS na sua rede','t-overview-title':'Você escolhe o que o AdBlock-ESP32 filtra','t-overview-desc':'O ESP32 recebe as consultas DNS dos aparelhos, aplica as listas e regras que você ativou e resolve as consultas permitidas. O tráfego normal da internet continua seguindo pelo roteador.',
+    't-flow-home':'Celulares, TVs e computadores','t-flow-esp':'ESP32: filtro, regras e cache DNS','t-flow-note':'Somente consultas DNS passam pelo ESP32.',
+    't-pf1-title':'Filtros ajustáveis','t-pf1-desc':'Ative listas contra anúncios, rastreadores e domínios maliciosos; inclua regras próprias quando precisar.',
+    't-pf2-title':'DNS criptografado','t-pf2-desc':'Encaminhe consultas permitidas por provedores DoH configuráveis, com opção de servidor secundário.',
+    't-pf3-title':'Cache e atualização','t-pf3-desc':'Respostas frequentes podem vir do cache, enquanto a sincronização das listas roda em segundo plano.',
+    't-pf4-title':'Painel de controle','t-pf4-desc':'Acompanhe consultas e latência, ajuste a proteção e veja o estado do ESP32 pelo navegador.',
+    't-overview-note':'O bloqueio acontece no nível DNS. Serviços que entregam anúncios pelo mesmo domínio do conteúdo podem não ser filtrados sem afetar o próprio serviço.',
+    't-contribute-kicker':'Feito em comunidade','t-contribute-title':'Ajude o projeto a melhorar','t-contribute-desc':'Relate um problema, sugira uma melhoria, contribua com código ou documentação pelo GitHub.','t-contribute-issue':'Sugerir ou relatar','t-contribute-github':'Contribuir no GitHub',
     't-hero-title':'Bloqueie anúncios na casa toda com 1 clique',
     't-hero-sub':'Instale em qualquer placa da família ESP32 (com Wi-Fi e 4 MB+ de Flash) direto pelo navegador em menos de 1 minuto — grava no computador via USB e configura o Wi-Fi pelo celular.',
     't-f1-step':'Conecte a placa','t-f1-next':'Cabo USB no PC',
@@ -703,6 +791,15 @@ const I18N = {
   },
   en: {
     't-gh-btn':'View on GitHub',
+    't-nav-overview':'Project','t-nav-features':'Features','t-nav-install':'Install','t-nav-contribute':'Contribute',
+    't-overview-kicker':'DNS protection for your network','t-overview-title':'You choose what AdBlock-ESP32 filters','t-overview-desc':'The ESP32 receives DNS queries from your devices, applies the lists and rules you enabled, and resolves allowed queries. Normal internet traffic continues through your router.',
+    't-flow-home':'Phones, TVs, and computers','t-flow-esp':'ESP32: DNS filtering, rules, and cache','t-flow-note':'Only DNS queries pass through the ESP32.',
+    't-pf1-title':'Flexible filters','t-pf1-desc':'Enable lists for ads, trackers, and malicious domains; add your own rules when needed.',
+    't-pf2-title':'Encrypted DNS','t-pf2-desc':'Forward allowed queries through configurable DoH providers, with an optional secondary server.',
+    't-pf3-title':'Cache and updates','t-pf3-desc':'Frequent answers can come from cache while list synchronization runs in the background.',
+    't-pf4-title':'Control panel','t-pf4-desc':'Monitor queries and latency, adjust protection, and check ESP32 status in your browser.',
+    't-overview-note':'Filtering happens at the DNS level. Ads served from the same domain as content may not be blocked without affecting the service itself.',
+    't-contribute-kicker':'Built with the community','t-contribute-title':'Help improve the project','t-contribute-desc':'Report an issue, suggest an improvement, or contribute code and documentation on GitHub.','t-contribute-issue':'Suggest or report','t-contribute-github':'Contribute on GitHub',
     't-hero-title':'Block ads across your entire home in 1 click',
     't-hero-sub':'Install AdBlock-ESP32 on any ESP32 family board (with Wi-Fi and 4 MB+ Flash) right from your browser in under 1 minute — flashes via PC USB and configures Wi-Fi from your phone.',
     't-f1-step':'Connect board','t-f1-next':'USB cable to PC',
