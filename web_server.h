@@ -357,7 +357,7 @@ inline void handleDashboard() {
     if (i) out += ",";
     const DohProviderMetric &m = gDnsServer.dohProviderMetrics[i];
     out += i == 0 ? "\"primary\":{" : "\"backup\":{";
-    out += "\"attempts\":" + String(m.attempts) + ",\"successes\":" + String(m.successes) + ",\"failures\":" + String(m.failures) + ",\"avgMs\":" + String(m.averageMs(), 1) + "}";
+    out += "\"attempts\":" + String(m.attempts) + ",\"successes\":" + String(m.successes) + ",\"failures\":" + String(m.failures) + ",\"avgMs\":" + String(m.averageMs(), 1) + ",\"lastError\":" + String(m.lastErrorCode) + "}";
   }
   out += "},\"dohUdpFallbacks\":" + String(gDnsServer.dohUdpFallbacks) + ",";
 
@@ -439,6 +439,13 @@ inline void handleDashboard() {
   out += "]}";
 
   gWebServer.send(200, "application/json", out);
+}
+
+inline void handleDohDiagnosticsExport() {
+  if (!requireAuth(true)) return;
+  addSecurityHeaders();
+  gWebServer.sendHeader("Content-Disposition", "attachment; filename=adblock-doh-diagnostics.csv");
+  gWebServer.send(200, "text/csv; charset=utf-8", gDnsServer.dohDiagnosticsCsv());
 }
 
 inline void handleRenameClient() {
@@ -1091,6 +1098,7 @@ inline void setupWebServerRoutes() {
   gWebServer.on("/connecttest.txt", HTTP_GET, handleNotFound);
 
   gWebServer.on("/api/status", HTTP_GET, handleApiStatus);
+  gWebServer.on("/api/dns/diagnostics.csv", HTTP_GET, handleDohDiagnosticsExport);
   gWebServer.on("/api/setup/account", HTTP_POST, handleSetupAccount);
   gWebServer.on("/api/setup/wifi", HTTP_POST, handleSetupWifi);
   gWebServer.on("/api/setup/finish", HTTP_POST, handleSetupFinish);

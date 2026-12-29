@@ -108,12 +108,22 @@ struct DohProviderMetric {
   uint32_t successes = 0;
   uint32_t failures = 0;
   uint64_t totalMs = 0;
-  void record(bool ok, uint16_t ms) {
+  int16_t lastErrorCode = 0;
+  void record(bool ok, uint16_t ms, int resultCode) {
     attempts++;
     if (ok) successes++; else failures++;
     totalMs += ms;
+    if (!ok) lastErrorCode = (int16_t)resultCode;
   }
   float averageMs() const { return attempts ? (float)totalMs / (float)attempts : 0.0f; }
+};
+
+struct DohDiagnosticEvent {
+  uint32_t elapsedSinceBootMs;
+  uint16_t durationMs;
+  uint8_t providerIndex;
+  bool succeeded;
+  int16_t errorCode;
 };
 
 struct ParsedDohUrl {
@@ -200,10 +210,42 @@ public:
   volatile uint32_t dohErrors = 0;
   DohProviderMetric dohProviderMetrics[2];
   volatile uint32_t dohUdpFallbacks = 0;
+  static const uint8_t DOH_DIAGNOSTIC_CAPACITY = 64;
+  DohDiagnosticEvent dohDiagnostics[DOH_DIAGNOSTIC_CAPACITY] = {};
+  uint8_t dohDiagnosticHead = 0;
+  uint8_t dohDiagnosticCount = 0;
   DnsLatencyMetric latencyByPath[DNS_LATENCY_PATH_COUNT];
 
   void recordLatency(DnsLatencyPath path, uint16_t latencyMs) {
     if (path < DNS_LATENCY_PATH_COUNT) latencyByPath[path].record(latencyMs);
+  }
+
+  void recordDohDiagnostic(uint8_t provider, bool succeeded, int16_t errorCode, uint16_t durationMs) {
+    if (dnsMutex) xSemaphoreTake(dnsMutex, portMAX_DELAY);
+    DohDiagnosticEvent &event = dohDiagnostics[dohDiagnosticHead];
+    event.elapsedSinceBootMs = millis();
+    event.durationMs = durationMs;
+    event.providerIndex = provider;
+    event.succeeded = succeeded;
+    event.errorCode = succeeded ? 0 : errorCode;
+    dohDiagnosticHead = (uint8_t)((dohDiagnosticHead + 1) % DOH_DIAGNOSTIC_CAPACITY);
+    if (dohDiagnosticCount < DOH_DIAGNOSTIC_CAPACITY) dohDiagnosticCount++;
+    if (dnsMutex) xSemaphoreGive(dnsMutex);
+  }
+
+  String dohDiagnosticsCsv() {
+    String csv = "tempo_desde_boot_ms,provedor,resultado,codigo_erro,duracao_ms\r\n";
+    if (dnsMutex) xSemaphoreTake(dnsMutex, portMAX_DELAY);
+    uint8_t first = (uint8_t)((dohDiagnosticHead + DOH_DIAGNOSTIC_CAPACITY - dohDiagnosticCount) % DOH_DIAGNOSTIC_CAPACITY);
+    for (uint8_t i = 0; i < dohDiagnosticCount; i++) {
+      const DohDiagnosticEvent &event = dohDiagnostics[(first + i) % DOH_DIAGNOSTIC_CAPACITY];
+      csv += String(event.elapsedSinceBootMs) + ",";
+      csv += event.providerIndex == 0 ? "primario," : "backup,";
+      csv += event.succeeded ? "ok,0," : "falha," + String(event.errorCode) + ",";
+      csv += String(event.durationMs) + "\r\n";
+    }
+    if (dnsMutex) xSemaphoreGive(dnsMutex);
+    return csv;
   }
 
   // Discovery timer
@@ -658,6 +700,8 @@ private:
         else if (respLen >= 12) { dohConnected = true; lastUsedMs = millis(); }
 
         dohProviderMetrics[attempt].record(respLen >= 12,
+          (uint16_t)min((uint32_t)65535UL, millis() - providerStartMs), respLen);
+        recordDohDiagnostic((uint8_t)attempt, respLen >= 12, (int16_t)respLen,
           (uint16_t)min((uint32_t)65535UL, millis() - providerStartMs));
         if (respLen >= 12) break;
       }

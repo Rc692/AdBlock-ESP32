@@ -522,7 +522,10 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 
         <div id="doh-health-card" role="status" aria-live="polite" style="margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)">
           <div id="doh-health-title" style="font-weight:700">Saúde do DNS criptografado</div>
-          <div id="doh-provider-diagnostics" class="card-sub" style="margin-top:3px">Primário/backup: aguardando consultas.</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:3px">
+            <div id="doh-provider-diagnostics" class="card-sub" style="flex:1">Primário/backup: aguardando consultas.</div>
+            <button class="btn btn-outline btn-sm" onclick="downloadDohDiagnostics()">Baixar log DoH</button>
+          </div>
         </div>
 
         <div class="card">
@@ -1653,7 +1656,8 @@ async function loadDashboard(){
       $(id+'-count').textContent = `${fmtNum(m.count||0)} ${m.count===1?'consulta':'consultas'}`;
     });
     const dp = d.dohProviders || {};
-    const fmtProvider = (name, p) => `${name}: ${p?.successes||0} ok, ${p?.failures||0} falhas${p?.attempts?`, média por tentativa ${Number(p.avgMs||0).toFixed(1)} ms`:''}`;
+    const dohErrorText = code => ({'-1':'conexão TLS','-2':'envio','-3':'timeout da resposta','-4':'status HTTP','-5':'timeout dos cabeçalhos','-6':'leitura do corpo','-7':'tamanho do corpo','-8':'resposta sem tamanho'}[String(code)] || `código ${code}`);
+    const fmtProvider = (name, p) => `${name}: ${p?.successes||0} ok, ${p?.failures||0} falhas${p?.attempts?`, média por tentativa ${Number(p.avgMs||0).toFixed(1)} ms`:''}${p?.failures?`, último erro: ${dohErrorText(p.lastError)}`:''}`;
     $('doh-provider-diagnostics').textContent = `${fmtProvider('Primário',dp.primary)} · ${fmtProvider('Backup',dp.backup)} · fallback UDP: ${d.dohUdpFallbacks||0}`;
     const primaryRate = dp.primary?.attempts ? (dp.primary.failures / dp.primary.attempts) : 0;
     const backupRate = dp.backup?.attempts ? (dp.backup.failures / dp.backup.attempts) : 0;
@@ -1711,6 +1715,19 @@ async function loadDashboard(){
     renderDevices(d.topClients||[]);
     updateGuideIps();
   }catch(e){}
+}
+
+async function downloadDohDiagnostics(){
+  try{
+    const response = await fetch('/api/dns/diagnostics.csv',{credentials:'same-origin'});
+    if(!response.ok){ toast('Não foi possível baixar o diagnóstico DoH'); return; }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url; link.download = 'adblock-doh-diagnostics.csv';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }catch(e){ toast('Falha ao baixar o diagnóstico DoH'); }
 }
 
 function setChartMode(m){
