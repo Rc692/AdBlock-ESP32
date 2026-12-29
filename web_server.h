@@ -442,7 +442,8 @@ inline void handleDashboard() {
 }
 
 inline void handleDohDiagnosticsExport() {
-  if (!requireAuth(true)) return;
+  // GET is read-only and authenticated by the session cookie; CSRF headers are POST-only.
+  if (!requireAuth()) return;
   addSecurityHeaders();
   gWebServer.sendHeader("Content-Disposition", "attachment; filename=adblock-doh-diagnostics.csv");
   gWebServer.send(200, "text/csv; charset=utf-8", gDnsServer.dohDiagnosticsCsv());
