@@ -905,13 +905,15 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
               <label>Provedor DoH Pré-configurado</label>
               <select onchange="applyDohPreset(this.value)">
                 <option value="">-- Escolher provedor --</option>
-                <option value="https://cloudflare-dns.com/dns-query|https://dns.adguard-dns.com/dns-query">Cloudflare DoH (1.1.1.1) + AdGuard</option>
+                <option value="https://cloudflare-dns.com/dns-query|https://unfiltered.adguard-dns.com/dns-query">Cloudflare DoH + AdGuard sem filtragem</option>
+                <option value="https://cloudflare-dns.com/dns-query|https://dns.google/dns-query">Cloudflare DoH + Google Backup</option>
                 <option value="https://dns.google/dns-query|https://cloudflare-dns.com/dns-query">Google DoH + Cloudflare</option>
+                <option value="https://dns.google/dns-query|https://unfiltered.adguard-dns.com/dns-query">Google DoH + AdGuard sem filtragem</option>
               </select>
             </div>
             <div class="grid-2" style="margin-bottom:0">
-              <div class="field"><label>URL DoH Primária (Personalizável)</label><input id="set-doh1" type="url" placeholder="https://dns.adguard-dns.com/dns-query"></div>
-              <div class="field"><label>URL DoH Secundária (Backup)</label><input id="set-doh2" type="url" placeholder="https://cloudflare-dns.com/dns-query"></div>
+              <div class="field"><label>URL DoH Primária (Personalizável)</label><input id="set-doh1" type="url" placeholder="https://dns.google/dns-query"></div>
+              <div class="field"><label>URL DoH Secundária (Backup)</label><input id="set-doh2" type="url" placeholder="https://unfiltered.adguard-dns.com/dns-query"></div>
             </div>
           </div>
 
@@ -2225,8 +2227,8 @@ async function quickRule(type, domain){
 async function loadSettings(){
   const s = await api('/api/settings');
   $('set-upmode').value = String(s.upstreamMode||0);
-  $('set-doh1').value = s.dohUrl1||'https://dns.adguard-dns.com/dns-query';
-  $('set-doh2').value = s.dohUrl2||'https://cloudflare-dns.com/dns-query';
+  $('set-doh1').value = s.dohUrl1||'https://dns.google/dns-query';
+  $('set-doh2').value = s.dohUrl2||'https://unfiltered.adguard-dns.com/dns-query';
   $('set-up1').value = s.upstream1||'1.1.1.1';
   $('set-up2').value = s.upstream2||'9.9.9.9';
   $('set-bmode').value = String(s.blockMode||0);

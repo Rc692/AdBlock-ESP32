@@ -515,8 +515,8 @@ inline void resetConfigDefaults() {
   gConfig.protectionEnabled = true;
   gConfig.pauseUntilEpoch = 0;
   gConfig.upstreamMode = 0; // DoH Private HTTPS
-  safeStrCopy(gConfig.dohUrl1, "https://dns.adguard-dns.com/dns-query", sizeof(gConfig.dohUrl1));
-  safeStrCopy(gConfig.dohUrl2, "https://cloudflare-dns.com/dns-query", sizeof(gConfig.dohUrl2));
+  safeStrCopy(gConfig.dohUrl1, "https://dns.google/dns-query", sizeof(gConfig.dohUrl1));
+  safeStrCopy(gConfig.dohUrl2, "https://unfiltered.adguard-dns.com/dns-query", sizeof(gConfig.dohUrl2));
   safeStrCopy(gConfig.upstream1, "1.1.1.1", sizeof(gConfig.upstream1));
   safeStrCopy(gConfig.upstream2, "9.9.9.9", sizeof(gConfig.upstream2));
   gConfig.blockMode = 0;
@@ -684,14 +684,21 @@ inline bool loadConfig() {
   if (gConfig.listCount > MAX_BLOCKLISTS) gConfig.listCount = MAX_BLOCKLISTS;
   if (gConfig.upstream1[0] == '\0') safeStrCopy(gConfig.upstream1, "1.1.1.1", sizeof(gConfig.upstream1));
   if (gConfig.upstream2[0] == '\0') safeStrCopy(gConfig.upstream2, "9.9.9.9", sizeof(gConfig.upstream2));
-  if (gConfig.dohUrl1[0] == '\0') safeStrCopy(gConfig.dohUrl1, "https://dns.adguard-dns.com/dns-query", sizeof(gConfig.dohUrl1));
+  if (gConfig.dohUrl1[0] == '\0') safeStrCopy(gConfig.dohUrl1, "https://dns.google/dns-query", sizeof(gConfig.dohUrl1));
   // Quad9 retired DoH over HTTP/1.1; this firmware's DoH client uses HTTP/1.1.
   if (strstr(gConfig.dohUrl1, "quad9.net") != nullptr) {
     safeStrCopy(gConfig.dohUrl1, "https://dns.google/dns-query", sizeof(gConfig.dohUrl1));
     needsSave = true;
   }
   if (strstr(gConfig.dohUrl2, "quad9.net") != nullptr) {
-    safeStrCopy(gConfig.dohUrl2, "https://cloudflare-dns.com/dns-query", sizeof(gConfig.dohUrl2));
+    safeStrCopy(gConfig.dohUrl1, "https://dns.google/dns-query", sizeof(gConfig.dohUrl1));
+    safeStrCopy(gConfig.dohUrl2, "https://unfiltered.adguard-dns.com/dns-query", sizeof(gConfig.dohUrl2));
+    needsSave = true;
+  }
+  if ((strcmp(gConfig.dohUrl1, "https://dns.google/dns-query") == 0 ||
+       strcmp(gConfig.dohUrl1, "https://cloudflare-dns.com/dns-query") == 0) &&
+      strcmp(gConfig.dohUrl2, "https://dns.adguard-dns.com/dns-query") == 0) {
+    safeStrCopy(gConfig.dohUrl2, "https://unfiltered.adguard-dns.com/dns-query", sizeof(gConfig.dohUrl2));
     needsSave = true;
   }
   if (gConfig.retentionDays == 0) gConfig.retentionDays = 30;
