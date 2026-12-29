@@ -1656,7 +1656,7 @@ async function loadDashboard(){
       $(id+'-count').textContent = `${fmtNum(m.count||0)} ${m.count===1?'consulta':'consultas'}`;
     });
     const dp = d.dohProviders || {};
-    const dohErrorText = code => ({'-1':'conexão TLS','-2':'envio','-3':'timeout da resposta','-4':'status HTTP','-5':'timeout dos cabeçalhos','-6':'leitura do corpo','-7':'tamanho do corpo','-8':'resposta sem tamanho'}[String(code)] || `código ${code}`);
+    const dohErrorText = code => ({'-1':'conexão TLS','-2':'envio','-3':'timeout da resposta','-4':'status HTTP','-5':'timeout dos cabeçalhos','-6':'leitura do corpo','-7':'corpo incompleto','-8':'resposta sem tamanho','-9':'resposta maior que o buffer'}[String(code)] || `código ${code}`);
     const fmtProvider = (name, p) => `${name}: ${p?.successes||0} ok, ${p?.failures||0} falhas${p?.attempts?`, média por tentativa ${Number(p.avgMs||0).toFixed(1)} ms`:''}${p?.failures?`, último erro: ${dohErrorText(p.lastError)}`:''}`;
     $('doh-provider-diagnostics').textContent = `${fmtProvider('Primário',dp.primary)} · ${fmtProvider('Backup',dp.backup)} · fallback UDP: ${d.dohUdpFallbacks||0}`;
     const primaryRate = dp.primary?.attempts ? (dp.primary.failures / dp.primary.attempts) : 0;

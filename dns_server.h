@@ -605,7 +605,7 @@ private:
         readHttpLine(cli, line, sizeof(line), 800);
       }
     } else if (contentLen > 0) {
-      if (contentLen > respMax) { connClose = true; return -7; }
+      if (contentLen > respMax) { connClose = true; return -9; }
       respLen = readExactBytes(cli, respOut, contentLen, 1200);
       if (respLen != contentLen) return -7;
     } else {
