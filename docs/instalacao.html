@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Configure o Wi-Fi do AdBlock-ESP32 pelo celular depois de gravar o firmware."><meta name="theme-color" content="#0b0f0d"><link rel="canonical" href="https://rc692.github.io/AdBlock-ESP32/instalacao.html"><title>Guia de instalação | AdBlock-ESP32</title><link rel="icon" type="image/png" href="assets/logo-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/site.css"></head><body><a class="skip-link" href="#main" id="t-skip">Pular para o conteúdo</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AdBlock-ESP32"><img src="assets/logo-full.png" alt="AdBlock-ESP32"></a><nav class="site-nav" id="site-nav" aria-label="Navegação principal"><a href="index.html" id="t-nav-home">Início</a><a href="index.html#installer" id="t-nav-install">Instalar</a><a href="hardware.html" id="t-nav-hardware">Hardware</a><a href="dispositivos.html" id="t-nav-config">Configurar</a><a href="ajuda.html" id="t-nav-help">Ajuda</a></nav><div class="header-actions"><div class="language-switch" aria-label="Idioma"><button id="btn-pt" class="lang-btn active" type="button" aria-pressed="true" onclick="setLang('pt')">PT</button><button id="btn-en" class="lang-btn" type="button" aria-pressed="false" onclick="setLang('en')">EN</button></div><button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menu" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header><main class="page" id="main"><header class="page-intro"><p class="eyebrow" id="t-page-install-kicker">Primeira configuração</p><h1 id="t-page-install-title">Conecte o ESP32 à sua rede</h1><p id="t-page-install-desc">Depois de gravar o firmware, use o celular para concluir a configuração Wi-Fi.</p></header><section class="card" id="step4-section">
+    <div class="card-title" id="t-step4-title">Passo 4: Configure o Wi-Fi pelo celular</div>
+    <p class="card-sub" id="t-step4-sub">Terminou de gravar no computador? Agora você pode até ligar o ESP32 em uma tomada USB comum e terminar tudo pelo celular:</p>
+
+    <img src="assets/setup-phone-flow.svg" alt="Fluxo de configuração Wi-Fi no celular" class="setup-banner-img">
+
+    <div class="mini-steps">
+      <div class="ms-card">
+        <h3 id="t-m1-t">4.1 Conecte no Wi-Fi da placa</h3>
+        <p id="t-m1-d">Abra o Wi-Fi do celular e entre na rede <span class="copy-wrap"><span class="code">AdBlock-ESP32-Setup</span><button type="button" class="copy-btn" onclick="copyText('AdBlock-ESP32-Setup')" data-copy-lbl>Copiar</button></span>. Ela não pede senha inicial.</p>
+      </div>
+      <div class="ms-card">
+        <h3 id="t-m2-t">4.2 Abra o endereço no navegador</h3>
+        <p id="t-m2-d">No Chrome ou Safari, abra <span class="copy-wrap"><span class="code">http://192.168.4.1</span><button type="button" class="copy-btn" onclick="copyText('http://192.168.4.1')" data-copy-lbl>Copiar</button></span> (porta HTTP padrão <strong>80</strong>) e crie seu usuário e senha.</p>
+      </div>
+      <div class="ms-card">
+        <h3 id="t-m3-t">4.3 Escolha o Wi-Fi da casa + IP Fixo</h3>
+        <p id="t-m3-d">Escolha seu Wi-Fi <strong>2.4 GHz</strong> (ESP32 não enxerga 5 GHz), digite a senha e ative <strong>Usar IP Fixo (Estático)</strong> — ex.: <span class="copy-wrap"><span class="code">192.168.1.53</span><button type="button" class="copy-btn" onclick="copyText('192.168.1.53')" data-copy-lbl>Copiar</button></span>.</p>
+      </div>
+      <div class="ms-card">
+        <h3 id="t-m4-t">4.4 Ative na casa inteira (DNS Porta 53)</h3>
+        <p id="t-m4-d">Anote o IP final do AdBlock-ESP32 e coloque esse número como <strong>DNS Primário (Porta 53)</strong> no seu roteador (ou direto no Wi-Fi do celular/PC/TV).</p>
+      </div>
+    </div>
+
+    <div class="ip-fixo-box">
+      <strong id="t-ipf-t">Por que é muito importante ativar o IP Fixo (Estático)?</strong>
+      <p id="t-ipf-d">No modo automático (DHCP), se faltar luz ou o roteador reiniciar ele pode entregar outro IP para o ESP32 — e os aparelhos da casa perdem o DNS até você reconfigurar tudo. Com o <strong>IP Fixo ativado</strong>, o AdBlock-ESP32 mantém sempre o mesmo endereço (como <span class="code">192.168.1.53</span>) rodando 24/7 sem falhas.</p>
+    </div>
+  </section>
+<footer class="site-footer"><div class="footer-brand"><img src="assets/logo-full.png" alt="AdBlock-ESP32"><p id="t-footer-summary">Servidor DNS local para filtragem e privacidade da rede doméstica.</p></div><nav class="footer-links" aria-label="Links do projeto"><a href="hardware.html" id="t-footer-hardware">Hardware</a><a href="instalacao.html" id="t-footer-setup">Instalação</a><a href="documentacao.html" id="t-footer-docs">Documentação</a><a href="ajuda.html" id="t-footer-help">Ajuda</a><a href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener" id="t-footer-github">GitHub</a></nav><p class="footer-copy">AdBlock-ESP32 · Open Source</p></footer></main><div id="toast" class="toast" role="status" aria-live="polite">Copiado!</div><button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span aria-hidden="true">↑</span></button><script defer src="assets/js/site.js"></script></body></html>

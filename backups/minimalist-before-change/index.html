@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<meta name="description" content="Instale o AdBlock-ESP32 pelo navegador e configure filtragem DNS local com DoH para sua rede doméstica.">
+<meta name="theme-color" content="#080c0b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AdBlock-ESP32 | Proteção DNS para sua rede">
+<meta property="og:description" content="Filtragem DNS local, DNS criptografado e instalação guiada para placas ESP32.">
+<link rel="canonical" href="https://rc692.github.io/AdBlock-ESP32/">
+<title>AdBlock-ESP32 — Instalador Web ESP32 / Web Installer</title>
+<link rel="icon" type="image/png" href="assets/logo-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="topbar-left">
+      <img src="assets/logo-full.png" alt="AdBlock-ESP32">
+    </div>
+    <nav class="topbar-nav" id="site-nav" aria-label="Navegação principal">
+      <a href="#overview-section" id="t-nav-overview">O projeto</a>
+      <a href="#project-features" id="t-nav-features">Recursos</a>
+      <a href="#dashboard-section" id="t-nav-dashboard">Painel</a>
+      <a href="#install-section" id="t-nav-install">Instalar</a>
+      <a href="#contribute-section" id="t-nav-contribute">Contribuir</a>
+    </nav>
+    <div class="topbar-right">
+      <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menu" onclick="toggleMenu()">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <a class="gh-link" href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.14 0 1.54-.01 2.79-.01 3.17 0 .31.21.68.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        <span id="t-gh-btn">Ver no GitHub</span>
+      </a>
+      <div class="lang-sw">
+        <button id="btn-pt" class="lang-btn active" type="button" aria-pressed="true" onclick="setLang('pt')">Português</button>
+        <button id="btn-en" class="lang-btn" type="button" aria-pressed="false" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO: CLEAN & CENTERED ABOVE THE FOLD -->
+  <section class="hero" id="install-section">
+    <img src="assets/logo-full.png" alt="AdBlock-ESP32" class="hero-logo">
+    <h1 id="t-hero-title">Bloqueie anúncios na casa toda com 1 clique</h1>
+    <p class="hero-desc" id="t-hero-sub">Instale em qualquer placa da família ESP32 (com Wi-Fi e 4 MB+ de Flash) direto pelo navegador em menos de 1 minuto — grava no computador via USB e configura o Wi-Fi pelo celular.</p>
+
+    <!-- Compact 4-Step Visual Progress -->
+    <div class="flow-bar">
+      <div class="flow-step active" id="fs-1">
+        <div class="fs-top"><span class="fs-num">1</span><span class="fs-title" id="t-f1-step">Conecte a placa</span></div>
+        <div class="fs-sub" id="t-f1-next">Cabo USB no PC</div>
+      </div>
+      <div class="flow-step" id="fs-2">
+        <div class="fs-top"><span class="fs-num">2</span><span class="fs-title" id="t-f2-step">Selecione a porta</span></div>
+        <div class="fs-sub" id="t-f2-next">USB / CP210x / CH340</div>
+      </div>
+      <div class="flow-step" id="fs-3">
+        <div class="fs-top"><span class="fs-num">3</span><span class="fs-title" id="t-f3-step">Grave o firmware</span></div>
+        <div class="fs-sub" id="t-f3-next">~15 segundos</div>
+      </div>
+      <div class="flow-step" id="fs-4">
+        <div class="fs-top"><span class="fs-num">4</span><span class="fs-title" id="t-f4-step">Configure o Wi-Fi</span></div>
+        <div class="fs-sub" id="t-f4-next">Pelo celular</div>
+      </div>
+    </div>
+
+    <!-- Clean Install Button + Short Port Line + Subtle Help Link -->
+    <div class="install-area">
+      <esp-web-install-button id="esp-installer" manifest="manifest.json">
+        <button slot="activate" class="install-btn" onclick="onInstallClicked()">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span id="t-install-label">Instalar AdBlock-ESP32 agora (via USB no PC)</span>
+        </button>
+
+        <!-- Friendly Mobile Experience -->
+        <span slot="unsupported" class="mobile-card">
+          <strong id="t-mob-t">Você está no celular — perfeito para o Passo 4!</strong>
+          <p id="t-mob-d">A gravação na placa (Passos 1 a 3) precisa ser feita no Chrome ou Edge em um computador com cabo USB. Depois de gravar, você volta aqui no celular para configurar o Wi-Fi.</p>
+          <div class="mob-actions">
+            <button type="button" class="btn-soft" onclick="copyText('https://rc692.github.io/AdBlock-ESP32/')" id="t-mob-copy">Copiar link para abrir no PC</button>
+            <a class="btn-primary-sm" href="#step4-section" id="t-mob-go">Já gravei → Ir para o Passo 4</a>
+          </div>
+        </span>
+
+        <span slot="not-allowed" class="mobile-card">
+          <strong id="t-notall-t">Página precisa estar em HTTPS</strong>
+          <p id="t-notall">Abra este instalador pelo link seguro HTTPS (GitHub Pages) para liberar a porta USB do navegador.</p>
+        </span>
+      </esp-web-install-button>
+
+      <div class="n16r8-option">
+        <p class="n16r8-note" id="t-n16r8-note">ESP32-S3 N16R8: use o instalador específico abaixo, não o instalador geral.</p>
+        <esp-web-install-button manifest="manifest-n16r8.json">
+          <button slot="activate" class="n16r8-btn" id="t-n16r8-label" onclick="onInstallClicked()">Instalar para ESP32-S3 N16R8 (16 MB Flash / 8 MB PSRAM)</button>
+        </esp-web-install-button>
+      </div>
+
+      <p class="port-line" id="t-port-hint">
+        Selecione a porta USB da sua placa — ex.: <span class="code">USB JTAG/serial</span>, <span class="code">CP210x</span> ou <span class="code">CH340 (COMx)</span> (o chip é detectado automaticamente!)
+      </p>
+      <a href="#port-help-acc" class="help-link" onclick="openAccordion('port-help-acc')" id="t-help-link">
+        Não sabe qual porta escolher ou deu erro?
+      </a>
+    </div>
+
+    <!-- Read-Only Automatic Live Status Strip -->
+    <div id="status-box" class="status-strip st-wait">
+      <div class="st-left">
+        <span class="st-dot" aria-hidden="true"></span>
+        <div class="st-txt">
+          <strong id="st-badge">Aguardando conexão:</strong>
+          <span id="st-desc">Conecte o cabo USB de dados no computador e clique no botão verde acima.</span>
+        </div>
+      </div>
+      <a href="#faq-acc" class="st-err-link" onclick="openAccordion('faq-acc')" id="t-st-err-link">Deu erro na porta?</a>
+    </div>
+  </section>
+
+  <!-- Trust Micro-Bar -->
+  <div class="trust-bar">
+    <span class="trust-item"><span class="trust-dot"></span><span id="t-tr-1">100% Gratuito</span></span>
+    <span class="trust-item"><span class="trust-dot"></span><span id="t-tr-2">Open Source</span></span>
+    <span class="trust-item"><span class="trust-dot"></span><span id="t-tr-3">Roda local na sua casa</span></span>
+    <span class="trust-item"><span class="trust-dot"></span><span id="t-tr-4">Sem mensalidade</span></span>
+  </div>
+
+  <section class="project-overview" id="overview-section" aria-labelledby="t-overview-title">
+    <div class="overview-lead">
+      <div class="overview-copy">
+        <p class="eyebrow" id="t-overview-kicker">Proteção DNS na sua rede</p>
+        <h2 id="t-overview-title">Você escolhe o que o AdBlock-ESP32 filtra</h2>
+        <p id="t-overview-desc">O ESP32 recebe as consultas DNS dos aparelhos, aplica as listas e regras que você ativou e resolve as consultas permitidas. O tráfego normal da internet continua seguindo pelo roteador.</p>
+      </div>
+      <div class="overview-flow" aria-label="Como o DNS passa pelo projeto">
+        <div class="flow-node"><span aria-hidden="true">⌂</span><span id="t-flow-home">Celulares, TVs e computadores</span></div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-node"><span aria-hidden="true">⌕</span><span id="t-flow-esp">ESP32: filtro, regras e cache DNS</span></div>
+        <div class="flow-arrow" aria-hidden="true"></div>
+        <div class="flow-outcomes">
+          <div class="flow-outcome blocked"><span aria-hidden="true">●</span><span id="t-flow-blocked">Bloqueado: resposta local</span></div>
+          <div class="flow-outcome allowed"><span aria-hidden="true">↗</span><span id="t-flow-allowed">Permitido: consulta DoH</span></div>
+        </div>
+        <small id="t-flow-note">Somente consultas DNS passam pelo ESP32.</small>
+      </div>
+    </div>
+    <div class="section-heading feature-heading" id="project-features">
+      <p class="eyebrow" id="t-features-kicker">Recursos principais</p>
+      <h2 id="t-features-title">Proteção DNS simples de ajustar</h2>
+      <p id="t-features-desc">Ative somente os filtros e controles que fazem sentido para sua rede.</p>
+    </div>
+    <div class="project-features">
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M7 12h10m-7 5h4"/></svg></span><h3 id="t-pf1-title">Filtros ajustáveis</h3><p id="t-pf1-desc">Ative listas contra anúncios, rastreadores e domínios maliciosos; inclua regras próprias quando precisar.</p></article>
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></span><h3 id="t-pf2-title">DNS criptografado</h3><p id="t-pf2-desc">Encaminhe consultas permitidas por provedores DoH configuráveis, com opção de servidor secundário.</p></article>
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 11.6-2L20 12M4 12l2.9 5a7 7 0 0 0 11.6-2"/></svg></span><h3 id="t-pf3-title">Cache e atualização</h3><p id="t-pf3-desc">Respostas frequentes podem vir do cache, enquanto a sincronização das listas roda em segundo plano.</p></article>
+      <article class="project-feature"><span class="pf-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 6-7"/></svg></span><h3 id="t-pf4-title">Painel de controle</h3><p id="t-pf4-desc">Acompanhe consultas e latência, ajuste a proteção e veja o estado do ESP32 pelo navegador.</p></article>
+    </div>
+    <p class="feature-note" id="t-overview-note">O bloqueio acontece no nível DNS. Serviços que entregam anúncios pelo mesmo domínio do conteúdo podem não ser filtrados sem afetar o próprio serviço.</p>
+  </section>
+
+  <section class="dashboard-section" id="dashboard-section" aria-labelledby="t-dashboard-title">
+    <div class="section-heading">
+      <p class="eyebrow" id="t-dashboard-kicker">Painel do dispositivo</p>
+      <h2 id="t-dashboard-title">Acompanhe a proteção pela interface do ESP32</h2>
+      <p id="t-dashboard-desc">O painel é servido pela própria placa. Informe o endereço usado na sua rede para abrir a interface real e consultar os dados e controles do firmware.</p>
+    </div>
+    <div class="dashboard-layout">
+      <div class="dashboard-card">
+        <div class="dashboard-card-top">
+          <div><span class="dashboard-mark" aria-hidden="true">DNS</span><span class="dashboard-live" id="t-dashboard-local">Executado localmente na rede</span></div>
+          <span class="dashboard-chip" id="t-dashboard-private">Interface do dispositivo</span>
+        </div>
+        <div class="dashboard-preview" aria-hidden="true">
+          <div class="preview-sidebar"><span class="preview-brand"></span><span class="preview-nav active"></span><span class="preview-nav"></span><span class="preview-nav"></span><span class="preview-nav"></span></div>
+          <div class="preview-main"><div class="preview-title"></div><div class="preview-metrics"><span></span><span></span><span></span><span></span></div><div class="preview-chart"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="preview-lower"><span></span><span></span></div></div>
+        </div>
+        <a class="dashboard-open" id="dashboard-link" href="http://192.168.1.53" target="_blank" rel="noopener noreferrer">
+          <span id="t-dashboard-open">Abrir painel neste endereço</span><span class="dashboard-url" id="dashboard-url">http://192.168.1.53</span><span aria-hidden="true">↗</span>
+        </a>
+      </div>
+      <div class="dashboard-details">
+        <article class="dashboard-detail"><span class="detail-icon" aria-hidden="true">01</span><div><h3 id="t-dashboard-stat-title">Estado e consultas DNS</h3><p id="t-dashboard-stat-desc">Consulte proteção, totais de consultas e bloqueios, além de estatísticas e histórico.</p></div></article>
+        <article class="dashboard-detail"><span class="detail-icon" aria-hidden="true">02</span><div><h3 id="t-dashboard-latency-title">Latência, DoH e cache</h3><p id="t-dashboard-latency-desc">Veja as medições reais do DNS e o diagnóstico dos provedores configurados.</p></div></article>
+        <article class="dashboard-detail"><span class="detail-icon" aria-hidden="true">03</span><div><h3 id="t-dashboard-controls-title">Listas e controles</h3><p id="t-dashboard-controls-desc">Gerencie filtros, regras, categorias, proteção parental, dispositivos e sincronização.</p></div></article>
+        <article class="dashboard-detail"><span class="detail-icon" aria-hidden="true">04</span><div><h3 id="t-dashboard-logs-title">Logs e sistema</h3><p id="t-dashboard-logs-desc">Inspecione consultas, saúde da placa, rede e configurações disponíveis no firmware.</p></div></article>
+        <p class="dashboard-note" id="t-dashboard-note">O preview é ilustrativo. Métricas e controles aparecem somente no painel real da sua placa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPATIBILITY CARD -->
+  <section class="card">
+    <div class="card-title" id="t-comp-title">Placas compatíveis: Família ESP32 com Wi-Fi (4 MB+ Flash)</div>
+    <p class="card-sub" id="t-comp-sub">O instalador detecta automaticamente o chip conectado e grava o firmware certo. Compatível com qualquer placa ESP32 com Wi-Fi e pelo menos 4 MB de Flash:</p>
+
+    <div class="chip-list">
+      <span class="chip-pill">ESP32 <small>(WROOM / DevKit / NodeMCU)</small></span>
+      <span class="chip-pill">ESP32-C3 <small>(Super Mini / DevKit)</small></span>
+      <span class="chip-pill">ESP32-S3 <small>(DevKit / Super Mini / Zero)</small></span>
+      <span class="chip-pill">ESP32-S2 <small>(Mini / DevKit)</small></span>
+      <span class="chip-pill">ESP32-C6 <small>(Wi-Fi 6 / DevKit)</small></span>
+    </div>
+
+    <div class="compat-grid">
+      <div class="board-figure">
+        <img src="assets/esp32-c3-board.svg" alt="ESP32-C3 Super Mini Example Diagram">
+      </div>
+      <div>
+        <ul class="legend-list">
+          <li class="legend-item"><span class="l-num">1</span><span id="t-leg-1">Porta USB-C ou Micro-USB (ligar no PC)</span></li>
+          <li class="legend-item"><span class="l-num">2</span><span id="t-leg-2">Antena Wi-Fi 2.4 GHz integrada</span></li>
+          <li class="legend-item"><span class="l-num">3</span><span id="t-leg-3">Botão BOOT (segurar 5s = Reset de fábrica)</span></li>
+          <li class="legend-item"><span class="l-num">4</span><span id="t-leg-4">Botão RST / EN (reiniciar placa)</span></li>
+          <li class="legend-item"><span class="l-num">5</span><span id="t-leg-5">Chip ESP32 / C3 / S2 / S3 / C6 (4 MB+ Flash)</span></li>
+          <li class="legend-item"><span class="l-num">6</span><span id="t-leg-6">LED de status (pisca em bloqueios/setup)</span></li>
+        </ul>
+        <div class="check-box">
+          <strong id="t-flash-chk-t">Requisitos mínimos de hardware</strong>
+          <span id="t-flash-chk-d">Funciona em qualquer placa da família <strong>ESP32 com Wi-Fi e 4 MB ou mais de Flash</strong> (4 MB, 8 MB ou 16 MB). <em>Não compatível com ESP8266, ESP32-H2 (sem Wi-Fi) ou módulos de 2 MB.</em> O exemplo acima mostra a <strong>ESP32-C3 Super Mini</strong>, mas você pode usar DevKit padrão, S3, S2 ou C6 sem mudar nada.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORT HELP ACCORDION -->
+  <details class="acc" id="port-help-acc">
+    <summary id="t-port-acc-sum">Como identificar a porta certa no Windows (e o que fazer se der erro)</summary>
+    <div class="acc-body">
+      <div class="port-guide-grid">
+        <img src="assets/port-picker-win.svg" alt="Exemplo de seleção da porta COM do ESP32-C3">
+        <div>
+          <p id="t-port-g1">Quando clicar em instalar, o navegador pode listar portas Bluetooth ou de sistema. Escolha a porta da sua placa — geralmente <span class="code">USB JTAG/serial debug unit</span> (ESP32-C3/S3/C6) ou <span class="code">CP210x / CH340</span> (ESP32 DevKit padrão) e clique em <strong>Conectar</strong>.</p>
+          <ul class="list-clean">
+            <li id="t-port-g2"><strong>Truque infalível:</strong> na dúvida, desconecte o cabo, clique em Instalar para ver as portas existentes, feche, plugue o cabo de novo e escolha a <strong>porta nova que apareceu</strong>.</li>
+            <li id="t-port-g3"><strong>Gerenciador de Dispositivos:</strong> aperte Windows + X → <em>Gerenciador de Dispositivos</em> → abra <strong>Portas (COM e LPT)</strong> e confira se aparece <em>USB JTAG/serial</em>, <em>CP210x</em> ou <em>CH340</em>.</li>
+            <li id="t-port-g4"><strong>Se não abrir a porta:</strong> feche Arduino IDE ou Monitor Serial, troque para outro cabo USB de dados (cabos só de carga não funcionam) ou teste outra porta USB.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- STEP 4: PHONE & ROUTER SETUP (WITH 1-CLICK COPY BUTTONS) -->
+  <section class="card" id="step4-section">
+    <div class="card-title" id="t-step4-title">Passo 4: Configure o Wi-Fi pelo celular</div>
+    <p class="card-sub" id="t-step4-sub">Terminou de gravar no computador? Agora você pode até ligar o ESP32 em uma tomada USB comum e terminar tudo pelo celular:</p>
+
+    <img src="assets/setup-phone-flow.svg" alt="Fluxo de configuração Wi-Fi no celular" class="setup-banner-img">
+
+    <div class="mini-steps">
+      <div class="ms-card">
+        <h3 id="t-m1-t">4.1 Conecte no Wi-Fi da placa</h3>
+        <p id="t-m1-d">Abra o Wi-Fi do celular e entre na rede <span class="copy-wrap"><span class="code">AdBlock-ESP32-Setup</span><button type="button" class="copy-btn" onclick="copyText('AdBlock-ESP32-Setup')" data-copy-lbl>Copiar</button></span>. Ela não pede senha inicial.</p>
+      </div>
+      <div class="ms-card">
+        <h3 id="t-m2-t">4.2 Abra o endereço no navegador</h3>
+        <p id="t-m2-d">No Chrome ou Safari, abra <span class="copy-wrap"><span class="code">http://192.168.4.1</span><button type="button" class="copy-btn" onclick="copyText('http://192.168.4.1')" data-copy-lbl>Copiar</button></span> (porta HTTP padrão <strong>80</strong>) e crie seu usuário e senha.</p>
+      </div>
+      <div class="ms-card">
+        <h3 id="t-m3-t">4.3 Escolha o Wi-Fi da casa + IP Fixo</h3>
+        <p id="t-m3-d">Escolha seu Wi-Fi <strong>2.4 GHz</strong> (ESP32 não enxerga 5 GHz), digite a senha e ative <strong>Usar IP Fixo (Estático)</strong> — ex.: <span class="copy-wrap"><span class="code">192.168.1.53</span><button type="button" class="copy-btn" onclick="copyText('192.168.1.53')" data-copy-lbl>Copiar</button></span>.</p>
+      </div>
+      <div class="ms-card">
+        <h3 id="t-m4-t">4.4 Ative na casa inteira (DNS Porta 53)</h3>
+        <p id="t-m4-d">Anote o IP final do AdBlock-ESP32 e coloque esse número como <strong>DNS Primário (Porta 53)</strong> no seu roteador (ou direto no Wi-Fi do celular/PC/TV).</p>
+      </div>
+    </div>
+
+    <div class="ip-fixo-box">
+      <strong id="t-ipf-t">Por que é muito importante ativar o IP Fixo (Estático)?</strong>
+      <p id="t-ipf-d">No modo automático (DHCP), se faltar luz ou o roteador reiniciar ele pode entregar outro IP para o ESP32 — e os aparelhos da casa perdem o DNS até você reconfigurar tudo. Com o <strong>IP Fixo ativado</strong>, o AdBlock-ESP32 mantém sempre o mesmo endereço (como <span class="code">192.168.1.53</span>) rodando 24/7 sem falhas.</p>
+    </div>
+  </section>
+
+  <!-- STEP 5: INTERACTIVE DNS SETUP GUIDE (ROUTER / WINDOWS / ANDROID / IPHONE / SMART TV) -->
+  <section class="card" id="dns-guide-section">
+    <div class="card-title" id="t-dg-title">Passo 5: Ative o bloqueio nos aparelhos (Guia Interativo)</div>
+    <p class="card-sub" id="t-dg-sub">Digite o IP que apareceu no painel do AdBlock-ESP32 e escolha onde você quer configurar (se colocar no Roteador, já protege a casa inteira de uma vez):</p>
+
+    <div class="ip-toolbar">
+      <label for="dns-ip-input" id="t-dg-iplbl">Seu IP do AdBlock-ESP32 (Porta 53):</label>
+      <div class="ip-input-row">
+        <input id="dns-ip-input" class="ip-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.53" placeholder="192.168.1.53" aria-label="Endereço IPv4 do AdBlock-ESP32" oninput="updateDynIp()">
+        <button type="button" class="copy-btn" style="min-height:42px;padding:8px 14px;font-size:13.5px" onclick="copyDynIp()" id="t-dg-copy">Copiar IP</button>
+      </div>
+    </div>
+
+    <div class="dns-tabs" role="tablist" aria-label="Guia de configuração do DNS">
+      <button type="button" role="tab" aria-selected="true" aria-controls="dp-router" class="dns-tab active" id="dt-router" onclick="setDnsTab('router')">Roteador (Casa Toda)</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-windows" class="dns-tab" id="dt-windows" onclick="setDnsTab('windows')">Windows 10 / 11</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-android" class="dns-tab" id="dt-android" onclick="setDnsTab('android')">Android</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-ios" class="dns-tab" id="dt-ios" onclick="setDnsTab('ios')">iPhone / iPad</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-tv" class="dns-tab" id="dt-tv" onclick="setDnsTab('tv')">Smart TV</button>
+    </div>
+
+    <!-- Pane: Router -->
+    <div class="dns-pane active" id="dp-router" role="tabpanel" aria-labelledby="dt-router">
+      <h3 id="t-dr-h">Configurar no Roteador (protege todos os celulares, PCs e TVs automaticamente)</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-dr-1">Abra o painel do seu roteador no navegador — geralmente <span class="code">http://192.168.1.1</span> ou <span class="code">http://192.168.0.1</span> (o endereço e a senha ficam na etiqueta embaixo do roteador).</span></li>
+        <li><span class="ds-n">2</span><span id="t-dr-2">Entre em <strong>Rede / LAN → Servidor DHCP</strong> (em alguns roteadores aparece como <em>Configurações de LAN</em> ou <em>DHCP</em>).</span></li>
+        <li><span class="ds-n">3</span><span id="t-dr-3">No campo <strong>DNS Primário</strong>, coloque <span class="code dyn-ip">192.168.1.53</span> (Porta 53). Deixe o <strong>DNS Secundário em branco</strong> (ou repita <span class="code dyn-ip">192.168.1.53</span>) para nenhum anúncio vazar.</span></li>
+        <li><span class="ds-n">4</span><span id="t-dr-4">Clique em <strong>Salvar</strong> e desconecte/reconecte o Wi-Fi dos aparelhos (ou reinicie o roteador). Pronto!</span></li>
+      </ol>
+      <div class="dns-tip" id="t-dr-tip"><strong>Dica para leigos:</strong> alguns roteadores de operadora bloqueiam a troca do DNS. Se o seu não deixar alterar, use as abas ao lado para colocar direto no Windows, Android, iPhone ou Smart TV!</div>
+    </div>
+
+    <!-- Pane: Windows -->
+    <div class="dns-pane" id="dp-windows" role="tabpanel" aria-labelledby="dt-windows">
+      <h3 id="t-dw-h">Configurar no Windows 10 / 11</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-dw-1">Aperte a tecla Windows, abra <strong>Configurações → Rede e Internet → Wi-Fi</strong> (ou <strong>Ethernet</strong> se usar cabo) e clique em <strong>Propriedades</strong> da sua rede.</span></li>
+        <li><span class="ds-n">2</span><span id="t-dw-2">Em <strong>Atribuição de servidor DNS</strong>, clique em <strong>Editar</strong>, mude de <em>Automático</em> para <strong>Manual</strong> e ligue a chave <strong>IPv4</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-dw-3">Em <strong>DNS preferencial</strong>, digite <span class="code dyn-ip">192.168.1.53</span>, deixe o DNS alternativo vazio e clique em <strong>Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-dw-tip"><strong>Dica do navegador:</strong> no Chrome/Edge, abra <em>Configurações → Privacidade e segurança → Segurança</em> e confira se "Usar DNS seguro" está usando o provedor do sistema (ou desligado), senão o navegador pula o bloqueador.</div>
+    </div>
+
+    <!-- Pane: Android -->
+    <div class="dns-pane" id="dp-android" role="tabpanel" aria-labelledby="dt-android">
+      <h3 id="t-da-h">Configurar no Celular Android</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-da-1">Abra <strong>Configurações → Wi-Fi</strong>, toque na engrenagem ao lado da sua rede Wi-Fi e depois no ícone de <strong>lápis (Editar)</strong>.</span></li>
+        <li><span class="ds-n">2</span><span id="t-da-2">Toque em <strong>Opções avançadas</strong> e mude <strong>Configurações de IP</strong> de <em>DHCP</em> para <strong>Estático</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-da-3">Role até <strong>DNS 1</strong>, apague o número antigo e digite <span class="code dyn-ip">192.168.1.53</span>. Apague o <strong>DNS 2</strong> (ou repita <span class="code dyn-ip">192.168.1.53</span>) e toque em <strong>Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-da-tip"><strong>Importante no Android:</strong> vá em <em>Configurações → Rede e Internet → DNS Privado</em> e deixe em <strong>Desativado</strong> (ou Automático). Se estiver configurado para outro provedor (ex.: dns.google), o celular ignora o AdBlock-ESP32.</div>
+    </div>
+
+    <!-- Pane: iOS -->
+    <div class="dns-pane" id="dp-ios" role="tabpanel" aria-labelledby="dt-ios">
+      <h3 id="t-di-h">Configurar no iPhone / iPad (iOS)</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-di-1">Abra <strong>Ajustes → Wi-Fi</strong> e toque no ícone azul <strong>(i)</strong> ao lado da rede da sua casa.</span></li>
+        <li><span class="ds-n">2</span><span id="t-di-2">Role até <strong>Configurar DNS</strong> e mude de <em>Automático</em> para <strong>Manual</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-di-3">Toque no botão vermelho <strong>−</strong> para apagar os IPs antigos, toque em <strong>Adicionar Servidor</strong>, digite <span class="code dyn-ip">192.168.1.53</span> e toque em <strong>Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-di-tip"><strong>Tudo certo no iPhone!</strong> Se tiver iCloud Private Relay ativado no Safari, alguns anúncios dentro do Safari podem passar por ele; nos apps e demais sites o bloqueio já funciona na hora.</div>
+    </div>
+
+    <!-- Pane: Smart TV -->
+    <div class="dns-pane" id="dp-tv" role="tabpanel" aria-labelledby="dt-tv">
+      <h3 id="t-dt-h">Configurar na Smart TV (Samsung / LG / Android TV)</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-dt-1">Abra <strong>Configurações → Geral → Rede → Status da Rede → Configurações IP</strong> (o nome varia pouco entre marcas).</span></li>
+        <li><span class="ds-n">2</span><span id="t-dt-2">Mude <strong>Configuração DNS</strong> de <em>Obter automaticamente</em> para <strong>Digitar manualmente</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-dt-3">Digite <span class="code dyn-ip">192.168.1.53</span> e confirme em <strong>OK / Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-dt-tip"><strong>Dica:</strong> na aba <em>Privacidade &amp; Listas</em> do painel do AdBlock-ESP32, você também pode ligar o filtro <strong>Smart TVs (LG / Roku / Samsung)</strong> para bloquear anúncios da tela inicial da TV!</div>
+    </div>
+
+    <div class="test-strip">
+      <span id="t-dg-test">Acesse o painel de controle do AdBlock-ESP32 pelo navegador para ver os bloqueios ao vivo:</span>
+      <span class="copy-wrap">
+        <span class="code" id="guide-url-chip">http://192.168.1.53</span>
+        <button type="button" class="copy-btn" onclick="copyText('http://' + getCurIp())" data-copy-lbl>Copiar</button>
+        <span class="code">http://adblock-esp32.local</span>
+        <button type="button" class="copy-btn" onclick="copyText('http://adblock-esp32.local')" data-copy-lbl>Copiar</button>
+      </span>
+    </div>
+  </section>
+
+  <!-- COLLAPSIBLE TROUBLESHOOTING -->
+  <details class="acc" id="faq-acc">
+    <summary id="t-faq-sum">Solução de problemas (BOOT / RST, cabo USB e reset de fábrica)</summary>
+    <div class="acc-body">
+      <div class="faq-list">
+        <div class="faq-item">
+          <strong id="t-q1">A porta não aparece ou falha na hora de conectar (Modo BOOT/RST)</strong>
+          <p id="t-a1">1) Use um cabo USB de dados (cabos só de carga não transferem dados). 2) Feche o Arduino IDE ou qualquer Monitor Serial aberto. 3) Se ainda falhar ao conectar, segure o botão <strong>BOOT</strong>, dê um toque rápido em <strong>RST</strong>, solte <strong>RST</strong> e depois solte <strong>BOOT</strong> — e clique em Instalar novamente.</p>
+        </div>
+        <div class="faq-item">
+          <strong id="t-q2">Não consigo abrir http://192.168.4.1 pelo celular</strong>
+          <p id="t-a2">Desative o 4G/5G temporariamente enquanto estiver no Wi-Fi <span class="code">AdBlock-ESP32-Setup</span> e confira se digitou <span class="code">http://</span> (sem "s") antes de <span class="code">192.168.4.1</span>.</p>
+        </div>
+        <div class="faq-item">
+          <strong id="t-q3">Esqueci a senha, errei o IP fixo ou troquei de roteador (Reset)</strong>
+          <p id="t-a3">Com o ESP32 ligado na energia, segure o botão físico <strong>BOOT</strong> por <strong>5 segundos</strong> até o LED piscar rápido. Ele apaga tudo e volta limpo para o Wi-Fi <span class="code">AdBlock-ESP32-Setup</span>.</p>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <!-- COLLAPSIBLE FEATURES & SPECS -->
+  <details class="acc">
+    <summary id="t-feat-sum">O que vem no AdBlock-ESP32 &amp; detalhes técnicos</summary>
+    <div class="acc-body">
+      <div class="feat-grid">
+        <div class="feat-card"><h4 id="t-f1-t">Motor de Hash 64-bit</h4><p id="t-f1-d">Converte listas oficiais do AdGuard Home e GitHub em hashes de 8 bytes com Bloom Filter de 16 KB na RAM — bloqueio instantâneo com atualização incremental em segundo plano.</p></div>
+        <div class="feat-card"><h4 id="t-f2-t">DNS Privado (DoH)</h4><p id="t-f2-d">Consultas criptografadas via HTTPS usando provedores compatíveis ou servidor personalizado, protegendo a privacidade da rede doméstica.</p></div>
+        <div class="feat-card"><h4 id="t-f3-t">Controle Parental</h4><p id="t-f3-d">YouTube Modo Restrito (Estrito/Moderado), SafeSearch forçado, Horário de Dormir, categorias (Adulto, Apostas, Namoro) e bloqueio de 20 Apps/Jogos em 1 clique.</p></div>
+        <div class="feat-card"><h4 id="t-f4-t">Rastreamento Nativo</h4><p id="t-f4-d">Bloqueia telemetria embutida em Xiaomi, Samsung, Apple, Windows e Smart TVs usando listas oficiais HaGeZi.</p></div>
+        <div class="feat-card"><h4 id="t-f5-t">Nomes dos Aparelhos</h4><p id="t-f5-d">Descobre automaticamente os nomes dos celulares, PCs e TVs da casa na rede local, com ícones e painel de estatísticas.</p></div>
+        <div class="feat-card"><h4 id="t-f6-t">Feito para rodar 24/7</h4><p id="t-f6-d">Cache rápido na RAM (32 entradas LRU), watchdog de hardware de 30s, reconexão automática e segurança anti-vizinhos no Wi-Fi.</p></div>
+      </div>
+    </div>
+  </details>
+
+  <section class="contribute-card" id="contribute-section">
+    <div class="contribute-copy">
+      <p class="eyebrow" id="t-contribute-kicker">Feito em comunidade</p>
+      <h2 id="t-contribute-title">Ajude o projeto a melhorar</h2>
+      <p id="t-contribute-desc">Relate um problema, sugira uma melhoria, contribua com código ou documentação pelo GitHub.</p>
+    </div>
+    <div class="contribute-actions">
+      <a class="contribute-link" href="https://github.com/Rc692/AdBlock-ESP32/issues/new" target="_blank" rel="noopener" id="t-contribute-issue">Sugerir ou relatar</a>
+      <a class="contribute-link primary" href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener" id="t-contribute-github">Contribuir no GitHub</a>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-brand"><img src="assets/logo-full.png" alt="AdBlock-ESP32"><p id="t-footer-summary">Servidor DNS local para filtragem e privacidade da rede doméstica.</p></div>
+    <div class="footer-links"><a href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener" id="t-footer-github">Código no GitHub</a><a href="https://github.com/Rc692/AdBlock-ESP32/blob/main/README.md" target="_blank" rel="noopener" id="t-footer-docs">Documentação técnica</a><a href="#install-section" id="t-footer-install">Instalador Web USB</a></div>
+    <p class="footer-copy">AdBlock-ESP32 &bull; Open Source &bull; ESP Web Tools</p>
+  </footer>
+</main>
+
+<div id="toast" class="toast">Copiado!</div>
+<button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+
+<script defer src="assets/js/site.js"></script>
+</body>
+</html>

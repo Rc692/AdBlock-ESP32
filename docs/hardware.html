@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Placas ESP32 compatíveis, requisitos mínimos e como identificar a porta USB."><meta name="theme-color" content="#0b0f0d"><link rel="canonical" href="https://rc692.github.io/AdBlock-ESP32/hardware.html"><title>Hardware compatível | AdBlock-ESP32</title><link rel="icon" type="image/png" href="assets/logo-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/site.css"></head><body><a class="skip-link" href="#main" id="t-skip">Pular para o conteúdo</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AdBlock-ESP32"><img src="assets/logo-full.png" alt="AdBlock-ESP32"></a><nav class="site-nav" id="site-nav" aria-label="Navegação principal"><a href="index.html" id="t-nav-home">Início</a><a href="index.html#installer" id="t-nav-install">Instalar</a><a href="hardware.html" id="t-nav-hardware">Hardware</a><a href="dispositivos.html" id="t-nav-config">Configurar</a><a href="ajuda.html" id="t-nav-help">Ajuda</a></nav><div class="header-actions"><div class="language-switch" aria-label="Idioma"><button id="btn-pt" class="lang-btn active" type="button" aria-pressed="true" onclick="setLang('pt')">PT</button><button id="btn-en" class="lang-btn" type="button" aria-pressed="false" onclick="setLang('en')">EN</button></div><button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menu" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header><main class="page" id="main"><header class="page-intro"><p class="eyebrow" id="t-page-hardware-kicker">Compatibilidade</p><h1 id="t-page-hardware-title">Hardware compatível</h1><p id="t-page-hardware-desc">Confira os chips ESP32 suportados e os requisitos mínimos antes de instalar.</p></header><section class="card">
+    <div class="card-title" id="t-comp-title">Placas compatíveis: Família ESP32 com Wi-Fi (4 MB+ Flash)</div>
+    <p class="card-sub" id="t-comp-sub">O instalador detecta automaticamente o chip conectado e grava o firmware certo. Compatível com qualquer placa ESP32 com Wi-Fi e pelo menos 4 MB de Flash:</p>
+
+    <div class="chip-list">
+      <span class="chip-pill">ESP32 <small>(WROOM / DevKit / NodeMCU)</small></span>
+      <span class="chip-pill">ESP32-C3 <small>(Super Mini / DevKit)</small></span>
+      <span class="chip-pill">ESP32-S3 <small>(DevKit / Super Mini / Zero)</small></span>
+      <span class="chip-pill">ESP32-S2 <small>(Mini / DevKit)</small></span>
+      <span class="chip-pill">ESP32-C6 <small>(Wi-Fi 6 / DevKit)</small></span>
+    </div>
+
+    <div class="compat-grid">
+      <div class="board-figure">
+        <img src="assets/esp32-c3-board.svg" alt="ESP32-C3 Super Mini Example Diagram">
+      </div>
+      <div>
+        <ul class="legend-list">
+          <li class="legend-item"><span class="l-num">1</span><span id="t-leg-1">Porta USB-C ou Micro-USB (ligar no PC)</span></li>
+          <li class="legend-item"><span class="l-num">2</span><span id="t-leg-2">Antena Wi-Fi 2.4 GHz integrada</span></li>
+          <li class="legend-item"><span class="l-num">3</span><span id="t-leg-3">Botão BOOT (segurar 5s = Reset de fábrica)</span></li>
+          <li class="legend-item"><span class="l-num">4</span><span id="t-leg-4">Botão RST / EN (reiniciar placa)</span></li>
+          <li class="legend-item"><span class="l-num">5</span><span id="t-leg-5">Chip ESP32 / C3 / S2 / S3 / C6 (4 MB+ Flash)</span></li>
+          <li class="legend-item"><span class="l-num">6</span><span id="t-leg-6">LED de status (pisca em bloqueios/setup)</span></li>
+        </ul>
+        <div class="check-box">
+          <strong id="t-flash-chk-t">Requisitos mínimos de hardware</strong>
+          <span id="t-flash-chk-d">Funciona em qualquer placa da família <strong>ESP32 com Wi-Fi e 4 MB ou mais de Flash</strong> (4 MB, 8 MB ou 16 MB). <em>Não compatível com ESP8266, ESP32-H2 (sem Wi-Fi) ou módulos de 2 MB.</em> O exemplo acima mostra a <strong>ESP32-C3 Super Mini</strong>, mas você pode usar DevKit padrão, S3, S2 ou C6 sem mudar nada.</span>
+        </div>
+      </div>
+    </div>
+  </section>
+<footer class="site-footer"><div class="footer-brand"><img src="assets/logo-full.png" alt="AdBlock-ESP32"><p id="t-footer-summary">Servidor DNS local para filtragem e privacidade da rede doméstica.</p></div><nav class="footer-links" aria-label="Links do projeto"><a href="hardware.html" id="t-footer-hardware">Hardware</a><a href="instalacao.html" id="t-footer-setup">Instalação</a><a href="documentacao.html" id="t-footer-docs">Documentação</a><a href="ajuda.html" id="t-footer-help">Ajuda</a><a href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener" id="t-footer-github">GitHub</a></nav><p class="footer-copy">AdBlock-ESP32 · Open Source</p></footer></main><div id="toast" class="toast" role="status" aria-live="polite">Copiado!</div><button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span aria-hidden="true">↑</span></button><script defer src="assets/js/site.js"></script></body></html>

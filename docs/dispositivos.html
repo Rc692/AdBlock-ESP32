@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Configure o DNS do AdBlock-ESP32 no roteador, Windows, Android, iPhone, iPad ou Smart TV."><meta name="theme-color" content="#0b0f0d"><link rel="canonical" href="https://rc692.github.io/AdBlock-ESP32/dispositivos.html"><title>Configuração por dispositivo | AdBlock-ESP32</title><link rel="icon" type="image/png" href="assets/logo-icon.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/css/site.css"></head><body><a class="skip-link" href="#main" id="t-skip">Pular para o conteúdo</a><header class="site-header"><div class="header-inner"><a class="brand" href="index.html" aria-label="AdBlock-ESP32"><img src="assets/logo-full.png" alt="AdBlock-ESP32"></a><nav class="site-nav" id="site-nav" aria-label="Navegação principal"><a href="index.html" id="t-nav-home">Início</a><a href="index.html#installer" id="t-nav-install">Instalar</a><a href="hardware.html" id="t-nav-hardware">Hardware</a><a href="dispositivos.html" id="t-nav-config">Configurar</a><a href="ajuda.html" id="t-nav-help">Ajuda</a></nav><div class="header-actions"><div class="language-switch" aria-label="Idioma"><button id="btn-pt" class="lang-btn active" type="button" aria-pressed="true" onclick="setLang('pt')">PT</button><button id="btn-en" class="lang-btn" type="button" aria-pressed="false" onclick="setLang('en')">EN</button></div><button class="menu-toggle" id="menu-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Abrir menu" onclick="toggleMenu()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button></div></div></header><main class="page" id="main"><header class="page-intro"><p class="eyebrow" id="t-page-devices-kicker">Configuração DNS</p><h1 id="t-page-devices-title">Escolha onde ativar o filtro</h1><p id="t-page-devices-desc">Informe o IP local do ESP32 e siga os passos do seu dispositivo.</p></header><section class="card" id="dns-guide-section">
+    <div class="card-title" id="t-dg-title">Passo 5: Ative o bloqueio nos aparelhos (Guia Interativo)</div>
+    <p class="card-sub" id="t-dg-sub">Digite o IP que apareceu no painel do AdBlock-ESP32 e escolha onde você quer configurar (se colocar no Roteador, já protege a casa inteira de uma vez):</p>
+
+    <div class="ip-toolbar">
+      <label for="dns-ip-input" id="t-dg-iplbl">Seu IP do AdBlock-ESP32 (Porta 53):</label>
+      <div class="ip-input-row">
+        <input id="dns-ip-input" class="ip-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" value="192.168.1.53" placeholder="192.168.1.53" aria-label="Endereço IPv4 do AdBlock-ESP32" oninput="updateDynIp()">
+        <button type="button" class="copy-btn" style="min-height:42px;padding:8px 14px;font-size:13.5px" onclick="copyDynIp()" id="t-dg-copy">Copiar IP</button>
+      </div>
+    </div>
+
+    <div class="dns-tabs" role="tablist" aria-label="Guia de configuração do DNS">
+      <button type="button" role="tab" aria-selected="true" aria-controls="dp-router" class="dns-tab active" id="dt-router" onclick="setDnsTab('router')">Roteador (Casa Toda)</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-windows" class="dns-tab" id="dt-windows" onclick="setDnsTab('windows')">Windows 10 / 11</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-android" class="dns-tab" id="dt-android" onclick="setDnsTab('android')">Android</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-ios" class="dns-tab" id="dt-ios" onclick="setDnsTab('ios')">iPhone / iPad</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="dp-tv" class="dns-tab" id="dt-tv" onclick="setDnsTab('tv')">Smart TV</button>
+    </div>
+
+    <!-- Pane: Router -->
+    <div class="dns-pane active" id="dp-router" role="tabpanel" aria-labelledby="dt-router">
+      <h3 id="t-dr-h">Configurar no Roteador (protege todos os celulares, PCs e TVs automaticamente)</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-dr-1">Abra o painel do seu roteador no navegador — geralmente <span class="code">http://192.168.1.1</span> ou <span class="code">http://192.168.0.1</span> (o endereço e a senha ficam na etiqueta embaixo do roteador).</span></li>
+        <li><span class="ds-n">2</span><span id="t-dr-2">Entre em <strong>Rede / LAN → Servidor DHCP</strong> (em alguns roteadores aparece como <em>Configurações de LAN</em> ou <em>DHCP</em>).</span></li>
+        <li><span class="ds-n">3</span><span id="t-dr-3">No campo <strong>DNS Primário</strong>, coloque <span class="code dyn-ip">192.168.1.53</span> (Porta 53). Deixe o <strong>DNS Secundário em branco</strong> (ou repita <span class="code dyn-ip">192.168.1.53</span>) para nenhum anúncio vazar.</span></li>
+        <li><span class="ds-n">4</span><span id="t-dr-4">Clique em <strong>Salvar</strong> e desconecte/reconecte o Wi-Fi dos aparelhos (ou reinicie o roteador). Pronto!</span></li>
+      </ol>
+      <div class="dns-tip" id="t-dr-tip"><strong>Dica para leigos:</strong> alguns roteadores de operadora bloqueiam a troca do DNS. Se o seu não deixar alterar, use as abas ao lado para colocar direto no Windows, Android, iPhone ou Smart TV!</div>
+    </div>
+
+    <!-- Pane: Windows -->
+    <div class="dns-pane" id="dp-windows" role="tabpanel" aria-labelledby="dt-windows">
+      <h3 id="t-dw-h">Configurar no Windows 10 / 11</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-dw-1">Aperte a tecla Windows, abra <strong>Configurações → Rede e Internet → Wi-Fi</strong> (ou <strong>Ethernet</strong> se usar cabo) e clique em <strong>Propriedades</strong> da sua rede.</span></li>
+        <li><span class="ds-n">2</span><span id="t-dw-2">Em <strong>Atribuição de servidor DNS</strong>, clique em <strong>Editar</strong>, mude de <em>Automático</em> para <strong>Manual</strong> e ligue a chave <strong>IPv4</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-dw-3">Em <strong>DNS preferencial</strong>, digite <span class="code dyn-ip">192.168.1.53</span>, deixe o DNS alternativo vazio e clique em <strong>Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-dw-tip"><strong>Dica do navegador:</strong> no Chrome/Edge, abra <em>Configurações → Privacidade e segurança → Segurança</em> e confira se "Usar DNS seguro" está usando o provedor do sistema (ou desligado), senão o navegador pula o bloqueador.</div>
+    </div>
+
+    <!-- Pane: Android -->
+    <div class="dns-pane" id="dp-android" role="tabpanel" aria-labelledby="dt-android">
+      <h3 id="t-da-h">Configurar no Celular Android</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-da-1">Abra <strong>Configurações → Wi-Fi</strong>, toque na engrenagem ao lado da sua rede Wi-Fi e depois no ícone de <strong>lápis (Editar)</strong>.</span></li>
+        <li><span class="ds-n">2</span><span id="t-da-2">Toque em <strong>Opções avançadas</strong> e mude <strong>Configurações de IP</strong> de <em>DHCP</em> para <strong>Estático</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-da-3">Role até <strong>DNS 1</strong>, apague o número antigo e digite <span class="code dyn-ip">192.168.1.53</span>. Apague o <strong>DNS 2</strong> (ou repita <span class="code dyn-ip">192.168.1.53</span>) e toque em <strong>Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-da-tip"><strong>Importante no Android:</strong> vá em <em>Configurações → Rede e Internet → DNS Privado</em> e deixe em <strong>Desativado</strong> (ou Automático). Se estiver configurado para outro provedor (ex.: dns.google), o celular ignora o AdBlock-ESP32.</div>
+    </div>
+
+    <!-- Pane: iOS -->
+    <div class="dns-pane" id="dp-ios" role="tabpanel" aria-labelledby="dt-ios">
+      <h3 id="t-di-h">Configurar no iPhone / iPad (iOS)</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-di-1">Abra <strong>Ajustes → Wi-Fi</strong> e toque no ícone azul <strong>(i)</strong> ao lado da rede da sua casa.</span></li>
+        <li><span class="ds-n">2</span><span id="t-di-2">Role até <strong>Configurar DNS</strong> e mude de <em>Automático</em> para <strong>Manual</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-di-3">Toque no botão vermelho <strong>−</strong> para apagar os IPs antigos, toque em <strong>Adicionar Servidor</strong>, digite <span class="code dyn-ip">192.168.1.53</span> e toque em <strong>Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-di-tip"><strong>Tudo certo no iPhone!</strong> Se tiver iCloud Private Relay ativado no Safari, alguns anúncios dentro do Safari podem passar por ele; nos apps e demais sites o bloqueio já funciona na hora.</div>
+    </div>
+
+    <!-- Pane: Smart TV -->
+    <div class="dns-pane" id="dp-tv" role="tabpanel" aria-labelledby="dt-tv">
+      <h3 id="t-dt-h">Configurar na Smart TV (Samsung / LG / Android TV)</h3>
+      <ol class="dns-steps">
+        <li><span class="ds-n">1</span><span id="t-dt-1">Abra <strong>Configurações → Geral → Rede → Status da Rede → Configurações IP</strong> (o nome varia pouco entre marcas).</span></li>
+        <li><span class="ds-n">2</span><span id="t-dt-2">Mude <strong>Configuração DNS</strong> de <em>Obter automaticamente</em> para <strong>Digitar manualmente</strong>.</span></li>
+        <li><span class="ds-n">3</span><span id="t-dt-3">Digite <span class="code dyn-ip">192.168.1.53</span> e confirme em <strong>OK / Salvar</strong>.</span></li>
+      </ol>
+      <div class="dns-tip" id="t-dt-tip"><strong>Dica:</strong> na aba <em>Privacidade &amp; Listas</em> do painel do AdBlock-ESP32, você também pode ligar o filtro <strong>Smart TVs (LG / Roku / Samsung)</strong> para bloquear anúncios da tela inicial da TV!</div>
+    </div>
+
+    <div class="test-strip">
+      <span id="t-dg-test">Acesse o painel de controle do AdBlock-ESP32 pelo navegador para ver os bloqueios ao vivo:</span>
+      <span class="copy-wrap">
+        <span class="code" id="guide-url-chip">http://192.168.1.53</span>
+        <button type="button" class="copy-btn" onclick="copyText('http://' + getCurIp())" data-copy-lbl>Copiar</button>
+        <span class="code">http://adblock-esp32.local</span>
+        <button type="button" class="copy-btn" onclick="copyText('http://adblock-esp32.local')" data-copy-lbl>Copiar</button>
+      </span>
+    </div>
+  </section>
+<footer class="site-footer"><div class="footer-brand"><img src="assets/logo-full.png" alt="AdBlock-ESP32"><p id="t-footer-summary">Servidor DNS local para filtragem e privacidade da rede doméstica.</p></div><nav class="footer-links" aria-label="Links do projeto"><a href="hardware.html" id="t-footer-hardware">Hardware</a><a href="instalacao.html" id="t-footer-setup">Instalação</a><a href="documentacao.html" id="t-footer-docs">Documentação</a><a href="ajuda.html" id="t-footer-help">Ajuda</a><a href="https://github.com/Rc692/AdBlock-ESP32" target="_blank" rel="noopener" id="t-footer-github">GitHub</a></nav><p class="footer-copy">AdBlock-ESP32 · Open Source</p></footer></main><div id="toast" class="toast" role="status" aria-live="polite">Copiado!</div><button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" onclick="window.scrollTo({top:0,behavior:'smooth'})"><span aria-hidden="true">↑</span></button><script defer src="assets/js/site.js"></script></body></html>
