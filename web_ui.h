@@ -334,6 +334,155 @@ tr:hover td{background:#19231d}
 .table-wrap{border-radius:12px}
 .table-wrap,.chart-wrap{border-color:var(--border)}
 .badge[style*="background:#f1f5f1"]{background:#202a23!important;color:var(--muted)!important}
+.sb-brand{flex-direction:column;gap:7px;padding:12px 6px 17px}
+.sb-brand img{height:54px;max-width:194px}
+.sb-brand-caption{font-size:12px;color:var(--muted);font-weight:500}
+.sb-utility{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--border);padding-top:10px;margin-top:8px}
+.sb-foot{gap:6px}
+.sidebar-chip-art{height:118px;flex:0 0 118px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;opacity:.78}
+.sidebar-chip-art svg{width:100%;max-width:220px;height:118px}
+.topbar{min-height:66px;padding:12px 30px;display:flex;align-items:center;justify-content:space-between;gap:18px;border-bottom:1px solid var(--border);background:rgba(16,23,19,.82)}
+.topbar-network,.topbar-item,.topbar-account{display:flex;align-items:center;gap:10px}
+.topbar-network{min-width:0;color:var(--muted);font-size:13px}
+.topbar-item{white-space:nowrap}
+.topbar-item svg{width:19px;height:19px;color:var(--accent-blue);flex-shrink:0}
+.topbar-item strong{color:var(--text);font-weight:600;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.topbar-divider{height:22px;width:1px;background:var(--border-strong);margin:0 7px}
+.online-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--primary);box-shadow:0 0 10px rgba(53,217,130,.35);flex:0 0 auto}
+.topbar-account{border:0;background:transparent;color:var(--text);font-weight:600;cursor:pointer;padding:8px 10px;border-radius:10px}
+.topbar-account:hover{background:var(--surface)}
+.topbar-account svg{width:17px;height:17px;color:var(--muted)}
+#top-network-dot.offline{background:var(--danger);box-shadow:none}
+.container{padding-top:18px}
+.hero-card{min-height:142px;padding:24px 28px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 55%,rgba(53,217,130,.12),transparent 34%),linear-gradient(112deg,#10241a,#111c16 70%);border-color:#28543b}
+.hero-card:after{content:"";position:absolute;pointer-events:none;inset:0 14% 0 37%;opacity:.33;background:repeating-radial-gradient(ellipse at 70% 20%,transparent 0 25px,rgba(53,217,130,.32) 26px 27px,transparent 28px 46px);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 85%,transparent)}
+.hero-left,.hero-actions{position:relative;z-index:1}
+.hero-shield{width:82px;height:90px;border:0;background:transparent;box-shadow:none;padding:2px;color:var(--primary)}
+.hero-shield svg{width:100%;height:100%;filter:drop-shadow(0 0 12px rgba(53,217,130,.18))}
+.hero-title{font-size:24px;letter-spacing:-.45px}
+.hero-sub{max-width:620px}
+.hero-actions{gap:9px}
+.system-online{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(53,217,130,.5);border-radius:999px;padding:9px 14px;color:#a6f3c8;font-size:13px;font-weight:700;white-space:nowrap;background:rgba(9,25,16,.5)}
+.system-online.offline{border-color:rgba(240,100,100,.55);color:#ffb7b7;background:var(--danger-soft)}
+.system-online.offline .online-dot{background:var(--danger);box-shadow:none}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.dashboard-kpis .card{min-width:0;min-height:176px;margin-bottom:0;padding:17px;position:relative;overflow:hidden}
+.dashboard-kpis .kpi-val{font-size:27px;letter-spacing:-.6px;white-space:nowrap}
+.dashboard-kpis .kpi-top{gap:7px}
+.dashboard-kpis .kpi-label{font-size:11.5px;letter-spacing:.01em}
+.kpi-icon.blue{background:#142c3d;color:var(--accent-blue)}
+.kpi-icon.red{background:#321c20;color:var(--danger)}
+.kpi-rate-card{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center}
+.kpi-rate-card .kpi-top{grid-column:1/-1}
+.kpi-rate-card .kpi-sub{grid-column:1/-1}
+.rate-ring{--rate:0%;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--primary) var(--rate),#25332b 0);position:relative;margin:2px auto 6px}
+.rate-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface)}
+.rate-ring span{position:relative;font-size:17px;font-weight:800;color:var(--text)}
+.mini-spark{position:absolute;right:12px;bottom:9px;width:76px;height:30px;opacity:.92;pointer-events:none}
+.mini-spark svg{width:100%;height:100%;overflow:visible}
+.mini-spark polyline{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.spark-green{color:var(--primary)}
+.spark-red{color:var(--danger)}
+.dashboard-activity-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(285px,.95fr);gap:16px;align-items:stretch;margin-bottom:18px}
+.dashboard-activity-grid>.card{margin-bottom:0;min-width:0}
+.activity-card{padding:20px 22px}
+.chart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chart-periods{flex-wrap:nowrap}
+.chart-period{padding:6px 10px;font-size:12px}
+.chart-legend{display:flex;justify-content:flex-end;gap:18px;font-size:12px;color:var(--muted);margin:4px 4px -4px}
+.chart-legend span{display:inline-flex;align-items:center;gap:7px}
+.legend-dot{width:8px;height:8px;border-radius:50%}
+.legend-queries{background:var(--primary)}
+.legend-blocks{background:var(--accent-blue)}
+.chart-box.chart-line{height:232px;display:block;padding:6px 0 0;border:0;overflow:hidden}
+.activity-svg{display:block;width:100%;height:100%;overflow:visible}
+.activity-gridline{stroke:#26332b;stroke-width:1}
+.activity-line-queries{stroke:var(--primary);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.activity-line-blocks{stroke:var(--accent-blue);stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.activity-point-queries{fill:var(--primary)}
+.activity-point-blocks{fill:var(--accent-blue)}
+.activity-area-queries{fill:url(#activity-query-fill)}
+.activity-area-blocks{fill:url(#activity-block-fill)}
+.chart-empty{height:100%;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center}
+.chart-axis{margin:3px 0 0;padding:0 8px;gap:4px;font-size:10.5px}
+.chart-axis span{flex:1;text-align:center}
+.doh-overview-card{padding:20px;display:flex;flex-direction:column;gap:14px}
+.doh-title-icon{width:34px;height:34px;flex:0 0 34px}
+.doh-title-icon svg{width:20px;height:20px}
+.doh-health-card{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2);transition:background .16s,border-color .16s}
+.doh-health-card.is-ok{background:rgba(23,53,38,.65);border-color:#2d6444}
+.doh-health-card.is-warn{background:var(--warn-soft);border-color:#695222}
+.doh-health-card.is-error{background:var(--danger-soft);border-color:#6c353a}
+.doh-status-mark{width:60px;height:60px;flex:0 0 60px;border-radius:50%;display:grid;place-items:center;background:rgba(53,217,130,.13);color:var(--primary);box-shadow:0 0 0 8px rgba(53,217,130,.07)}
+.doh-health-card.is-warn .doh-status-mark{background:rgba(240,184,75,.13);color:var(--warn);box-shadow:0 0 0 8px rgba(240,184,75,.06)}
+.doh-health-card.is-error .doh-status-mark{background:rgba(240,100,100,.14);color:var(--danger);box-shadow:0 0 0 8px rgba(240,100,100,.06)}
+.doh-status-mark svg{width:27px;height:27px}
+.doh-summary-copy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.doh-summary-copy strong{font-size:18px;color:var(--primary)}
+.is-warn .doh-summary-copy strong{color:var(--warn)}
+.is-error .doh-summary-copy strong{color:var(--danger)}
+.doh-summary-copy .card-sub{line-height:1.4}
+.doh-provider-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
+.doh-provider-row strong{color:var(--text);text-align:right;overflow-wrap:anywhere}
+.doh-more{border-top:1px solid var(--border);padding-top:10px}
+.doh-more summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;list-style:none}
+.doh-more summary::-webkit-details-marker{display:none}
+.doh-more summary:after{content:"+";float:right;color:var(--primary);font-size:16px;line-height:12px}
+.doh-more[open] summary{margin-bottom:10px}
+.doh-more[open] summary:after{content:"−"}
+.doh-diagnostics{display:grid;gap:7px}
+.doh-health-title{font-weight:700;font-size:12px;color:var(--muted)}
+.doh-diagnostics .btn{justify-self:start;margin-top:3px}
+.doh-usage-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 12px;font-size:11px;color:var(--muted)}
+.doh-latencies{margin-top:auto;border-top:1px solid var(--border);padding-top:12px}
+.doh-latencies>.card-title{font-size:13px;margin-bottom:8px}
+.latency-mini-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.latency-mini-grid>div{display:grid;gap:2px;min-width:0}
+.latency-mini-grid span,.latency-mini-grid small{font-size:10.5px;color:var(--muted)}
+.latency-mini-grid strong{font-size:15px;color:var(--text)}
+.dashboard-bottom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.dashboard-bottom-grid>.card{min-width:0;margin-bottom:0}
+.resource-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.resource-gauge{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;min-width:0}
+.resource-dial{--gauge-color:var(--primary);width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gauge-color) var(--usage),#26332b 0);position:relative;transition:background .25s}
+.resource-dial:before{content:"";position:absolute;inset:7px;background:var(--surface);border-radius:50%}
+.resource-dial span{position:relative;font-size:14px;font-weight:800;color:var(--text)}
+.dial-ram{--gauge-color:var(--primary)}
+.dial-psram{--gauge-color:var(--accent-blue)}
+.dial-flash{--gauge-color:#a96bff}
+.resource-gauge>strong{font-size:12px;color:var(--text)}
+.resource-gauge>small{max-width:100%;font-size:10px;line-height:1.35;color:var(--muted)}
+.network-list{display:grid;gap:12px;margin-top:4px}
+.network-list>div{display:grid;grid-template-columns:18px minmax(62px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;font-size:12px;min-width:0}
+.network-list svg{width:16px;height:16px;color:var(--muted)}
+.network-list span{color:var(--muted)}
+.network-list strong{min-width:0;color:var(--text);font-weight:600;text-align:right;overflow-wrap:anywhere}
+.network-host{border-top:1px solid var(--border);margin-top:13px;padding-top:9px;text-align:right;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--accent-blue);overflow-wrap:anywhere}
+.hash-total{font-size:35px;line-height:1.1;font-weight:800;letter-spacing:-.8px;margin:8px 0 4px}
+.hash-storage{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
+.hash-storage svg{width:22px;height:22px;color:var(--accent-blue);flex:0 0 auto}
+.dashboard-domain-lists{margin-bottom:20px}
+@media(max-width:1240px){.dashboard-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-activity-grid{grid-template-columns:minmax(0,1.35fr) minmax(275px,1fr)}}
+@media(max-width:1050px){.dashboard-activity-grid{grid-template-columns:1fr}.doh-overview-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.doh-overview-card>.card-head,.doh-health-card,.doh-provider-row{grid-column:1/-1}.doh-latencies{margin-top:0}}
+@media(max-width:900px){.topbar{display:none}.sidebar-chip-art{display:none}.dashboard-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-bar{flex-wrap:wrap;gap:7px 12px}.mobile-status{order:3;flex-basis:100%;display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding-top:6px;font-size:10.5px;color:var(--muted)}.mobile-status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
+@media(max-width:680px){
+  .topbar{display:none}
+  .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .dashboard-kpis .card{min-height:162px;padding:14px}
+  .dashboard-kpis .kpi-val{font-size:24px}
+  .dashboard-activity-grid{gap:10px}
+  .activity-card{padding:15px 13px}
+  .activity-card .card-head{align-items:flex-start}
+  .chart-controls{width:100%;justify-content:space-between}
+  .chart-periods{overflow-x:auto;max-width:100%;padding:3px;gap:1px}
+  .chart-period{padding:6px 8px}
+  .chart-box.chart-line{height:190px}
+  .dashboard-bottom-grid{grid-template-columns:1fr;gap:10px}
+  .doh-overview-card{display:flex}
+  .resource-dial{width:72px;height:72px}
+  .dashboard-domain-lists{grid-template-columns:1fr}
+}
+@media(max-width:420px){.dashboard-kpis{grid-template-columns:1fr}.dashboard-kpis .card{min-height:138px}.mini-spark{width:90px}.network-list>div{grid-template-columns:18px 72px minmax(0,1fr)}}
 button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
 @media(max-width:900px){.mobile-bar{box-shadow:0 6px 20px rgba(0,0,0,.16)}.bottom-nav{box-shadow:0 -6px 20px rgba(0,0,0,.2)}}
 @media(max-width:600px){
@@ -448,8 +597,13 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <aside class="sidebar">
     <div class="sb-brand">
       <img src="/logo-full.png?v=2" alt="AdBlock-ESP32">
+      <div class="sb-brand-caption">Sua rede mais segura</div>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
+    <div class="sb-utility">
+      <button class="sb-item" onclick="switchTab('settings');setCfgSub('sys')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/></svg><span>Sobre</span></button>
+      <button id="sb-ota-link" class="sb-item hidden" onclick="switchTab('settings');setCfgSub('sys')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 14v5h14v-5"/></svg><span>Atualização OTA</span></button>
+    </div>
     <div class="sb-foot">
       <div class="sb-ip-box" onclick="copyDnsIp()" title="Clique para copiar o IP DNS">
         <div>
@@ -463,31 +617,54 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         <button class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
       </div>
     </div>
+    <div class="sidebar-chip-art" aria-hidden="true">
+      <svg viewBox="0 0 220 150" fill="none">
+        <g stroke="currentColor" stroke-width="1.5" opacity=".58"><path d="M0 28h42l18 18M0 48h29l26 26M0 71h42l16 16M0 113h42l17-17M220 28h-42l-18 18m60 22h-32l-18 18m50 29h-44l-18-18M75 0v23m25-23v19m25-19v23m25-23v25M75 150v-25m25 25v-22m25 22v-26m25 26v-25"/><path d="M40 28h-20M30 48H9M40 113H15m165-85h20m-15 42h26m-37 45h29M75 35l-15-15M146 37l16-16M76 114l-17 17m87-17 18 18"/></g>
+        <rect x="62" y="42" width="96" height="70" rx="9" fill="#0b100d" stroke="#35d982" stroke-width="2"/>
+        <path d="M77 51h66v51H77z" fill="#111c16" stroke="#26332b"/>
+        <text x="110" y="78" text-anchor="middle" fill="#35d982" font-size="12" font-family="monospace" font-weight="700">ESP32</text>
+        <path d="M101 89c5-7 13-7 18 0m-14-5c3-4 8-4 11 0m-6-5h.01" stroke="#399bff" stroke-width="2" stroke-linecap="round"/>
+        <path d="M55 53h7m96 0h7M55 101h7m96 0h7M84 35v7m52-7v7M84 112v7m52-7v7" stroke="#35d982" stroke-width="2"/>
+      </svg>
+    </div>
   </aside>
 
   <!-- Main Column -->
   <div class="main-area">
     <div class="mobile-bar">
       <img src="/logo-full.png?v=2" alt="AdBlock-ESP32">
+      <div class="mobile-status"><span id="mb-ssid">Wi-Fi: —</span><span id="mb-uptime">Uptime: —</span></div>
       <div style="display:flex;align-items:center;gap:7px">
         <span class="badge b-green mono" onclick="copyDnsIp()" id="mb-ip">...</span>
         <button class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
       </div>
     </div>
 
+    <header class="topbar" aria-label="Estado do dispositivo">
+      <div class="topbar-network">
+        <span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg> Wi-Fi: <strong id="top-ssid">—</strong><i id="top-network-dot" class="online-dot" aria-label="Conectado"></i></span>
+        <span class="topbar-divider" aria-hidden="true"></span>
+        <span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Uptime: <strong id="top-uptime">—</strong></span>
+      </div>
+      <button class="topbar-account" type="button" onclick="logout()" title="Sair da conta">
+        <i class="online-dot" aria-hidden="true"></i><span>Administrador</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+    </header>
+
     <main class="container">
       <!-- ==================== TAB: INÍCIO ==================== -->
       <section id="tab-dashboard">
         <div id="hero-card" class="hero-card">
           <div class="hero-left">
-            <div class="hero-shield"><img src="/logo-icon.png?v=2" alt="AdBlock-ESP32"></div>
+            <div class="hero-shield"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 5 53 13v16c0 14-8.6 23.2-21 30C19.6 52.2 11 43 11 29V13L32 5Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m21 31 7 7 16-17" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
             <div>
-              <div class="hero-title" id="hero-title">Sua casa está protegida</div>
-              <div class="hero-sub" id="hero-sub">Carregando resumo da sua rede...</div>
+              <div class="hero-title" id="hero-title">Proteção Ativa</div>
+              <div class="hero-sub" id="hero-sub">Sua rede está protegida contra anúncios, rastreadores e ameaças.</div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px" id="hero-pills"></div>
             </div>
           </div>
           <div class="hero-actions">
+            <span id="system-online" class="system-online"><i class="online-dot"></i><span id="system-online-label">Sistema Online</span></span>
             <button class="btn btn-outline btn-sm" onclick="copyDnsIp()">Copiar IP DNS</button>
             <select id="prot-select" style="width:auto;padding:7px 11px;font-size:13px;font-weight:700" onchange="changeProtectionMode(this.value)">
               <option value="on">Proteção Ativa</option>
@@ -498,112 +675,133 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           </div>
         </div>
 
-        <div class="grid-4">
+        <div class="dashboard-kpis">
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Consultas DNS</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-label">Consultas DNS</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span></div>
             <div class="kpi-val" id="k-total">0</div>
-            <div class="kpi-sub" id="k-ret">Retenção: 30 dias</div>
+            <div class="kpi-sub" id="k-ret">Consultas registradas</div>
+            <div id="spark-queries" class="mini-spark spark-green" aria-hidden="true"></div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Anúncios Bloqueados</span><span class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-label">Bloqueios</span><span class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
             <div class="kpi-val" id="k-blocked">0</div>
-            <div class="kpi-sub"><span class="badge b-red" id="k-pct">0%</span> de bloqueio</div>
+            <div class="kpi-sub">Anúncios e ameaças filtrados</div>
+            <div id="spark-blocked" class="mini-spark spark-red" aria-hidden="true"></div>
+          </div>
+          <div class="card kpi kpi-rate-card">
+            <div class="kpi-top"><span class="kpi-label">Taxa de Bloqueio</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18m-7-7 7 7 7-7"/><path d="M5 4h14"/></svg></span></div>
+            <div class="rate-ring" id="rate-ring"><span id="k-pct">0%</span></div>
+            <div class="kpi-sub">das consultas bloqueadas</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Latência Média DNS</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-label">Latência DNS</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></div>
             <div class="kpi-val" id="k-lat">0 ms</div>
-            <div class="kpi-sub"><span class="badge b-ok" id="k-cache">0%</span> via cache RAM</div>
+            <div class="kpi-sub">Média por consulta DNS</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Domínios em Hash</span><span class="kpi-icon purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span></div>
-            <div class="kpi-val" id="k-hashes">0</div>
-            <div class="kpi-sub" id="k-ratio">Compactado na Flash</div>
+            <div class="kpi-top"><span class="kpi-label">Cache DNS</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span></div>
+            <div class="kpi-val" id="k-cache">0%</div>
+            <div class="kpi-sub" id="k-cache-usage">Cache RAM: aguardando dados</div>
           </div>
         </div>
 
-        <div id="doh-health-card" role="status" aria-live="polite" style="margin-top:8px;padding:10px 12px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)">
-          <div id="doh-health-title" style="font-weight:700">Saúde do DNS criptografado</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:3px">
-            <div id="doh-provider-diagnostics" class="card-sub" style="flex:1">Primário/backup: aguardando consultas.</div>
-            <button class="btn btn-outline btn-sm" onclick="downloadDohDiagnostics()">Baixar log DoH</button>
-          </div>
-        </div>
-
-        <div class="card">
+        <div class="dashboard-activity-grid">
+        <div class="card activity-card">
           <div class="card-head">
             <div>
-              <div class="card-title">Latência média por resposta DNS</div>
-              <div class="card-sub">Desde a inicialização do ESP32; os tempos incluem o percurso completo da consulta.</div>
+              <div class="card-title">Atividade DNS</div>
+              <div class="card-sub">Histórico real de consultas e bloqueios.</div>
             </div>
-          </div>
-          <div class="grid-4" style="margin-bottom:0">
-            <div><div class="card-sub">Filtro / redirecionamento</div><div id="lat-filter" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-filter-count" class="card-sub">0 consultas</div></div>
-            <div><div class="card-sub">Cache</div><div id="lat-cache" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-cache-count" class="card-sub">0 consultas</div></div>
-            <div><div class="card-sub">DoH</div><div id="lat-doh" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-doh-count" class="card-sub">0 consultas</div></div>
-            <div><div class="card-sub">DNS UDP</div><div id="lat-udp" style="font-size:18px;font-weight:800;margin-top:3px">—</div><div id="lat-udp-count" class="card-sub">0 consultas</div></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <div class="card-title">Atividade DNS da Casa</div>
-              <div class="card-sub">Verde: Permitidas &bull; Vermelho: Anúncios, rastreadores e bloqueios</div>
-            </div>
-            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-              <div class="subtabs">
-                <button id="ch-24h" class="subtab active" onclick="setChartMode('24h')">Últimas 24h</button>
-                <button id="ch-days" class="subtab" onclick="setChartMode('days')">Histórico (Dias)</button>
+            <div class="chart-controls">
+              <div class="subtabs chart-periods" role="group" aria-label="Período do histórico DNS">
+                <button id="ch-1h" class="subtab chart-period" data-chart-mode="1h" onclick="setChartMode('1h')">1h</button>
+                <button id="ch-6h" class="subtab chart-period" data-chart-mode="6h" onclick="setChartMode('6h')">6h</button>
+                <button id="ch-24h" class="subtab chart-period active" data-chart-mode="24h" onclick="setChartMode('24h')">24h</button>
+                <button id="ch-7d" class="subtab chart-period" data-chart-mode="7d" onclick="setChartMode('7d')">7d</button>
+                <button id="ch-days" class="subtab chart-period" data-chart-mode="30d" onclick="setChartMode('days')">30d</button>
               </div>
               <button class="btn btn-outline btn-sm" onclick="loadDashboard()">Atualizar</button>
             </div>
           </div>
-          <div id="chart-main" class="chart-box"></div>
-          <div id="chart-axis" class="chart-axis"><span>-24h</span><span>-18h</span><span>-12h</span><span>-6h</span><span>Agora</span></div>
+          <div class="chart-legend"><span><i class="legend-dot legend-queries"></i>Consultas</span><span><i class="legend-dot legend-blocks"></i>Bloqueios</span></div>
+          <div id="chart-main" class="chart-box chart-line"></div>
+          <div id="chart-axis" class="chart-axis"><span>—</span></div>
         </div>
 
-        <div class="grid-2">
-          <div class="card">
-            <div class="card-head"><div class="card-title">Top Domínios Bloqueados</div></div>
-            <div id="top-blocked"></div>
+        <div class="card doh-overview-card">
+          <div class="card-head"><div class="card-title"><span class="kpi-icon green doh-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>Saúde do DoH</div></div>
+          <div id="doh-health-card" class="doh-health-card" role="status" aria-live="polite">
+            <div class="doh-status-mark" id="doh-status-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12 4 4L19 6"/></svg></div>
+            <div class="doh-summary-copy"><strong id="doh-status-label">Aguardando estado</strong><span id="doh-status-description" class="card-sub">Consultando o estado real do upstream.</span></div>
           </div>
-          <div class="card">
-            <div class="card-head"><div class="card-title">Top Domínios Consultados</div></div>
-            <div id="top-queried"></div>
-          </div>
+          <div class="doh-provider-row"><span>Provedor configurado</span><strong id="doh-provider-name">—</strong></div>
+          <details class="doh-more">
+            <summary>Diagnóstico DoH e latência</summary>
+            <div class="doh-diagnostics">
+              <div id="doh-health-title" class="doh-health-title">Saúde do DNS criptografado</div>
+              <div id="doh-provider-diagnostics" class="card-sub">Primário/backup: aguardando consultas.</div>
+              <div class="doh-usage-row"><span id="sys-doh">DoH: aguardando</span><span id="sys-cache-sub">Cache RAM: aguardando</span></div>
+              <button class="btn btn-outline btn-sm" onclick="downloadDohDiagnostics()">Baixar log DoH</button>
+            </div>
+            <div class="doh-latencies">
+              <div class="card-title">Latência por resposta</div>
+              <div class="latency-mini-grid">
+                <div><span>Filtro</span><strong id="lat-filter">—</strong><small id="lat-filter-count">0 consultas</small></div>
+                <div><span>Cache</span><strong id="lat-cache">—</strong><small id="lat-cache-count">0 consultas</small></div>
+                <div><span>DoH</span><strong id="lat-doh">—</strong><small id="lat-doh-count">0 consultas</small></div>
+                <div><span>DNS UDP</span><strong id="lat-udp">—</strong><small id="lat-udp-count">0 consultas</small></div>
+              </div>
+            </div>
+          </details>
+        </div>
         </div>
 
-        <div class="card">
+        <div class="dashboard-bottom-grid">
+        <div class="card resource-card">
           <div class="card-head">
             <div>
-              <div class="card-title" id="sys-chip-title">Saúde do ESP32 (Operação 24/7)</div>
-              <div class="card-sub">Monitoramento de memória RAM, espaço em Flash LittleFS, sinal Wi-Fi e consultas criptografadas</div>
-            </div>
-            <span class="badge b-green" id="sys-uptime">Ligado há 0m</span>
-          </div>
-          <div class="grid-4" style="margin-bottom:0">
-            <div>
-              <div class="card-sub">RAM Livre</div>
-              <div style="font-size:16px;font-weight:800;margin-top:3px" id="sys-ram">-</div>
-              <div class="rank-track" style="margin-top:6px"><div id="bar-ram" class="rank-fill" style="width:40%"></div></div>
-              <div class="card-sub" style="margin-top:4px" id="sys-psram">PSRAM: -</div>
-            </div>
-            <div>
-              <div class="card-sub">Espaço na Flash (Hashes)</div>
-              <div style="font-size:16px;font-weight:800;margin-top:3px" id="sys-flash">-</div>
-              <div class="rank-track" style="margin-top:6px"><div id="bar-flash" class="rank-fill" style="width:10%"></div></div>
-            </div>
-            <div>
-              <div class="card-sub">Conexão Wi-Fi</div>
-              <div style="font-size:16px;font-weight:800;margin-top:3px" id="sys-wifi">-</div>
-              <div class="card-sub" style="margin-top:4px" id="sys-mdns">adblock-esp32.local</div>
-            </div>
-            <div>
-              <div class="card-sub">Privacidade DoH &amp; Cache</div>
-              <div style="font-size:16px;font-weight:800;margin-top:3px" id="sys-doh">-</div>
-              <div class="card-sub" style="margin-top:4px" id="sys-cache-sub">-</div>
+              <div class="card-title" id="sys-chip-title">Recursos do Sistema</div>
+              <div class="card-sub">Uso atual de RAM, PSRAM e armazenamento.</div>
             </div>
           </div>
+          <div class="resource-gauges">
+            <div class="resource-gauge">
+              <div class="resource-dial dial-ram" id="bar-ram" style="--usage:0%"><span id="ram-percent">—</span></div>
+              <strong>RAM</strong><small id="sys-ram">—</small>
+            </div>
+            <div class="resource-gauge">
+              <div class="resource-dial dial-psram" id="bar-psram" style="--usage:0%"><span id="psram-percent">—</span></div>
+              <strong>PSRAM</strong><small id="sys-psram">PSRAM: —</small>
+            </div>
+            <div class="resource-gauge">
+              <div class="resource-dial dial-flash" id="bar-flash" style="--usage:0%"><span id="flash-percent">—</span></div>
+              <strong>Flash</strong><small id="sys-flash">—</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="card network-card">
+          <div class="card-head"><div class="card-title"><span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg></span>Status da Rede</div></div>
+          <div class="network-list">
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg><span>Rede Wi-Fi</span><strong id="sys-wifi">—</strong></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg><span>IP local</span><strong id="sys-ip">—</strong></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M7 3v8m10-8v8M5 13h14v8H5z"/></svg><span>Gateway</span><strong id="sys-gateway">—</strong></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Uptime</span><strong id="sys-uptime">Ligado há 0m</strong></div>
+          </div>
+          <div class="network-host" id="sys-mdns">adblock-esp32.local</div>
+        </div>
+
+        <div class="card hash-card">
+          <div class="card-head"><div class="card-title"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 9 22m6-20-3 20M4 9h17M3 15h17"/></svg></span>Domínios em Hash</div></div>
+          <div class="hash-total" id="k-hashes">0</div>
+          <div class="card-sub">Domínios únicos nas listas ativas</div>
+          <div class="hash-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg><span id="k-ratio">Compactado na Flash</span></div>
+        </div>
+        </div>
+
+        <div class="grid-2 dashboard-domain-lists">
+          <div class="card"><div class="card-head"><div class="card-title">Top Domínios Bloqueados</div></div><div id="top-blocked"></div></div>
+          <div class="card"><div class="card-head"><div class="card-title">Top Domínios Consultados</div></div><div id="top-queried"></div></div>
         </div>
       </section>
 
@@ -1187,9 +1385,9 @@ const DEV_ICONS = [
 ];
 
 const NAV_ITEMS = [
-  {id:'dashboard', label:'Início', short:'Início', icon:ICONS.home},
+  {id:'dashboard', label:'Dashboard', short:'Dashboard', icon:ICONS.home},
   {id:'parental', label:'Controle Parental', short:'Parental', icon:ICONS.parental},
-  {id:'privacy', label:'Privacidade & Listas', short:'Listas', icon:ICONS.privacy},
+  {id:'privacy', label:'Filtros DNS', short:'Filtros', icon:ICONS.privacy},
   {id:'querylog', label:'Registros', short:'Registros', icon:ICONS.logs},
   {id:'devices', label:'Dispositivos', short:'Aparelhos', icon:ICONS.devices},
   {id:'settings', label:'Configurações', short:'Ajustes', icon:ICONS.settings}
@@ -1465,6 +1663,7 @@ async function boot(){
     gState.hostname = st.hostname || 'adblock-esp32';
     gState.otaSupported = !!st.otaSupported;
     $('ota-card').classList.toggle('hidden', !gState.otaSupported || gState.cfgSub !== 'sys');
+    $('sb-ota-link').classList.toggle('hidden', !gState.otaSupported);
     if(!st.accountCreated){ showSetup(1); }
     else if(!st.wifiConfigured){ if(!st.authenticated) showLogin(); else showSetup(2); }
     else if(!st.authenticated){ showLogin(); }
@@ -1611,6 +1810,13 @@ async function loadDashboard(){
     $('sb-ip').textContent = d.ip;
     $('mb-ip').textContent = d.ip;
     $('prot-select').value = d.protectionMode || 'on';
+    $('top-ssid').textContent = d.ssid || 'Wi-Fi conectado';
+    $('top-uptime').textContent = fmtUptime(d.uptimeSec||0);
+    $('mb-ssid').textContent = `Wi-Fi: ${d.ssid || 'conectado'}`;
+    $('mb-uptime').textContent = `Uptime: ${fmtUptime(d.uptimeSec||0)}`;
+    $('top-network-dot').classList.remove('offline');
+    $('system-online').classList.remove('offline');
+    $('system-online-label').textContent = 'Sistema Online';
 
     const isDoh = (d.upstreamMode === 0);
     $('sb-doh-badge').textContent = isDoh ? 'DoH Privado' : 'DNS UDP';
@@ -1622,16 +1828,16 @@ async function loadDashboard(){
     if(!d.protectionActive){
       if(d.protectionMode === 'off'){
         hc.classList.add('off');
-        $('hero-title').textContent = 'Filtro desativado (Internet livre)';
+        $('hero-title').textContent = 'Filtro Desativado';
         $('hero-sub').textContent = 'O DNS continua funcionando normalmente sem bloquear anúncios';
       } else {
         hc.classList.add('paused');
         const mins = Math.max(1, Math.ceil((d.pauseRemainingSec||0)/60));
-        $('hero-title').textContent = `Filtro pausado (${mins} min restantes)`;
+        $('hero-title').textContent = `Proteção Pausada (${mins} min)`;
         $('hero-sub').textContent = 'Sua internet continua funcionando normalmente — o bloqueio volta sozinho ao fim do tempo';
       }
     } else {
-      $('hero-title').textContent = 'Sua casa está protegida';
+      $('hero-title').textContent = 'Proteção Ativa';
       $('hero-sub').textContent = `${fmtNum(d.blockedQueries)} anúncios e ameaças bloqueados em ${devCnt} ${devCnt===1?'dispositivo':'dispositivos'} ativos`;
     }
 
@@ -1646,8 +1852,10 @@ async function loadDashboard(){
     $('k-ret').textContent = `Retenção: ${d.retentionDays||30} dias`;
     $('k-blocked').textContent = fmtNum(d.blockedQueries);
     $('k-pct').textContent = Number(d.blockedPct||0).toFixed(1)+'%';
+    $('rate-ring').style.setProperty('--rate', Math.max(0,Math.min(100,Number(d.blockedPct)||0))+'%');
     $('k-lat').textContent = Number(d.avgLatencyMs||0).toFixed(1)+' ms';
     $('k-cache').textContent = Number(d.cacheHitPct||0).toFixed(1)+'%';
+    $('k-cache-usage').textContent = `RAM: ${fmtNum(d.cacheUsed||0)} / ${fmtNum(d.cacheMax||0)} entradas`;
     $('k-hashes').textContent = fmtNum(d.totalHashes);
 
     const latencyPaths = d.latencyPaths || {};
@@ -1666,23 +1874,44 @@ async function loadDashboard(){
     const backupIssue = (dp.backup?.attempts||0) >= 3 && backupRate >= 0.5;
     const dohHealth = $('doh-health-card');
     const dohHealthTitle = $('doh-health-title');
+    const dohCard = $('doh-health-card');
+    const dohStatusLabel = $('doh-status-label');
+    const dohStatusDescription = $('doh-status-description');
+    const rawDohHost = String(d.dohUrl1||'').replace(/^https?:\/\//i,'').split('/')[0].toLowerCase();
+    let providerName = rawDohHost || 'DoH personalizado';
+    if(rawDohHost.includes('google')) providerName = 'Google DNS';
+    else if(rawDohHost.includes('cloudflare')) providerName = 'Cloudflare DNS';
+    else if(rawDohHost.includes('adguard')) providerName = 'AdGuard DNS';
+    else if(rawDohHost.includes('quad9')) providerName = 'Quad9 DNS';
+    $('doh-provider-name').textContent = d.upstreamMode === 0 ? providerName : 'DNS UDP';
+    dohCard.classList.remove('is-ok','is-warn','is-error');
     if (d.upstreamMode !== 0) {
       dohHealthTitle.textContent = 'DNS em modo UDP';
-      dohHealth.style.borderColor = 'var(--border)';
-      dohHealth.style.background = 'var(--surface-2)';
+      dohCard.classList.add('is-warn');
+      dohStatusLabel.textContent = 'Modo UDP ativo';
+      dohStatusDescription.textContent = 'As consultas usam o upstream DNS sem DoH.';
     } else if (primaryIssue || backupIssue) {
       const affected = [primaryIssue && 'primário', backupIssue && 'backup'].filter(Boolean).join(' e ');
       dohHealthTitle.textContent = `Atenção: falhas no DoH ${affected}`;
-      dohHealth.style.borderColor = 'var(--danger)';
-      dohHealth.style.background = 'var(--danger-soft)';
+      dohCard.classList.add('is-error');
+      dohStatusLabel.textContent = 'Falhas detectadas';
+      dohStatusDescription.textContent = `O provedor ${affected} registrou falhas recentes.`;
     } else if ((dp.primary?.attempts||0) < 20) {
       dohHealthTitle.textContent = 'Coletando amostras do DoH';
-      dohHealth.style.borderColor = 'var(--border)';
-      dohHealth.style.background = 'var(--surface-2)';
+      if((dp.primary?.successes||0)>0){
+        dohCard.classList.add('is-ok');
+        dohStatusLabel.textContent = 'Conectado';
+        dohStatusDescription.textContent = 'DoH respondeu; coletando amostras para avaliar a estabilidade.';
+      }else{
+        dohCard.classList.add('is-warn');
+        dohStatusLabel.textContent = 'Aguardando consultas';
+        dohStatusDescription.textContent = 'O estado do upstream aparece após as primeiras consultas DNS.';
+      }
     } else {
       dohHealthTitle.textContent = 'DoH funcionando sem falhas frequentes';
-      dohHealth.style.borderColor = 'var(--success)';
-      dohHealth.style.background = 'var(--success-soft)';
+      dohCard.classList.add('is-ok');
+      dohStatusLabel.textContent = 'Conectado';
+      dohStatusDescription.textContent = 'DNS sobre HTTPS funcionando normalmente.';
     }
 
     const hashBytes = (d.totalHashes||0)*8;
@@ -1693,29 +1922,43 @@ async function loadDashboard(){
       $('k-ratio').textContent = fmtBytes(hashBytes) + ' na Flash';
     }
 
-    if(d.chipModel && $('sys-chip-title')) $('sys-chip-title').textContent = `Saúde do ${d.chipModel} (Operação 24/7)`;
+    if(d.chipModel && $('sys-chip-title')) $('sys-chip-title').textContent = 'Recursos do Sistema';
     $('sys-uptime').textContent = 'Ligado há ' + fmtUptime(d.uptimeSec||0);
     $('sys-ram').textContent = `${fmtBytes(d.freeHeap)} livres`;
     $('sys-psram').textContent = d.totalPsram
       ? `PSRAM: ${fmtBytes(d.freePsram)} livres de ${fmtBytes(d.totalPsram)}`
       : 'PSRAM não detectada';
-    const totalHeap = d.totalHeap || 327680;
-    const ramPct = Math.max(5, Math.min(100, Math.round((1 - (d.freeHeap/totalHeap))*100)));
-    $('bar-ram').style.width = ramPct+'%';
+    const totalHeap = Number(d.totalHeap)||0;
+    const ramPct = totalHeap ? Math.max(0, Math.min(100, Math.round((1 - (d.freeHeap/totalHeap))*100))) : 0;
+    $('bar-ram').style.setProperty('--usage', ramPct+'%');
+    $('ram-percent').textContent = totalHeap ? ramPct+'%' : 'N/D';
+    const psramPct = d.totalPsram ? Math.max(0,Math.min(100,Math.round((1-(d.freePsram/d.totalPsram))*100))) : 0;
+    $('bar-psram').style.setProperty('--usage', psramPct+'%');
+    $('psram-percent').textContent = d.totalPsram ? psramPct+'%' : 'N/D';
     $('sys-flash').textContent = `${fmtBytes(d.fsUsed)} / ${fmtBytes(d.fsTotal)}`;
-    const fsPct = d.fsTotal ? Math.max(2, Math.min(100, Math.round((d.fsUsed*100)/d.fsTotal))) : 0;
-    $('bar-flash').style.width = fsPct+'%';
+    const fsPct = d.fsTotal ? Math.max(0, Math.min(100, Math.round((d.fsUsed*100)/d.fsTotal))) : 0;
+    $('bar-flash').style.setProperty('--usage', fsPct+'%');
+    $('flash-percent').textContent = d.fsTotal ? fsPct+'%' : 'N/D';
     $('sys-wifi').textContent = `${d.ssid} (${d.rssi} dBm)`;
     $('sys-mdns').textContent = `http://${d.hostname}.local`;
+    $('sys-ip').textContent = d.ip || '—';
+    $('sys-gateway').textContent = d.gateway || '—';
     $('sys-doh').textContent = isDoh ? `${fmtNum(d.dohServed)} consultas HTTPS` : 'Modo UDP 53';
     $('sys-cache-sub').textContent = `Cache RAM: ${d.cacheUsed} / ${d.cacheMax} entradas`;
 
+    const hourlyAllowed = d.hourlyAllowed||[], hourlyBlocked = d.hourlyBlocked||[];
+    renderMiniSparkline('spark-queries',hourlyAllowed.map((v,i)=>(Number(v)||0)+(Number(hourlyBlocked[i])||0)));
+    renderMiniSparkline('spark-blocked',hourlyBlocked);
     renderChart();
     renderTopList('top-blocked', d.topBlocked||[], true);
     renderTopList('top-queried', d.topQueried||[], false);
     renderDevices(d.topClients||[]);
     updateGuideIps();
-  }catch(e){}
+  }catch(e){
+    $('system-online').classList.add('offline');
+    $('system-online-label').textContent = 'Sem comunicação';
+    $('top-network-dot').classList.add('offline');
+  }
 }
 
 async function downloadDohDiagnostics(){
@@ -1732,51 +1975,55 @@ async function downloadDohDiagnostics(){
 }
 
 function setChartMode(m){
+  if(m==='days') m='30d';
+  if(!['1h','6h','24h','7d','30d'].includes(m)) return;
   gState.chartMode = m;
-  $('ch-24h').classList.toggle('active', m==='24h');
-  $('ch-days').classList.toggle('active', m==='days');
+  document.querySelectorAll('.chart-period').forEach(el=>el.classList.toggle('active',el.dataset.chartMode===m));
   renderChart();
+}
+
+function renderMiniSparkline(id, values){
+  const el=$(id), points=(values||[]).map(Number);
+  if(!el) return;
+  if(points.length<2 || !points.some(v=>v>0)){el.innerHTML='';return;}
+  const w=120,h=32,pad=2,max=Math.max(1,...points);
+  const coords=points.map((v,i)=>`${pad+i*(w-2*pad)/(points.length-1)},${h-pad-(Math.max(0,v)/max)*(h-2*pad)}`).join(' ');
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${coords}"/></svg>`;
 }
 
 function renderChart(){
   const d = gState.dashData; if(!d) return;
   const box = $('chart-main'), axis = $('chart-axis');
-  if(gState.chartMode === '24h'){
-    const al = d.hourlyAllowed||[], bl = d.hourlyBlocked||[];
-    let maxV = 1;
-    for(let i=0;i<24;i++){ const t=(al[i]||0)+(bl[i]||0); if(t>maxV) maxV=t; }
-    let html='';
-    for(let i=0;i<24;i++){
-      const a=al[i]||0, b=bl[i]||0;
-      const hA = Math.round((a/maxV)*150), hB = Math.round((b/maxV)*150);
-      html += `<div class="bar-col">
-        <div class="bar-tip">${a+b} consultas (${b} bloq.)</div>
-        ${hB>0?`<div class="bar-seg bar-block" style="height:${Math.max(3,hB)}px"></div>`:''}
-        ${hA>0?`<div class="bar-seg bar-allow" style="height:${Math.max(3,hA)}px"></div>`:''}
-      </div>`;
-    }
-    box.innerHTML = html;
-    axis.innerHTML = '<span>-24h</span><span>-18h</span><span>-12h</span><span>-6h</span><span>Agora</span>';
-  } else {
-    const days = d.dailyHistory||[];
-    if(!days.length){
-      box.innerHTML = '<div style="margin:auto;color:var(--muted);font-size:13px">Sem histórico diário suficiente ainda</div>';
-      axis.innerHTML = '<span>Início</span><span>Hoje</span>';
-      return;
-    }
-    let maxV = 1;
-    days.forEach(x=>{ if((x.a+x.b)>maxV) maxV=x.a+x.b; });
-    box.innerHTML = days.map(x=>{
-      const hA = Math.round((x.a/maxV)*150), hB = Math.round((x.b/maxV)*150);
-      const dt = x.d > 15000 ? new Date(x.d*86400*1000).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}) : ('Dia '+x.d);
-      return `<div class="bar-col">
-        <div class="bar-tip">${dt}: ${x.a+x.b} (${x.b} bloq.)</div>
-        ${hB>0?`<div class="bar-seg bar-block" style="height:${Math.max(3,hB)}px"></div>`:''}
-        ${hA>0?`<div class="bar-seg bar-allow" style="height:${Math.max(3,hA)}px"></div>`:''}
-      </div>`;
-    }).join('');
-    axis.innerHTML = `<span>Retenção: últimos ${d.retentionDays||30} dias</span><span>Hoje</span>`;
+  const mode=gState.chartMode||'24h';
+  let rows=[];
+  if(['1h','6h','24h'].includes(mode)){
+    const al=(d.hourlyAllowed||[]),bl=(d.hourlyBlocked||[]),count=mode==='1h'?1:(mode==='6h'?6:24);
+    const values=al.slice(-count),blocks=bl.slice(-count);
+    rows=values.map((v,i)=>({q:(Number(v)||0)+(Number(blocks[i])||0),b:Number(blocks[i])||0,label:''}));
+    rows.forEach((r,i)=>{const age=rows.length-1-i;r.label=age===0?'Agora':`-${age}h`;});
+  }else{
+    const days=(d.dailyHistory||[]).slice(mode==='7d'?-7:-30);
+    rows=days.map(x=>({q:(Number(x.a)||0)+(Number(x.b)||0),b:Number(x.b)||0,label:x.d>15000?new Date(x.d*86400*1000).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):`Dia ${x.d}`}));
   }
+  if(!rows.length||!rows.some(r=>r.q>0)){
+    box.innerHTML='<div class="chart-empty">Sem atividade registrada neste período.</div>';
+    axis.innerHTML='<span>Sem histórico disponível</span>';
+    return;
+  }
+  const width=800,height=220,padX=14,padY=16,plotH=height-padY*2,maxV=Math.max(1,...rows.map(r=>r.q));
+  const xAt=i=>rows.length===1?width/2:padX+i*(width-padX*2)/(rows.length-1);
+  const yAt=v=>height-padY-(Math.max(0,v)/maxV)*plotH;
+  const queryPts=rows.map((r,i)=>`${xAt(i).toFixed(1)},${yAt(r.q).toFixed(1)}`).join(' ');
+  const blockPts=rows.map((r,i)=>`${xAt(i).toFixed(1)},${yAt(r.b).toFixed(1)}`).join(' ');
+  const baseY=height-padY;
+  const queryArea=`M ${xAt(0)} ${baseY} L ${queryPts.replaceAll(' ',', ')} L ${xAt(rows.length-1)} ${baseY} Z`;
+  const blockArea=`M ${xAt(0)} ${baseY} L ${blockPts.replaceAll(' ',', ')} L ${xAt(rows.length-1)} ${baseY} Z`;
+  let grid='';
+  for(let i=0;i<4;i++){const y=padY+i*(plotH/3);grid+=`<line class="activity-gridline" x1="${padX}" y1="${y}" x2="${width-padX}" y2="${y}"/>`;}
+  const markers=rows.map((r,i)=>`<circle class="activity-point-queries" cx="${xAt(i)}" cy="${yAt(r.q)}" r="${rows.length===1?5:2.2}"><title>${rows[i].label}: ${fmtNum(r.q)} consultas</title></circle><circle class="activity-point-blocks" cx="${xAt(i)}" cy="${yAt(r.b)}" r="${rows.length===1?4:1.8}"><title>${rows[i].label}: ${fmtNum(r.b)} bloqueios</title></circle>`).join('');
+  box.innerHTML=`<svg class="activity-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Consultas DNS e bloqueios no período selecionado"><defs><linearGradient id="activity-query-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#35d982" stop-opacity=".25"/><stop offset="1" stop-color="#35d982" stop-opacity="0"/></linearGradient><linearGradient id="activity-block-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#399bff" stop-opacity=".18"/><stop offset="1" stop-color="#399bff" stop-opacity="0"/></linearGradient></defs>${grid}<path class="activity-area-queries" d="${queryArea}"/><path class="activity-area-blocks" d="${blockArea}"/><polyline class="activity-line-queries" points="${queryPts}"/><polyline class="activity-line-blocks" points="${blockPts}"/>${markers}</svg>`;
+  const labelIndexes=[0,Math.round((rows.length-1)*.25),Math.round((rows.length-1)*.5),Math.round((rows.length-1)*.75),rows.length-1];
+  axis.innerHTML=[...new Set(labelIndexes)].map(i=>`<span>${rows[i].label}</span>`).join('');
 }
 
 function renderTopList(elId, arr, isRed){
