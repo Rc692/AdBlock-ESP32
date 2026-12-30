@@ -1,4 +1,4 @@
-﻿let curLang = 'pt';
+let curLang = 'pt';
 let curState = 'wait';
 
 const STATES = {
@@ -259,6 +259,7 @@ function openAccordion(id){
 
 function setInstallState(st){
   curState = st;
+  if(!document.getElementById('status-box')) return;
   const info = STATES[curLang][st] || STATES.pt.wait;
   const box = document.getElementById('status-box');
   box.className = 'status-strip ' + info.cls;
@@ -267,6 +268,7 @@ function setInstallState(st){
 
   [1,2,3,4].forEach(n=>{
     const el = document.getElementById('fs-' + n);
+    if(!el) return;
     el.classList.remove('active','done');
     if(n < info.step) el.classList.add('done');
     else if(n === info.step) el.classList.add('active');
@@ -317,31 +319,85 @@ function setDnsTab(tab){
   ['router','windows','android','ios','tv'].forEach(k=>{
     const button = document.getElementById('dt-' + k);
     const panel = document.getElementById('dp-' + k);
+    if(!button || !panel) return;
     button.classList.toggle('active', k === tab);
     button.setAttribute('aria-selected', k === tab ? 'true' : 'false');
     panel.classList.toggle('active', k === tab);
   });
 }
 
+const PAGE_I18N = {
+  pt: {
+    't-skip':'Pular para o conteúdo','t-nav-home':'Início','t-nav-install':'Instalar','t-nav-hardware':'Hardware','t-nav-config':'Configurar','t-nav-help':'Ajuda',
+    't-footer-summary':'Servidor DNS local para filtragem e privacidade da rede doméstica.','t-footer-hardware':'Hardware','t-footer-setup':'Instalação','t-footer-docs':'Documentação','t-footer-help':'Ajuda','t-footer-github':'GitHub',
+    't-home-kicker':'DNS local para sua rede','t-hero-title':'Proteção DNS simples, na sua casa.','t-hero-sub':'Filtre anúncios, rastreadores e domínios maliciosos pela sua rede com um ESP32. Instale pelo navegador e configure pelo celular.','t-hero-cta':'Instalar agora','t-hero-docs':'Conhecer o projeto','t-installer-title':'Instalador Web USB','t-installer-desc':'Use Chrome ou Edge em um computador e conecte a placa com um cabo USB de dados.',
+    't-how-kicker':'Como funciona','t-how-title':'Só o DNS passa pelo ESP32','t-how-desc':'O roteador continua encaminhando o tráfego normal da internet.','t-how-devices':'Seus dispositivos','t-how-devices-desc':'Celulares, TVs e computadores consultam DNS.','t-how-esp':'AdBlock-ESP32','t-how-esp-desc':'Aplica filtros, regras e cache.','t-how-result':'Resposta DNS','t-how-result-desc':'Bloqueia ou consulta o servidor configurado.',
+    't-features-kicker':'Recursos principais','t-features-title':'O essencial para proteger e acompanhar','t-pf1-title':'Filtros ajustáveis','t-pf1-desc':'Ative listas contra anúncios, rastreadores e domínios maliciosos.','t-pf2-title':'DNS criptografado','t-pf2-desc':'Encaminhe consultas permitidas por provedores DoH configuráveis.','t-pf3-title':'Cache e atualização','t-pf3-desc':'Respostas frequentes podem vir do cache e listas sincronizam em segundo plano.','t-pf4-title':'Painel local','t-pf4-desc':'Acompanhe consultas, latência e configurações disponíveis no firmware.',
+    't-panel-kicker':'Painel do dispositivo','t-panel-title':'Abra o painel real do seu ESP32','t-panel-desc':'Disponível na rede local após configurar o Wi-Fi.','t-panel-open':'Abrir painel','t-quick-hardware':'Ver hardware compatível →','t-quick-setup':'Configurar Wi-Fi →','t-quick-devices':'Configurar dispositivos →','t-quick-help':'Ajuda e solução de problemas →',
+    't-contribute-kicker':'Feito em comunidade','t-contribute-title':'Ajude o projeto a melhorar','t-contribute-desc':'Relate um problema, sugira uma melhoria ou contribua com código e documentação.','t-contribute-issue':'Sugerir ou relatar','t-contribute-github':'Contribuir no GitHub',
+    't-page-hardware-kicker':'Compatibilidade','t-page-hardware-title':'Hardware compatível','t-page-hardware-desc':'Confira os chips ESP32 suportados e os requisitos mínimos antes de instalar.',
+    't-page-install-kicker':'Primeira configuração','t-page-install-title':'Conecte o ESP32 à sua rede','t-page-install-desc':'Depois de gravar o firmware, use o celular para concluir a configuração Wi-Fi.',
+    't-page-devices-kicker':'Configuração DNS','t-page-devices-title':'Escolha onde ativar o filtro','t-page-devices-desc':'Informe o IP local do ESP32 e siga os passos do seu dispositivo.',
+    't-page-help-kicker':'Ajuda','t-page-help-title':'Solução de problemas','t-page-help-desc':'Respostas para conexão USB, acesso à configuração e recuperação da placa.',
+    't-page-docs-kicker':'Projeto','t-page-docs-title':'Documentação técnica','t-page-docs-desc':'Consulte detalhes do funcionamento, requisitos e recursos disponíveis no firmware.','t-readme-link':'Abrir README no GitHub'
+  },
+  en: {
+    't-skip':'Skip to content','t-nav-home':'Home','t-nav-install':'Install','t-nav-hardware':'Hardware','t-nav-config':'Setup','t-nav-help':'Help',
+    't-footer-summary':'A local DNS server for filtering and privacy on your home network.','t-footer-hardware':'Hardware','t-footer-setup':'Installation','t-footer-docs':'Documentation','t-footer-help':'Help','t-footer-github':'GitHub',
+    't-home-kicker':'Local DNS for your network','t-hero-title':'Simple DNS protection for your home.','t-hero-sub':'Filter ads, trackers, and malicious domains across your network with an ESP32. Install in your browser and finish setup from your phone.','t-hero-cta':'Install now','t-hero-docs':'Explore the project','t-installer-title':'Web USB installer','t-installer-desc':'Use Chrome or Edge on a computer and connect the board with a USB data cable.',
+    't-how-kicker':'How it works','t-how-title':'Only DNS goes through the ESP32','t-how-desc':'Your router continues to carry normal internet traffic.','t-how-devices':'Your devices','t-how-devices-desc':'Phones, TVs, and computers make DNS queries.','t-how-esp':'AdBlock-ESP32','t-how-esp-desc':'Applies filters, rules, and cache.','t-how-result':'DNS response','t-how-result-desc':'Blocks or queries the configured server.',
+    't-features-kicker':'Core features','t-features-title':'The essentials for protection and insight','t-pf1-title':'Flexible filters','t-pf1-desc':'Enable lists for ads, trackers, and malicious domains.','t-pf2-title':'Encrypted DNS','t-pf2-desc':'Forward allowed queries through configurable DoH providers.','t-pf3-title':'Cache and updates','t-pf3-desc':'Frequent answers can come from cache while lists sync in the background.','t-pf4-title':'Local dashboard','t-pf4-desc':'Monitor queries, latency, and settings available in the firmware.',
+    't-panel-kicker':'Device dashboard','t-panel-title':'Open your ESP32 dashboard','t-panel-desc':'Available on your local network after Wi-Fi setup.','t-panel-open':'Open dashboard','t-quick-hardware':'View compatible hardware →','t-quick-setup':'Set up Wi-Fi →','t-quick-devices':'Configure devices →','t-quick-help':'Help and troubleshooting →',
+    't-contribute-kicker':'Community project','t-contribute-title':'Help improve the project','t-contribute-desc':'Report an issue, suggest an improvement, or contribute code and documentation.','t-contribute-issue':'Suggest or report','t-contribute-github':'Contribute on GitHub',
+    't-page-hardware-kicker':'Compatibility','t-page-hardware-title':'Compatible hardware','t-page-hardware-desc':'Check supported ESP32 chips and minimum requirements before installing.',
+    't-page-install-kicker':'First-time setup','t-page-install-title':'Connect the ESP32 to your network','t-page-install-desc':'After flashing the firmware, use your phone to finish Wi-Fi setup.',
+    't-page-devices-kicker':'DNS setup','t-page-devices-title':'Choose where to enable filtering','t-page-devices-desc':'Enter the ESP32 local IP and follow the steps for your device.',
+    't-page-help-kicker':'Help','t-page-help-title':'Troubleshooting','t-page-help-desc':'Answers for USB connection, setup access, and board recovery.',
+    't-page-docs-kicker':'Project','t-page-docs-title':'Technical documentation','t-page-docs-desc':'Learn about operation, requirements, and firmware features.','t-readme-link':'Open README on GitHub'
+  }
+};
+
 function setLang(lang){
+  if(lang !== 'en') lang = 'pt';
   curLang = lang;
   document.documentElement.lang = (lang === 'pt') ? 'pt-BR' : 'en';
-  document.title = lang === 'pt' ? 'AdBlock-ESP32 — Instalador Web e proteção DNS' : 'AdBlock-ESP32 — Web Installer and DNS Protection';
+  const pageTitles = {
+    'index.html': ['AdBlock-ESP32 — Instalador e proteção DNS','AdBlock-ESP32 — Installer and DNS protection'],
+    'hardware.html': ['Hardware compatível | AdBlock-ESP32','Compatible hardware | AdBlock-ESP32'],
+    'instalacao.html': ['Guia de instalação | AdBlock-ESP32','Installation guide | AdBlock-ESP32'],
+    'dispositivos.html': ['Configuração por dispositivo | AdBlock-ESP32','Device setup | AdBlock-ESP32'],
+    'ajuda.html': ['Ajuda e solução de problemas | AdBlock-ESP32','Help and troubleshooting | AdBlock-ESP32'],
+    'documentacao.html': ['Documentação e contribuição | AdBlock-ESP32','Documentation and contribution | AdBlock-ESP32']
+  };
+  const titles = pageTitles[window.location.pathname.split('/').pop() || 'index.html'];
+  if(titles) document.title = titles[lang === 'pt' ? 0 : 1];
   document.getElementById('site-nav')?.setAttribute('aria-label', lang === 'pt' ? 'Navegação principal' : 'Main navigation');
   document.getElementById('back-to-top')?.setAttribute('aria-label', lang === 'pt' ? 'Voltar ao topo' : 'Back to top');
-  document.getElementById('btn-pt').classList.toggle('active', lang === 'pt');
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-pt').setAttribute('aria-pressed', lang === 'pt' ? 'true' : 'false');
-  document.getElementById('btn-en').setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+  document.getElementById('btn-pt')?.classList.toggle('active', lang === 'pt');
+  document.getElementById('btn-en')?.classList.toggle('active', lang === 'en');
+  document.getElementById('btn-pt')?.setAttribute('aria-pressed', lang === 'pt' ? 'true' : 'false');
+  document.getElementById('btn-en')?.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
   const dict = I18N[lang];
   Object.keys(dict).forEach(id=>{
     const el = document.getElementById(id);
     if(el) el.innerHTML = dict[id];
   });
+  Object.keys(PAGE_I18N[lang]).forEach(id=>{
+    const el = document.getElementById(id);
+    if(el) el.innerHTML = PAGE_I18N[lang][id];
+  });
   const copyLbl = (lang === 'pt') ? 'Copiar' : 'Copy';
   document.querySelectorAll('[data-copy-lbl]').forEach(b=>{ b.textContent = copyLbl; });
   updateDynIp();
   setInstallState(curState);
+  try { localStorage.setItem('adblock-site-lang', lang); } catch (_) {}
+  document.querySelectorAll('a[href]').forEach(link=>{
+    const href = link.getAttribute('href');
+    if(!href || /^(https?:|mailto:|#|javascript:)/i.test(href)) return;
+    const url = new URL(href, window.location.href);
+    if(lang === 'en') url.searchParams.set('lang','en'); else url.searchParams.delete('lang');
+    link.setAttribute('href', url.pathname.split('/').pop() + (url.search ? url.search : '') + url.hash);
+  });
 }
 
 function toggleMenu(force){
@@ -368,8 +424,9 @@ document.addEventListener('keydown', event=>{
 window.addEventListener('scroll', updateBackToTop, {passive:true});
 updateDynIp();
 updateBackToTop();
-const requestedLang = new URLSearchParams(window.location.search).get('lang');
-if(requestedLang === 'en') setLang('en');
+let requestedLang = new URLSearchParams(window.location.search).get('lang');
+if(requestedLang !== 'en' && requestedLang !== 'pt') { try { requestedLang = localStorage.getItem('adblock-site-lang'); } catch (_) {} }
+if(requestedLang === 'en' || requestedLang === 'pt') setLang(requestedLang);
 if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
   const revealObserver = new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
