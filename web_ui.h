@@ -366,6 +366,12 @@ tr:hover td{background:#19231d}
 .system-online.offline{border-color:rgba(240,100,100,.55);color:#ffb7b7;background:var(--danger-soft)}
 .system-online.offline .online-dot{background:var(--danger);box-shadow:none}
 .dashboard-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-bottom:25px}
+.dashboard-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 22px}
+.dashboard-heading-copy{min-width:0}
+.dashboard-heading .page-title{font-size:clamp(24px,2.5vw,32px);letter-spacing:-.7px;margin:0 0 5px}
+.dashboard-heading .card-sub{font-size:13px}
+.dashboard-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.dashboard-heading-actions .btn{white-space:nowrap}
 .dashboard-kpis .card{min-width:0;min-height:176px;margin-bottom:0;padding:17px;position:relative;overflow:hidden}
 .dashboard-kpis .kpi-val{font-size:27px;letter-spacing:-.6px;white-space:nowrap}
 .dashboard-kpis .kpi-top{gap:7px}
@@ -564,6 +570,8 @@ tr:hover td{background:#19231d}
 @media(max-width:900px){.topbar{display:none}.sidebar-chip-art{display:none}.dashboard-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-bar{flex-wrap:wrap;gap:7px 12px}.mobile-status{order:3;flex-basis:100%;display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding-top:6px;font-size:10.5px;color:var(--muted)}.mobile-status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:680px){
   .topbar{display:none}
+  .dashboard-heading{align-items:flex-start;flex-direction:column;gap:12px;margin-bottom:16px}
+  .dashboard-heading-actions{justify-content:flex-start;width:100%}
   .dashboard-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .dashboard-kpis .card{min-height:162px;padding:14px}
   .dashboard-kpis .kpi-val{font-size:24px}
@@ -768,6 +776,16 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
     <main class="container">
       <!-- ==================== TAB: INÍCIO ==================== -->
       <section id="tab-dashboard">
+        <div class="dashboard-heading">
+          <div class="dashboard-heading-copy">
+            <div class="page-title">Visão geral do sistema</div>
+            <div class="card-sub">Monitoramento da rede, consultas DNS e estado do ESP32.</div>
+          </div>
+          <div class="dashboard-heading-actions">
+            <button class="btn btn-outline" type="button" onclick="downloadDohDiagnostics()">Exportar log DoH</button>
+            <button class="btn btn-primary" type="button" onclick="loadDashboard()">Atualizar dados</button>
+          </div>
+        </div>
         <div id="hero-card" class="hero-card">
           <div class="hero-left">
             <div class="hero-shield"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M32 5 53 13v16c0 14-8.6 23.2-21 30C19.6 52.2 11 43 11 29V13L32 5Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m21 31 7 7 16-17" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>

@@ -80,7 +80,7 @@
 #endif
 
 #if defined(ADBLOCK_ESP32_ENABLE_OTA)
-  #define ADBLOCK_FIRMWARE_VERSION "3.3.0"
+  #define ADBLOCK_FIRMWARE_VERSION "3.3.2"
 #else
   #define ADBLOCK_FIRMWARE_VERSION "3.2.0"
 #endif
