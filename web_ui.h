@@ -557,6 +557,7 @@ tr:hover td{background:#19231d}
 .kpi-rate-card .rate-ring span{font-size:19px}
 .kpi-rate-card .kpi-sub{grid-column:2;grid-row:2;align-self:start}
 .mini-spark{width:112px;height:48px;right:11px;bottom:8px}
+@media(min-width:1241px){.dashboard-kpis .kpi:not(.kpi-rate-card) .kpi-sub{max-width:calc(100% - 96px);line-height:1.35}.dashboard-kpis .kpi:not(.kpi-rate-card) .mini-spark{width:82px;height:34px}}
 .hash-card .card-title .kpi-icon{width:40px;height:40px}
 .hash-card .card-title .kpi-icon svg{width:25px;height:25px}
 .chart-box.chart-line{height:150px}
