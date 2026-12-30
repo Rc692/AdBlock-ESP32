@@ -751,7 +751,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <aside class="sidebar">
     <div class="sb-brand">
       <img class="sb-brand-mark" src="/logo-icon.png?v=3" alt="" aria-hidden="true">
-      <div class="sb-brand-name">AdBlock-ESP32</div>
+      <div class="sb-brand-name">AdBlock</div>
       <div class="sb-brand-caption">Sua rede mais segura</div>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
