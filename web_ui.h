@@ -33,7 +33,7 @@ static const char WEB_UI_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   --purple-soft:#2d2945;
   --radius:16px;
   --shadow:0 10px 30px rgba(0,0,0,.18);
-  --sidebar-w:240px;
+  --sidebar-w:272px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.48;min-height:100vh;-webkit-font-smoothing:antialiased}
@@ -514,12 +514,13 @@ tr:hover td{background:#19231d}
 @media(min-width:901px){.container{max-width:1360px;padding-left:24px;padding-right:24px}}
 .sidebar{padding-left:14px;padding-right:14px}
 .sidebar>*:not(.sidebar-chip-art){position:relative;z-index:1}
-.sb-nav{flex:0 0 auto;gap:0;margin-left:-14px;margin-right:-14px}
-.sb-item{min-height:59px;padding:17px 13px 17px 32px;gap:32px;border-radius:0;font-size:16px}
-.sb-nav .sb-item:last-child{min-height:50px;padding-top:12px;padding-bottom:12px}
-.sb-item svg{width:26px;height:26px}
-.sidebar-chip-art{position:absolute;z-index:0;left:0;right:0;bottom:0;height:300px;flex:0 0 300px;opacity:.58}
-.sidebar-chip-art svg{height:300px;max-width:none}
+.sb-nav{flex:0 0 auto;gap:0;margin-left:-14px;margin-right:-14px;overflow:visible}
+.sb-item{min-height:52px;padding:15px 13px 15px 30px;gap:22px;border-radius:0;font-size:14px}
+.sb-item svg{width:20px;height:20px}
+.sb-nav .sb-item:first-child{min-height:48px;padding-top:12px;padding-bottom:12px}
+.sb-divider{height:1px;flex:0 0 1px;margin:23px 14px 0;background:var(--border)}
+.sidebar-chip-art{position:absolute;z-index:0;left:0;right:0;bottom:0;height:210px;flex:0 0 210px;opacity:.78}
+.sidebar-chip-art svg{width:100%;height:100%;max-width:none}
 .topbar{min-height:56px;padding-left:40px;padding-right:36px}
 .hero-card{min-height:134px;margin-bottom:25px;padding:9px 28px 9px 32px}
 .hero-left{gap:36px}
@@ -553,9 +554,9 @@ tr:hover td{background:#19231d}
 @media(max-width:680px){.dashboard-bottom-grid{grid-template-columns:1fr;gap:10px}.chart-box.chart-line{height:155px}.resource-dial{width:72px;height:72px}}
 .sb-item{position:relative;border-radius:0 10px 10px 0}
 .sb-item.active:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary);border-radius:0 4px 4px 0}
-.sb-brand{min-height:184px;justify-content:flex-start;padding-top:7px;gap:6px}
-.sb-brand-mark{width:100px;height:100px;color:var(--primary);filter:drop-shadow(0 0 10px rgba(36,216,135,.16))}
-.sb-brand-mark svg{width:100%;height:100%}
+.sb-brand{height:166px;min-height:166px;justify-content:flex-start;padding:0 6px 12px;gap:6px}
+.sb-brand-mark{display:block;width:86px;height:82px;object-fit:contain;background:transparent!important;border:0;border-radius:0!important;padding:0!important;filter:none}
+.sidebar .sb-brand img.sb-brand-mark{width:86px;height:82px;max-width:none;object-fit:contain;background:transparent;border-radius:0;padding:0}
 .sb-brand-name{font-size:23px;line-height:1.15;font-weight:800;color:var(--text);letter-spacing:-.3px}
 .sb-brand-caption{font-size:15px}
 .sb-brand-caption{font-size:14px;color:var(--muted);font-weight:500}
@@ -749,7 +750,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <!-- Desktop Sidebar -->
   <aside class="sidebar">
     <div class="sb-brand">
-      <span class="sb-brand-mark" aria-hidden="true"><svg viewBox="0 0 64 72" fill="none"><path d="M32 4 56 13v18c0 16-9.8 26.5-24 34C17.8 57.5 8 47 8 31V13L32 4Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m20 35 8 8 17-19" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <img class="sb-brand-mark" src="/logo-icon.png?v=3" alt="" aria-hidden="true">
       <div class="sb-brand-name">AdBlock-ESP32</div>
       <div class="sb-brand-caption">Sua rede mais segura</div>
     </div>
@@ -767,13 +768,16 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
       </div>
     </div>
     <div class="sidebar-chip-art" aria-hidden="true">
-      <svg viewBox="0 0 220 150" preserveAspectRatio="none" fill="none">
-        <g stroke="currentColor" stroke-width="1.5" opacity=".58"><path d="M0 28h42l18 18M0 48h29l26 26M0 71h42l16 16M0 113h42l17-17M220 28h-42l-18 18m60 22h-32l-18 18m50 29h-44l-18-18M75 0v23m25-23v19m25-19v23m25-23v25M75 150v-25m25 25v-22m25 22v-26m25 26v-25"/><path d="M40 28h-20M30 48H9M40 113H15m165-85h20m-15 42h26m-37 45h29M75 35l-15-15M146 37l16-16M76 114l-17 17m87-17 18 18"/></g>
-        <rect x="62" y="42" width="96" height="70" rx="9" fill="#0b100d" stroke="#24d887" stroke-width="2"/>
-        <path d="M77 51h66v51H77z" fill="#111c16" stroke="#26332b"/>
-        <text x="110" y="78" text-anchor="middle" fill="#24d887" font-size="12" font-family="monospace" font-weight="700">ESP32</text>
-        <path d="M101 89c5-7 13-7 18 0m-14-5c3-4 8-4 11 0m-6-5h.01" stroke="#459bff" stroke-width="2" stroke-linecap="round"/>
-        <path d="M55 53h7m96 0h7M55 101h7m96 0h7M84 35v7m52-7v7M84 112v7m52-7v7" stroke="#24d887" stroke-width="2"/>
+      <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMid meet" fill="none">
+        <g stroke="currentColor" stroke-width="1.2" opacity=".9">
+          <path d="M0 4h63l18 15M0 30h39l23 20M0 70h55l17-18M0 102h48l25-20M0 132h55l18-17"/>
+          <path d="M220 4h-63l-18 15m81 11h-39l-23 20m62 20h-55l-17-18m72 50h-48l-25-20m73 53h-55l-18-17"/>
+          <path d="M82 0v18m17-18v18m22-18v18m17-18v18M82 106v34m17-34v34m22-34v34m17-34v34"/>
+          <path d="M56 19h16m80 0h16M57 105h15m80 0h15"/>
+        </g>
+        <rect x="73" y="19" width="86" height="86" rx="10" fill="#0b1711" stroke="#078e5c" stroke-width="1.7"/>
+        <text x="116" y="43" text-anchor="middle" fill="#24d887" font-size="11" font-family="Arial,sans-serif" font-weight="600">ESP32</text>
+        <path d="M104 61q12-11 24 0m-20 5q8-7 16 0m-11 5q3-3 6 0" stroke="#24d887" stroke-width="2.4" stroke-linecap="round"/>
       </svg>
     </div>
   </aside>
@@ -1850,7 +1854,7 @@ async function uploadFirmware(){
 
 // ==================== INIT NAV & SELECTS ====================
 function initChrome(){
-  $('sb-nav').innerHTML = NAV_ITEMS.map(n=>`<button class="sb-item" data-tab="${n.id}" onclick="switchTab('${n.id}')">${n.icon}<span>${n.label}</span></button>`).join('');
+  $('sb-nav').innerHTML = NAV_ITEMS.map(n=>`${n.id==='parental'?'<div class="sb-divider" aria-hidden="true"></div>':''}<button class="sb-item" data-tab="${n.id}" onclick="switchTab('${n.id}')">${n.icon}<span>${n.label}</span></button>`).join('');
   $('bn-nav').innerHTML = NAV_ITEMS.map(n=>`<button class="bn-item" data-tab="${n.id}" onclick="switchTab('${n.id}')">${n.icon}<span>${n.short}</span></button>`).join('');
   let hOpts = '';
   for(let h=0;h<24;h++) hOpts += `<option value="${h}">${String(h).padStart(2,'0')}:00</option>`;
