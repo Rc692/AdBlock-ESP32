@@ -197,7 +197,7 @@ Ele gera e publica os arquivos em `docs/firmware/esp32s3-n16r8/` e atualiza o in
 
 ## Licença e origem
 
-Este projeto é um fork baseado em [AdBlock-ESP32](https://github.com/celobytes/AdBlock-ESP32), adaptado e publicado em:
+Este projeto é um fork baseado em [AdBlock-ESP32](https://github.com/celobytes/DaUmBlock), adaptado e publicado em:
 
 - Repositório: https://github.com/Rc692/AdBlock-ESP32
 - Instalador: https://rc692.github.io/AdBlock-ESP32/
