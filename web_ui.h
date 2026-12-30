@@ -8,7 +8,7 @@ static const char WEB_UI_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover">
 <title>AdBlock-ESP32 — Proteção DNS &amp; Controle Parental</title>
-<link rel="icon" type="image/png" href="/logo-icon.png?v=2">
+<link rel="icon" type="image/png" href="/logo-icon.png?v=3">
 <style>
 :root{
   color-scheme:dark;

@@ -1392,3 +1392,7 @@ details.acc summary {
 .site-footer,.toast {
   font-size:13px
 }
+.brand img.install-brand-logo {width:160px}
+@media (max-width: 900px) {
+  .brand img.install-brand-logo {width:140px}
+}
