@@ -627,7 +627,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 #view-login:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(34,197,94,.09),transparent 42%),radial-gradient(ellipse at 12% 90%,rgba(34,197,94,.035),transparent 36%)}
 #view-login .auth-card{width:100%;max-width:400px;padding:36px;border:1px solid #263a30;border-radius:22px;background:#142019;box-shadow:0 24px 64px rgba(0,0,0,.34),0 0 36px rgba(34,197,94,.035)}
 #view-login .brand-logo-wrap{gap:12px;margin-bottom:30px}
-#view-login .brand-logo-img{height:66px;max-width:240px;padding:6px;border-radius:12px}
+#view-login .brand-logo-img{height:66px;max-width:240px;padding:0;border-radius:0;background:transparent}
 #view-login .brand-sub{font-size:13px;line-height:1.5;color:#9ca3af;letter-spacing:.01em}
 #view-login .field{margin-bottom:19px}
 #view-login .field label{margin-bottom:7px;color:#f9fafb;font-size:13px;font-weight:600}
