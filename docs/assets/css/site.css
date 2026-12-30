@@ -501,6 +501,84 @@ strong {
   grid-template-columns:repeat(4,minmax(0,1fr));
   gap:12px
 }
+.dashboard-gallery {
+  display:grid;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr);
+  gap:14px
+}
+.dashboard-shot {
+  min-width:0;
+  overflow:hidden;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface)
+}
+.dashboard-shot img {
+  display:block;
+  width:100%;
+  height:auto;
+  background:var(--bg)
+}
+.dashboard-shot figcaption {
+  padding:10px 13px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.5
+}
+.docs-index {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 28px
+}
+.docs-index-card {
+  display:flex;
+  min-height:94px;
+  flex-direction:column;
+  justify-content:center;
+  gap:5px;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  border-radius:11px;
+  background:var(--surface);
+  text-decoration:none
+}
+.docs-index-card:hover {
+  border-color:var(--green);
+  background:var(--green-soft)
+}
+.docs-index-card strong {font-size:13px;color:var(--text)}
+.docs-index-card span {font-size:12px;line-height:1.45;color:var(--muted)}
+.docs-section {
+  scroll-margin-top:88px;
+  margin:0 0 14px;
+  padding:20px 21px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface)
+}
+.docs-section h2 {margin-bottom:8px;font-size:19px}
+.docs-section p {margin:0 0 10px;color:var(--muted);font-size:14px;line-height:1.65}
+.docs-list {margin:8px 0 12px;padding-left:20px;color:var(--muted);font-size:13px;line-height:1.65}
+.docs-list li+li {margin-top:5px}
+.docs-inline-link {font-size:13px;font-weight:700;color:var(--green)}
+.requirements-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+  margin-bottom:13px
+}
+.requirements-grid>div {
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:13px 14px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  background:var(--surface)
+}
+.requirements-grid strong {font-size:13px}
+.requirements-grid span {font-size:12px;line-height:1.45;color:var(--muted)}
 .feature-card {
   min-height:146px;
   padding:16px 15px;
@@ -1093,6 +1171,10 @@ details.acc[open] summary::after {
 .feature-grid {
   grid-template-columns:1fr 1fr
 }
+.dashboard-gallery {grid-template-columns:1fr}
+.docs-index {grid-template-columns:repeat(2,minmax(0,1fr))}
+.requirements-grid {grid-template-columns:1fr}
+.docs-section {padding:16px}
 .feature-card {
   min-height:132px
 }
@@ -1119,9 +1201,18 @@ details.acc[open] summary::after {
 
 }
 @media (max-width: 540px) {
+  .header-inner {gap:8px}
+  .header-actions {gap:5px}
+  .page,.hero-main,.installer-card {min-width:0;max-width:100%}
+  .hero-main h1,.hero-main>p {max-width:100%}
+  .lang-btn {padding:5px 6px}
+  .feature-grid {grid-template-columns:1fr}
   .flow-bar {
-  grid-template-columns:1fr 1fr
+  width:100%;
+  grid-template-columns:repeat(2,minmax(0,1fr))
 }
+.flow-step {min-width:0}
+.install-btn {max-width:100%;white-space:normal}
 .fs-sub {
   padding-left:0
 }
@@ -1151,6 +1242,8 @@ details.acc[open] summary::after {
   grid-template-columns:1fr;
   gap:7px
 }
+.docs-index {grid-template-columns:1fr}
+.docs-index-card {min-height:72px}
 .arch-node {
   min-height:0;
   padding:12px

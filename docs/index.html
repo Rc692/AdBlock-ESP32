@@ -13,7 +13,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module">
 </script>
-<link rel="stylesheet" href="assets/css/site.css?v=20261230">
+<link rel="stylesheet" href="assets/css/site.css?v=20261230-portal">
 </head>
 <body>
 <a class="skip-link" href="#main" id="t-skip">Pular para o conteúdo</a>
@@ -203,6 +203,28 @@
 </article>
 </div>
 </section>
+<section class="section requirements-strip" aria-labelledby="t-req-title">
+<header class="section-head"><p class="eyebrow" id="t-req-kicker">Antes de começar</p><h2 id="t-req-title">O que você precisa</h2></header>
+<div class="requirements-grid"><div><strong id="t-req-board-title">Uma placa ESP32</strong><span id="t-req-board-desc">Com Wi-Fi e pelo menos 4 MB de Flash.</span></div><div><strong id="t-req-usb-title">Computador e USB de dados</strong><span id="t-req-usb-desc">Chrome ou Edge para gravar o firmware.</span></div><div><strong id="t-req-phone-title">Celular e Wi-Fi 2,4 GHz</strong><span id="t-req-phone-desc">Para concluir a conexão e configurar o DNS.</span></div></div>
+<a class="docs-inline-link" href="hardware.html" id="t-req-link">Ver compatibilidade e detalhes →</a>
+</section>
+<section class="section dashboard-showcase" aria-labelledby="t-showcase-title">
+<header class="section-head">
+<p class="eyebrow" id="t-showcase-kicker">Painel local</p>
+<h2 id="t-showcase-title">Acompanhe o que acontece na sua rede</h2>
+<p id="t-showcase-desc">O painel é servido pelo ESP32 e apresenta estado, consultas DNS, filtros e recursos do dispositivo.</p>
+</header>
+<div class="dashboard-gallery">
+<figure class="dashboard-shot dashboard-shot-main">
+<img src="assets/dashboard-preview.png" width="1536" height="1024" loading="lazy" alt="Captura ilustrativa da interface do dashboard AdBlock-ESP32, com cartões de consultas, atividade DNS e estado do sistema">
+<figcaption id="t-showcase-caption-main">Captura da interface. Os valores aparecem como N/D nesta imagem porque não há um ESP32 conectado à captura.</figcaption>
+</figure>
+<figure class="dashboard-shot dashboard-shot-detail">
+<img src="assets/dashboard-activity.png" width="1272" height="540" loading="lazy" alt="Detalhe da área de atividade DNS e dos cartões de recursos do dashboard AdBlock-ESP32">
+<figcaption id="t-showcase-caption-detail">Detalhe do gráfico, indicadores circulares e estado do DoH; os dados ao vivo vêm da placa.</figcaption>
+</figure>
+</div>
+</section>
 <section class="section panel-cta" id="device-dashboard">
 <div>
 <p class="eyebrow" id="t-panel-kicker">Painel do dispositivo</p>
@@ -238,7 +260,7 @@
 <button class="back-to-top" id="back-to-top" type="button" aria-label="Voltar ao topo" onclick="window.scrollTo({top:0,behavior:'smooth'})">
 <span aria-hidden="true">↑</span>
 </button>
-<script defer src="assets/js/site.js">
+<script defer src="assets/js/site.js?v=20261230-portal">
 </script>
 </body>
 </html>
