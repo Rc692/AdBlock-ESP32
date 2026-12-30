@@ -1,17 +1,21 @@
 :root {
   color-scheme:dark;
-  --bg:#0b0f0d;
-  --surface:#111714;
-  --surface-2:#151c18;
-  --border:#27302b;
-  --border-hover:#3a5544;
-  --green:#79e3a1;
-  --green-strong:#48cb7a;
-  --blue:#9bbcf1;
-  --text:#e9f0eb;
-  --muted:#98a49c;
-  --quiet:#738078;
-  --danger:#ff9298;
+  --bg:#111827;
+  --surface:#1F2937;
+  --surface-2:#1F2937;
+  --border:#374151;
+  --border-hover:#3B82F6;
+  --green:#22C55E;
+  --green-strong:#22C55E;
+  --green-hover:#4ADE80;
+  --blue:#3B82F6;
+  --text:#F9FAFB;
+  --muted:#9CA3AF;
+  --quiet:#9CA3AF;
+  --danger:#F87171;
+  --green-soft:rgba(34,197,94,.12);
+  --blue-soft:rgba(59,130,246,.14);
+  --surface-raised:rgba(249,250,251,.04);
   --radius:14px;
   --content:1040px
 }
@@ -34,11 +38,11 @@ img {
   height:auto
 }
 a {
-  color:var(--green);
+  color:var(--blue);
   text-decoration:none
 }
 a:hover {
-  color:#a6f0c0
+  color:var(--green)
 }
 button,input,select {
   font:inherit
@@ -77,15 +81,15 @@ strong {
   outline-offset:3px
 }
 ::selection {
-  background:#235c3d;
-  color:#fff
+  background:var(--green-soft);
+  color:var(--text)
 }
 .site-header {
   position:sticky;
   top:0;
   z-index:20;
-  border-bottom:1px solid rgba(123,150,132,.12);
-  background:rgba(11,15,13,.92);
+  border-bottom:1px solid rgba(55,65,81,.55);
+  background:rgba(17,24,39,.92);
   backdrop-filter:blur(14px)
 }
 .header-inner {
@@ -114,7 +118,7 @@ strong {
 }
 .site-nav a {
   font-size:12.5px;
-  color:#aab5ad;
+  color:var(--muted);
   transition:color .16s
 }
 .site-nav a:hover,.site-nav a[aria-current=page] {
@@ -132,7 +136,7 @@ strong {
   padding:3px;
   border:1px solid var(--border);
   border-radius:9px;
-  background:#101512
+  background:var(--surface)
 }
 .lang-btn {
   border:0;
@@ -144,7 +148,7 @@ strong {
   cursor:pointer
 }
 .lang-btn.active {
-  background:#1d2922;
+  background:var(--green-soft);
   color:var(--green)
 }
 .menu-toggle {
@@ -229,16 +233,16 @@ strong {
 .button-primary {
   border-color:var(--green-strong);
   background:var(--green-strong);
-  color:#07130b
+  color:var(--bg)
 }
 .button-primary:hover {
-  border-color:#70e49c;
-  background:#70e49c;
-  color:#07130b
+  border-color:var(--green-hover);
+  background:var(--green-hover);
+  color:var(--bg)
 }
 .button-quiet {
   background:transparent;
-  color:#b4c0b7
+  color:var(--muted)
 }
 .button svg {
   width:16px;
@@ -246,9 +250,9 @@ strong {
 }
 .installer-card {
   padding:23px;
-  border:1px solid #355543;
+  border:1px solid var(--border);
   border-radius:16px;
-  background:#101713
+  background:var(--surface)
 }
 .installer-top {
   display:flex;
@@ -267,10 +271,10 @@ strong {
 .installer-label {
   flex:none;
   padding:5px 9px;
-  border:1px solid #2e4938;
+  border:1px solid var(--border);
   border-radius:7px;
-  background:#142219;
-  color:#a5eabb;
+  background:var(--green-soft);
+  color:var(--green);
   font-size:10px;
   font-weight:650
 }
@@ -283,17 +287,17 @@ strong {
 .flow-step {
   min-width:0;
   padding:10px 11px;
-  border:1px solid #252f29;
+  border:1px solid var(--border);
   border-radius:10px;
-  background:#0e1310
+  background:var(--bg)
 }
 .flow-step.active {
-  border-color:#548365;
-  background:#132119
+  border-color:var(--green);
+  background:var(--green-soft)
 }
 .flow-step.done {
-  border-color:#31513c;
-  background:#111b14
+  border-color:var(--border);
+  background:var(--surface)
 }
 .fs-top {
   display:flex;
@@ -306,13 +310,13 @@ strong {
   width:20px;
   height:20px;
   border-radius:6px;
-  background:#1b2720;
+  background:var(--green-soft);
   color:var(--green);
   font-size:10px;
   font-weight:700
 }
 .flow-step.active .fs-num,.flow-step.done .fs-num {
-  background:#234e34
+  background:var(--green-soft)
 }
 .fs-title {
   overflow:hidden;
@@ -354,13 +358,13 @@ strong {
   border:0;
   border-radius:10px;
   background:var(--green-strong);
-  color:#07130b;
+  color:var(--bg);
   font-size:13px;
   font-weight:700;
   cursor:pointer
 }
 .install-btn:hover {
-  background:#70e49c
+  background:var(--green-hover)
 }
 .n16r8-option {
   display:flex;
@@ -377,16 +381,16 @@ strong {
 .n16r8-btn {
   min-height:36px;
   padding:7px 11px;
-  border:1px solid #355541;
+  border:1px solid var(--border);
   border-radius:9px;
   background:transparent;
-  color:#b5ebc6;
+  color:var(--green);
   font-size:11px;
   font-weight:600;
   cursor:pointer
 }
 .n16r8-btn:hover {
-  background:#17251b
+  background:var(--green-soft)
 }
 .port-line {
   color:var(--quiet);
@@ -394,10 +398,10 @@ strong {
 }
 .code {
   padding:2px 6px;
-  border:1px solid #29372e;
+  border:1px solid var(--border);
   border-radius:5px;
-  background:#111914;
-  color:#c8e9d1;
+  background:var(--bg);
+  color:var(--green);
   font:11px ui-monospace,Consolas,monospace
 }
 .help-link {
@@ -409,9 +413,9 @@ strong {
   gap:10px;
   margin-top:16px;
   padding:10px 12px;
-  border:1px solid #28332c;
+  border:1px solid var(--border);
   border-radius:9px;
-  background:#0d120f
+  background:var(--bg)
 }
 .st-left {
   display:flex;
@@ -425,14 +429,14 @@ strong {
   height:7px;
   flex:none;
   border-radius:50%;
-  background:#829086
+  background:var(--muted)
 }
 .st-detect .st-dot {
   background:var(--blue)
 }
 .st-flash .st-dot {
   background:var(--blue);
-  box-shadow:0 0 0 3px #253548
+  box-shadow:0 0 0 3px var(--blue-soft)
 }
 .st-done .st-dot {
   background:var(--green)
@@ -467,7 +471,7 @@ strong {
   padding:16px;
   border:1px solid var(--border);
   border-radius:12px;
-  background:#101512
+  background:var(--surface)
 }
 .arch-node strong {
   display:block;
@@ -484,13 +488,13 @@ strong {
   width:30px;
   height:30px;
   margin-bottom:12px;
-  border:1px solid #293c30;
+  border:1px solid var(--border);
   border-radius:9px;
   color:var(--green)
 }
 .arch-arrow {
   text-align:center;
-  color:#66736a
+  color:var(--muted)
 }
 .feature-grid {
   display:grid;
@@ -511,7 +515,7 @@ strong {
   height:30px;
   margin-bottom:13px;
   border-radius:8px;
-  background:#17231a;
+  background:var(--green-soft);
   color:var(--green)
 }
 .feature-icon svg {
@@ -535,7 +539,7 @@ strong {
   padding:20px 21px;
   border:1px solid var(--border);
   border-radius:13px;
-  background:#101512
+  background:var(--surface)
 }
 .panel-cta h2 {
   font-size:19px;
@@ -569,7 +573,7 @@ strong {
   padding:8px 12px;
   border-radius:8px;
   background:var(--green);
-  color:#07130b
+  color:var(--bg)
 }
 .skip-link:focus {
   top:8px
@@ -579,7 +583,7 @@ strong {
   flex-wrap:wrap;
   gap:9px 20px;
   padding-top:18px;
-  border-top:1px solid #202722;
+  border-top:1px solid var(--border);
   font-size:12px
 }
 .quick-links a {
@@ -594,7 +598,7 @@ strong {
   justify-content:space-between;
   gap:18px;
   padding:19px 0 0;
-  border-top:1px solid #202722
+  border-top:1px solid var(--border)
 }
 .footer-brand img {
   width:110px;
@@ -630,7 +634,7 @@ strong {
   height:38px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:#111714;
+  background:var(--surface);
   color:var(--green);
   opacity:0;
   visibility:hidden;
@@ -667,8 +671,8 @@ strong {
   padding:6px 9px;
   border:1px solid var(--border);
   border-radius:8px;
-  background:#121a15;
-  color:#c2e8ce;
+  background:var(--surface-raised);
+  color:var(--green);
   font-size:11px;
   font-weight:600
 }
@@ -686,7 +690,7 @@ strong {
   padding:10px;
   border:1px solid var(--border);
   border-radius:11px;
-  background:#0e1310;
+  background:var(--bg);
   text-align:center
 }
 .board-figure img {
@@ -708,9 +712,9 @@ strong {
   align-items:center;
   gap:7px;
   padding:7px 8px;
-  border:1px solid #222c25;
+  border:1px solid var(--border);
   border-radius:8px;
-  color:#bdc9c0;
+  color:var(--muted);
   font-size:10.5px
 }
 .l-num {
@@ -720,15 +724,15 @@ strong {
   height:19px;
   flex:none;
   border-radius:6px;
-  background:#1b2b20;
+  background:var(--green-soft);
   color:var(--green);
   font-size:10px
 }
 .check-box {
   padding:12px;
-  border-left:2px solid #4b9a66;
+  border-left:2px solid var(--green);
   border-radius:0 8px 8px 0;
-  background:#131b16;
+  background:var(--green-soft);
   color:var(--muted);
   font-size:11.5px
 }
@@ -809,7 +813,7 @@ details.acc[open] summary::after {
   padding:13px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:#0f1511
+  background:var(--bg)
 }
 .ms-card h3 {
   margin-bottom:5px;
@@ -828,31 +832,31 @@ details.acc[open] summary::after {
 .copy-btn {
   min-height:27px;
   padding:4px 8px;
-  border:1px solid #34513d;
+  border:1px solid var(--border);
   border-radius:6px;
-  background:#142019;
-  color:#b6e9c4;
+  background:var(--green-soft);
+  color:var(--green);
   font-size:10.5px;
   cursor:pointer
 }
 .copy-btn:hover {
-  background:#1b2b20
+  background:var(--green-soft)
 }
 .ip-fixo-box {
   padding:13px;
-  border-left:2px solid #b58f4c;
+  border-left:2px solid var(--blue);
   border-radius:0 8px 8px 0;
-  background:#1b1811
+  background:var(--blue-soft)
 }
 .ip-fixo-box strong {
   display:block;
   margin-bottom:4px;
-  color:#e8d4a6;
+  color:var(--blue);
   font-size:12px
 }
 .ip-fixo-box p {
   margin:0;
-  color:#c3b78e;
+  color:var(--muted);
   font-size:11px
 }
 .ip-toolbar {
@@ -864,11 +868,11 @@ details.acc[open] summary::after {
   padding:11px 12px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:#101612
+  background:var(--surface)
 }
 .ip-toolbar label {
   font-size:11.5px;
-  color:#cad7ce
+  color:var(--muted)
 }
 .ip-input-row {
   display:flex;
@@ -877,14 +881,14 @@ details.acc[open] summary::after {
 .ip-input {
   width:170px;
   padding:8px 10px;
-  border:1px solid #303b34;
+  border:1px solid var(--border);
   border-radius:8px;
-  background:#0b100d;
+  background:var(--bg);
   color:var(--text);
   font:12px ui-monospace,Consolas,monospace
 }
 .ip-input:focus {
-  border-color:#548365;
+  border-color:var(--green);
   outline:none
 }
 .dns-tabs {
@@ -898,7 +902,7 @@ details.acc[open] summary::after {
   padding:7px 11px;
   border:1px solid var(--border);
   border-radius:8px;
-  background:#101512;
+  background:var(--surface);
   color:var(--muted);
   font-size:11px;
   cursor:pointer
@@ -907,16 +911,16 @@ details.acc[open] summary::after {
   color:var(--text)
 }
 .dns-tab.active {
-  border-color:#3b6047;
-  background:#16251a;
-  color:#a9edbd
+  border-color:var(--green);
+  background:var(--green-soft);
+  color:var(--green)
 }
 .dns-pane {
   display:none;
   padding:14px;
   border:1px solid var(--border);
   border-radius:10px;
-  background:#0f1511
+  background:var(--bg)
 }
 .dns-pane.active {
   display:block
@@ -936,7 +940,7 @@ details.acc[open] summary::after {
   display:flex;
   align-items:flex-start;
   gap:8px;
-  color:#c1ccc4;
+  color:var(--muted);
   font-size:11.5px
 }
 .ds-n {
@@ -946,7 +950,7 @@ details.acc[open] summary::after {
   height:19px;
   flex:none;
   border-radius:6px;
-  background:#19281e;
+  background:var(--green-soft);
   color:var(--green);
   font-size:9px
 }
@@ -954,7 +958,7 @@ details.acc[open] summary::after {
   margin-top:11px;
   padding:10px;
   border-radius:8px;
-  background:#121a15;
+  background:var(--surface-raised);
   color:var(--muted);
   font-size:11px
 }
@@ -999,11 +1003,11 @@ details.acc[open] summary::after {
   padding:12px;
   border:1px solid var(--border);
   border-radius:9px;
-  background:#101612
+  background:var(--surface)
 }
 .feat-card h4 {
   margin-bottom:4px;
-  color:#c9ead2;
+  color:var(--green);
   font-size:12px
 }
 .feat-card p {
@@ -1016,10 +1020,10 @@ details.acc[open] summary::after {
   bottom:18px;
   z-index:50;
   padding:9px 13px;
-  border:1px solid #385444;
+  border:1px solid var(--border);
   border-radius:8px;
-  background:#142019;
-  color:#c8f1d5;
+  background:var(--green-soft);
+  color:var(--green);
   font-size:11px;
   opacity:0;
   pointer-events:none;
@@ -1055,7 +1059,7 @@ details.acc[open] summary::after {
   padding:7px;
   border:1px solid var(--border);
   border-radius:11px;
-  background:#101512;
+  background:var(--surface);
   opacity:0;
   visibility:hidden;
   transform:translateY(-4px);
@@ -1071,7 +1075,7 @@ details.acc[open] summary::after {
   border-radius:7px
 }
 .site-nav a:hover {
-  background:#172019
+  background:var(--green-soft)
 }
 .header-actions {
   margin-left:auto
