@@ -13,6 +13,7 @@
 #include "hash_engine.h"
 #include "dns_server.h"
 #include "logo_assets.h"
+#include "logo_login_assets.h"
 #include "web_ui.h"
 
 extern WebServer gWebServer;
@@ -112,6 +113,12 @@ inline void handleLogoFull() {
   addSecurityHeaders();
   gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
   gWebServer.send_P(200, "image/png", (const char *)LOGO_FULL_PNG, LOGO_FULL_PNG_LEN);
+}
+
+inline void handleLoginLogo() {
+  addSecurityHeaders();
+  gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
+  gWebServer.send_P(200, "image/png", (const char *)LOGO_LOGIN_PNG, LOGO_LOGIN_PNG_LEN);
 }
 
 inline void handleLogoIcon() {
@@ -1093,6 +1100,7 @@ inline void setupWebServerRoutes() {
 
   gWebServer.on("/", HTTP_GET, handleRoot);
   gWebServer.on("/logo-full.png", HTTP_ANY, handleLogoFull);
+  gWebServer.on("/logo-login.png", HTTP_GET, handleLoginLogo);
   gWebServer.on("/logo-icon.png", HTTP_ANY, handleLogoIcon);
   gWebServer.on("/favicon.ico", HTTP_ANY, handleLogoIcon);
   gWebServer.on("/generate_204", HTTP_GET, handleNotFound);

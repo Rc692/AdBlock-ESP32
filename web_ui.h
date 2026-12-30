@@ -621,6 +621,27 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 @media(max-width:900px){.sb-foot .btn{min-height:44px;padding:7px 10px;font-size:13px}.sb-foot .btn svg{width:19px;height:19px}}
 @media(max-width:680px){.activity-card{padding:15px 13px}}
 @media(max-width:600px){.hero-card{padding:18px}.hero-left{gap:12px}.hero-shield{width:60px;height:60px;flex-basis:60px}}
+
+/* Login view only: keep the setup wizard and the rest of the panel unchanged. */
+#view-login{position:relative;isolation:isolate;overflow:hidden;min-height:100vh;min-height:100svh;padding:24px;background:#0b120f}
+#view-login:before{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 38%,rgba(34,197,94,.09),transparent 42%),radial-gradient(ellipse at 12% 90%,rgba(34,197,94,.035),transparent 36%)}
+#view-login .auth-card{width:100%;max-width:400px;padding:36px;border:1px solid #263a30;border-radius:22px;background:#142019;box-shadow:0 24px 64px rgba(0,0,0,.34),0 0 36px rgba(34,197,94,.035)}
+#view-login .brand-logo-wrap{gap:12px;margin-bottom:30px}
+#view-login .brand-logo-img{height:66px;max-width:240px;padding:6px;border-radius:12px}
+#view-login .brand-sub{font-size:13px;line-height:1.5;color:#9ca3af;letter-spacing:.01em}
+#view-login .field{margin-bottom:19px}
+#view-login .field label{margin-bottom:7px;color:#f9fafb;font-size:13px;font-weight:600}
+#view-login input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #263a30;border-radius:11px;outline:none;background:#0d1511;color:#f9fafb;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+#view-login input::placeholder{color:#758179}
+#view-login input:hover{border-color:#365342}
+#view-login input:focus{border-color:#22c55e;background:#0d1511;box-shadow:0 0 0 3px rgba(34,197,94,.14)}
+#view-login .btn-primary{width:100%;min-height:48px;margin-top:2px;border:1px solid transparent;border-radius:11px;background:#22c55e;color:#07130b;font-size:14px;font-weight:700;box-shadow:0 7px 18px rgba(34,197,94,.12);transition:background-color .18s ease,box-shadow .18s ease,transform .18s ease}
+#view-login .btn-primary:hover{background:#16a34a;box-shadow:0 9px 22px rgba(34,197,94,.18);transform:translateY(-1px)}
+#view-login .btn-primary:active{transform:translateY(0)}
+#view-login .btn-primary:focus-visible{outline:2px solid #f9fafb;outline-offset:3px}
+#view-login #lg-err{margin:0 0 16px;border-color:#7f3030;background:rgba(239,68,68,.1);color:#fecaca}
+@media(max-width:480px){#view-login{padding:18px}#view-login .auth-card{padding:29px 22px;border-radius:18px}#view-login .brand-logo-wrap{margin-bottom:25px}#view-login .brand-logo-img{height:60px}}
+@media(prefers-reduced-motion:reduce){#view-login input,#view-login .btn-primary{transition:none}}
 </style>
 </head>
 <body>
@@ -699,11 +720,11 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 <div id="view-login" class="auth-wrap hidden">
   <div class="auth-card" style="max-width:400px">
     <div class="brand-logo-wrap">
-      <img src="/logo-full.png?v=2" alt="AdBlock-ESP32" class="brand-logo-img">
+      <img src="/logo-login.png?v=1" alt="AdBlock-ESP32" class="brand-logo-img">
       <div class="brand-sub">DNS Privado (DoH) &amp; Proteção Residencial</div>
     </div>
-    <div class="field"><label>Usuário</label><input id="lg-user" type="text" autocomplete="username"></div>
-    <div class="field"><label>Senha</label><input id="lg-pass" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitLogin()"></div>
+    <div class="field"><label>Usuário</label><input id="lg-user" type="text" autocomplete="username" placeholder="Digite seu usuário"></div>
+    <div class="field"><label>Senha</label><input id="lg-pass" type="password" autocomplete="current-password" placeholder="Digite sua senha" onkeydown="if(event.key==='Enter')submitLogin()"></div>
     <div id="lg-err" class="banner err hidden"></div>
     <button class="btn btn-primary" style="width:100%" onclick="submitLogin()">Entrar no AdBlock-ESP32</button>
   </div>
