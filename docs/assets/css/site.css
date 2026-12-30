@@ -1214,5 +1214,88 @@ details.acc[open] summary::after {
   transition-duration:.01ms!important;
   animation-duration:.01ms!important
 }
+}
 
+/* Readability pass: keep the layout while making guidance easier to scan. */
+:root {
+  --muted:#B7C0CC;
+  --quiet:#AEB8C5
+}
+body {
+  font-size:16px;
+  line-height:1.7
+}
+.site-nav a {
+  font-size:14px
+}
+.lang-btn {
+  font-size:13px
+}
+.eyebrow {
+  font-size:12px
+}
+.section-head p,.page-intro p {
+  font-size:16px;
+  line-height:1.65
+}
+.button,.install-btn {
+  font-size:14px
+}
+.installer-top p {
+  font-size:14px;
+  line-height:1.6
+}
+.installer-label {
+  font-size:12px
+}
+.fs-num {
+  font-size:11px
+}
+.fs-title {
+  font-size:13px
+}
+.fs-sub {
+  font-size:12.5px;
+  line-height:1.5
+}
+.n16r8-note,.n16r8-btn,.port-line,.help-link {
+  font-size:13px
+}
+.code {
+  font-size:12.5px
+}
+.st-txt strong {
+  font-size:15px
+}
+.st-txt span {
+  font-size:14px;
+  line-height:1.55
+}
+.st-err-link {
+  font-size:12.5px
+}
+.chip-pill,.legend-item,.check-box,.acc-body,.dns-tab {
+  font-size:13px
+}
+.l-num {
+  font-size:11px
+}
+details.acc summary {
+  font-size:14px
+}
+.ms-card h3 {
+  font-size:14px
+}
+.ms-card p,.ip-fixo-box p,.feature-card p {
+  font-size:13px;
+  line-height:1.6
+}
+.copy-btn,.ip-toolbar label,.ip-input,.feature-card h3 {
+  font-size:13px
+}
+.ip-fixo-box strong {
+  font-size:13px
+}
+.site-footer,.toast {
+  font-size:13px
 }
