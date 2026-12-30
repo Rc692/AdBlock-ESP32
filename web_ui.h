@@ -436,12 +436,20 @@ tr:hover td{background:#19231d}
 .doh-summary-copy .card-sub{line-height:1.4}
 .doh-provider-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 0 12px;border-bottom:1px solid var(--border);font-size:13px;color:var(--muted)}
 .doh-provider-row strong{color:var(--text);text-align:right;overflow-wrap:anywhere}
-.doh-more{border-top:1px solid var(--border);padding-top:10px}
-.doh-more summary{cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;list-style:none}
-.doh-more summary::-webkit-details-marker{display:none}
-.doh-more summary:after{content:"+";float:right;color:var(--primary);font-size:16px;line-height:12px}
-.doh-more[open] summary{margin-bottom:10px}
-.doh-more[open] summary:after{content:"−"}
+.doh-diagnostics-trigger{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0 0;border:0;border-top:1px solid var(--border);background:transparent;text-align:left;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.doh-diagnostics-trigger:hover{color:var(--text)}
+.doh-open-label{color:var(--primary);font-size:11px;white-space:nowrap}
+.doh-modal-box{max-width:760px;max-height:min(88vh,780px);overflow-y:auto;gap:0}
+.doh-modal-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.doh-modal-head .modal-title{margin:0}
+.doh-modal-head .modal-sub{margin:4px 0 0}
+.doh-modal-body{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:12px;padding-top:16px}
+.doh-modal-panel{min-width:0;padding:15px;border:1px solid var(--border);border-radius:13px;background:var(--surface-2)}
+.doh-modal-panel .doh-latencies{margin-top:0}
+.doh-modal-panel .doh-diagnostics{gap:10px}
+.doh-modal-panel .doh-provider-diagnostics{overflow-wrap:anywhere;line-height:1.5}
+.doh-modal-panel .doh-usage-row{justify-content:flex-start}
+.doh-modal-close{flex:0 0 auto}
 .doh-diagnostics{display:grid;gap:7px}
 .doh-health-title{font-weight:700;font-size:12px;color:var(--muted)}
 .doh-diagnostics .btn{justify-self:start;margin-top:3px}
@@ -578,6 +586,9 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   .container{padding:16px 12px 18px}
   .bottom-nav{height:68px;height:calc(68px + env(safe-area-inset-bottom))}
   .bn-item{font-size:9.5px}
+  .doh-modal-body{grid-template-columns:1fr}
+  .doh-modal-box{max-height:calc(100vh - 20px);padding:17px}
+  .doh-modal-head{align-items:center}
   .subtabs{display:flex;width:100%;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
   .subtab{flex:0 0 auto}
   .card-head{gap:8px}
@@ -844,24 +855,9 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <div class="doh-summary-copy"><strong id="doh-status-label">Aguardando estado</strong><span id="doh-status-description" class="card-sub">Consultando o estado real do upstream.</span></div>
           </div>
           <div class="doh-provider-row"><span>Provedor configurado</span><strong id="doh-provider-name">—</strong></div>
-          <details class="doh-more">
-            <summary>Diagnóstico DoH e latência</summary>
-            <div class="doh-diagnostics">
-              <div id="doh-health-title" class="doh-health-title">Saúde do DNS criptografado</div>
-              <div id="doh-provider-diagnostics" class="card-sub">Primário/backup: aguardando consultas.</div>
-              <div class="doh-usage-row"><span id="sys-doh">DoH: aguardando</span><span id="sys-cache-sub">Cache RAM: aguardando</span></div>
-              <button class="btn btn-outline btn-sm" onclick="downloadDohDiagnostics()">Baixar log DoH</button>
-            </div>
-            <div class="doh-latencies">
-              <div class="card-title">Latência por resposta</div>
-              <div class="latency-mini-grid">
-                <div><span>Filtro</span><strong id="lat-filter">—</strong><small id="lat-filter-count">0 consultas</small></div>
-                <div><span>Cache</span><strong id="lat-cache">—</strong><small id="lat-cache-count">0 consultas</small></div>
-                <div><span>DoH</span><strong id="lat-doh">—</strong><small id="lat-doh-count">0 consultas</small></div>
-                <div><span>DNS UDP</span><strong id="lat-udp">—</strong><small id="lat-udp-count">0 consultas</small></div>
-              </div>
-            </div>
-          </details>
+          <button id="doh-diagnostics-open" class="doh-diagnostics-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="modal-doh-diagnostics" onclick="openDohDiagnostics()">
+            <span>Diagnóstico DoH e latência</span><span class="doh-open-label">Ver detalhes&nbsp;↗</span>
+          </button>
         </div>
         </div>
 
@@ -1417,6 +1413,37 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <nav class="bottom-nav" id="bn-nav"></nav>
 </div>
 
+<!-- Modal: DoH diagnostics (top-layer overlay stays above desktop and mobile navigation) -->
+<div id="modal-doh-diagnostics" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="doh-diagnostics-title" onclick="if(event.target===this)closeDohDiagnostics()">
+  <div class="modal-box wide doh-modal-box">
+    <div class="doh-modal-head">
+      <div><div class="modal-title" id="doh-diagnostics-title">Diagnóstico DoH e latência</div><div class="modal-sub">Estatísticas reais coletadas pelo ESP32 desde a inicialização.</div></div>
+      <button id="doh-diagnostics-close" class="btn btn-outline btn-sm doh-modal-close" type="button" onclick="closeDohDiagnostics()">Fechar</button>
+    </div>
+    <div class="doh-modal-body">
+      <section class="doh-modal-panel" aria-label="Saúde e provedores DoH">
+        <div class="doh-diagnostics">
+          <div id="doh-health-title" class="doh-health-title">Saúde do DNS criptografado</div>
+          <div id="doh-provider-diagnostics" class="card-sub doh-provider-diagnostics">Primário/backup: aguardando consultas.</div>
+          <div class="doh-usage-row"><span id="sys-doh">DoH: aguardando</span><span id="sys-cache-sub">Cache RAM: aguardando</span></div>
+          <button class="btn btn-outline btn-sm" onclick="downloadDohDiagnostics()">Baixar log DoH</button>
+        </div>
+      </section>
+      <section class="doh-modal-panel" aria-label="Latência média por tipo de resposta">
+        <div class="doh-latencies">
+          <div class="card-title">Latência por resposta</div>
+          <div class="latency-mini-grid">
+            <div><span>Filtro</span><strong id="lat-filter">—</strong><small id="lat-filter-count">0 consultas</small></div>
+            <div><span>Cache</span><strong id="lat-cache">—</strong><small id="lat-cache-count">0 consultas</small></div>
+            <div><span>DoH</span><strong id="lat-doh">—</strong><small id="lat-doh-count">0 consultas</small></div>
+            <div><span>DNS UDP</span><strong id="lat-udp">—</strong><small id="lat-udp-count">0 consultas</small></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
 <!-- Modal: AdGuard Home Official Filter Catalog -->
 <div id="modal-catalog" class="modal-bg hidden" onclick="if(event.target===this)closeCatalogModal()">
   <div class="modal-box wide">
@@ -1555,7 +1582,7 @@ let gState = {
   currentTab:'dashboard', cfgSub:'dns',
   syncTimer:null, dashTimer:null,
   modalDevIp:'', modalDevIcon:0, confirmCb:null,
-  catalogCache:null, listUrls:new Set(), wasSyncing:false
+  catalogCache:null, listUrls:new Set(), wasSyncing:false, dohDiagnosticsReturnFocus:null
 };
 
 function $(id){ return document.getElementById(id); }
@@ -2321,6 +2348,39 @@ function confirmAction(title, desc, cb){
   $('modal-confirm').classList.remove('hidden');
 }
 function closeConfirmModal(){ $('modal-confirm').classList.add('hidden'); }
+function openDohDiagnostics(){
+  const modal=$('modal-doh-diagnostics');
+  if(!modal) return;
+  gState.dohDiagnosticsReturnFocus=$('doh-diagnostics-open');
+  gState.dohDiagnosticsReturnFocus?.setAttribute('aria-expanded','true');
+  modal.classList.remove('hidden');
+  $('doh-diagnostics-close')?.focus();
+  document.addEventListener('keydown',handleDohDiagnosticsKeydown);
+}
+function closeDohDiagnostics(){
+  const modal=$('modal-doh-diagnostics');
+  if(!modal||modal.classList.contains('hidden')) return;
+  modal.classList.add('hidden');
+  document.removeEventListener('keydown',handleDohDiagnosticsKeydown);
+  $('doh-diagnostics-open')?.setAttribute('aria-expanded','false');
+  const returnFocus=gState.dohDiagnosticsReturnFocus;
+  gState.dohDiagnosticsReturnFocus=null;
+  if(returnFocus&&typeof returnFocus.focus==='function') setTimeout(()=>returnFocus.focus(),0);
+}
+function handleDohDiagnosticsKeydown(event){
+  if(event.key==='Escape'){
+    event.preventDefault();
+    closeDohDiagnostics();
+    return;
+  }
+  if(event.key!=='Tab') return;
+  const modal=$('modal-doh-diagnostics');
+  const focusable=Array.from(modal.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])'));
+  if(!focusable.length) return;
+  const first=focusable[0], last=focusable[focusable.length-1];
+  if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+  else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+}
 
 // ==================== CONTROLE PARENTAL & REGRAS ====================
 async function loadRules(){
