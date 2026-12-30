@@ -337,7 +337,6 @@ tr:hover td{background:#19231d}
 .sb-brand{flex-direction:column;gap:7px;padding:12px 6px 17px}
 .sb-brand img{height:54px;max-width:194px}
 .sb-brand-caption{font-size:12px;color:var(--muted);font-weight:500}
-.sb-utility{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--border);padding-top:10px;margin-top:8px}
 .sb-foot{gap:6px}
 .sidebar-chip-art{height:118px;flex:0 0 118px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;opacity:.78}
 .sidebar-chip-art svg{width:100%;max-width:220px;height:118px}
@@ -352,6 +351,26 @@ tr:hover td{background:#19231d}
 .topbar-account{border:0;background:transparent;color:var(--text);font-weight:600;cursor:pointer;padding:8px 10px;border-radius:10px}
 .topbar-account:hover{background:var(--surface)}
 .topbar-account svg{width:17px;height:17px;color:var(--muted)}
+.account-menu-wrap{position:relative;display:flex;align-items:center}
+.topbar-account[aria-expanded="true"]{background:var(--surface)}
+.topbar-account[aria-expanded="true"] svg{transform:rotate(180deg)}
+.account-menu{position:absolute;z-index:70;top:calc(100% + 7px);right:0;width:min(310px,calc(100vw - 32px));padding:9px;border:1px solid var(--border-strong);border-radius:14px;background:var(--surface);box-shadow:0 18px 42px rgba(0,0,0,.38)}
+.account-menu-divider{height:1px;margin:4px 3px;background:var(--border)}
+.account-menu-item{display:flex;width:100%;min-height:42px;align-items:center;gap:11px;padding:0 11px;border:0;border-radius:9px;background:transparent;color:var(--text);font-size:13px;font-weight:600;text-align:left;cursor:pointer;transition:background .16s,color .16s}
+.account-menu-item.hidden+.account-menu-divider{display:none}
+.account-menu-item:hover{background:var(--surface-2);color:var(--primary)}
+.account-menu-item svg{width:18px;height:18px;flex:0 0 18px;color:var(--primary)}
+.account-menu-item.logout{color:#ffb8b8}
+.account-menu-item.logout svg{color:var(--danger)}
+.account-menu-item:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.about-modal-box{max-width:560px;gap:14px}
+.about-modal-description,.about-modal-note{margin:0;color:var(--muted);font-size:13px;line-height:1.65}
+.about-modal-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.about-modal-grid>div{display:flex;flex-direction:column;gap:5px;padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--surface-2)}
+.about-modal-grid strong{color:var(--text);font-size:13px}
+.about-modal-grid span{color:var(--muted);font-size:12px;line-height:1.5}
+.about-modal-note{padding-top:12px;border-top:1px solid var(--border);font-size:12px}
+@media(max-width:520px){.about-modal-grid{grid-template-columns:1fr}.about-modal-box{padding:19px}}
 #top-network-dot.offline{background:var(--danger);box-shadow:none}
 .container{padding-top:12px}
 .hero-card{min-height:142px;margin-bottom:23px;padding:24px 28px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 55%,rgba(36,216,135,.12),transparent 34%),linear-gradient(112deg,#10241a,#111c16 70%);border-color:#28543b}
@@ -498,9 +517,7 @@ tr:hover td{background:#19231d}
 .sb-nav{flex:0 0 auto;gap:0;margin-left:-14px;margin-right:-14px}
 .sb-item{min-height:59px;padding:17px 13px 17px 32px;gap:32px;border-radius:0;font-size:16px}
 .sb-nav .sb-item:last-child{min-height:50px;padding-top:12px;padding-bottom:12px}
-.sb-utility .sb-item{min-height:50px;padding-top:12px;padding-bottom:12px}
 .sb-item svg{width:26px;height:26px}
-.sb-utility{margin-top:0}
 .sidebar-chip-art{position:absolute;z-index:0;left:0;right:0;bottom:0;height:300px;flex:0 0 300px;opacity:.58}
 .sidebar-chip-art svg{height:300px;max-width:none}
 .topbar{min-height:56px;padding-left:40px;padding-right:36px}
@@ -611,15 +628,11 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 .sb-foot{border-top:0;padding-top:0;margin-top:0;gap:0}
 .sb-ip-box,.sb-foot .badge{display:none}
-.sb-foot .btn{width:100%;min-height:50px;justify-content:flex-start;gap:32px;padding:12px 13px 12px 32px;border-radius:0;font-size:16px;color:var(--text)}
-.sb-utility .sb-item span{white-space:nowrap}
-.sb-foot .btn svg{width:26px;height:26px}
 .sidebar-chip-art{color:var(--primary)}
 .activity-card{padding:16px 26px 2px}
 .activity-card .card-head{margin-bottom:8px}
 .chart-legend{margin:0 4px -4px}
 .chart-axis{margin-top:0}
-@media(max-width:900px){.sb-foot .btn{min-height:44px;padding:7px 10px;font-size:13px}.sb-foot .btn svg{width:19px;height:19px}}
 @media(max-width:680px){.activity-card{padding:15px 13px}}
 @media(max-width:600px){.hero-card{padding:18px}.hero-left{gap:12px}.hero-shield{width:60px;height:60px;flex-basis:60px}}
 
@@ -741,10 +754,6 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
       <div class="sb-brand-caption">Sua rede mais segura</div>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
-    <div class="sb-utility">
-      <button class="sb-item" onclick="switchTab('settings');setCfgSub('sys')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/></svg><span>Sobre</span></button>
-      <button id="sb-ota-link" class="sb-item hidden" onclick="switchTab('settings');setCfgSub('sys')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 14v5h14v-5"/></svg><span>Atualização OTA</span></button>
-    </div>
     <div class="sb-foot">
       <div class="sb-ip-box" onclick="copyDnsIp()" title="Clique para copiar o IP DNS">
         <div>
@@ -755,7 +764,6 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
         <span id="sb-doh-badge" class="badge b-ok">DoH Privado</span>
-        <button class="btn btn-ghost btn-sm" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17 15 12 10 7M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>Sair</button>
       </div>
     </div>
     <div class="sidebar-chip-art" aria-hidden="true">
@@ -787,9 +795,24 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         <span class="topbar-divider" aria-hidden="true"></span>
         <span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Uptime: <strong id="top-uptime">—</strong></span>
       </div>
-      <button class="topbar-account" type="button" onclick="logout()" title="Sair da conta">
-        <i class="online-dot" aria-hidden="true"></i><span>admin</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-      </button>
+      <div class="account-menu-wrap" id="account-menu-wrap">
+        <button id="topbar-account" class="topbar-account" type="button" onclick="toggleAccountMenu()" title="Conta e sistema" aria-haspopup="true" aria-expanded="false" aria-controls="account-menu">
+          <i class="online-dot" aria-hidden="true"></i><span>admin</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div id="account-menu" class="account-menu hidden" aria-label="Conta e sistema">
+          <button class="account-menu-item" type="button" onclick="closeAccountMenu();openAboutModal()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Sobre</span>
+          </button>
+          <div class="account-menu-divider" aria-hidden="true"></div>
+          <button id="sb-ota-link" class="account-menu-item hidden" type="button" onclick="closeAccountMenu();switchTab('settings');setCfgSub('sys')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 16V4m-5 5 5-5 5 5"/><path d="M5 14v5h14v-5"/></svg><span>Atualização OTA</span>
+          </button>
+          <div class="account-menu-divider" aria-hidden="true"></div>
+          <button class="account-menu-item logout" type="button" onclick="closeAccountMenu();logout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 17 15 12 10 7M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg><span>Sair</span>
+          </button>
+        </div>
+      </div>
     </header>
 
     <main class="container">
@@ -1440,6 +1463,24 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <nav class="bottom-nav" id="bn-nav"></nav>
 </div>
 
+<!-- Modal: About AdBlock-ESP32 -->
+<div id="modal-about" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="about-title" onclick="if(event.target===this)closeAboutModal()">
+  <div class="modal-box about-modal-box">
+    <div class="doh-modal-head">
+      <div><div class="modal-title" id="about-title">Sobre o AdBlock-ESP32</div><div class="modal-sub">Proteção DNS local para a rede da sua casa.</div></div>
+      <button class="btn btn-outline btn-sm doh-modal-close" type="button" onclick="closeAboutModal()">Fechar</button>
+    </div>
+    <p class="about-modal-description">O AdBlock-ESP32 funciona como servidor DNS da rede. Ele consulta listas de bloqueio para filtrar domínios conhecidos de anúncios, rastreadores e ameaças antes de responder aos dispositivos.</p>
+    <div class="about-modal-grid">
+      <div><strong>Privacidade</strong><span>Suporte a DNS sobre HTTPS (DoH) para consultas criptografadas.</span></div>
+      <div><strong>Controle</strong><span>Listas configuráveis, exceções e recursos de controle parental.</span></div>
+      <div><strong>Desempenho</strong><span>Cache DNS em RAM para acelerar respostas repetidas.</span></div>
+      <div><strong>Monitoramento</strong><span>Estatísticas, registros e diagnóstico do DNS e do dispositivo.</span></div>
+    </div>
+    <p class="about-modal-note">A filtragem acontece nas consultas DNS; o tráfego dos sites continua seguindo o roteamento normal do seu roteador.</p>
+  </div>
+</div>
+
 <!-- Modal: DoH diagnostics (top-layer overlay stays above desktop and mobile navigation) -->
 <div id="modal-doh-diagnostics" class="modal-bg hidden" role="dialog" aria-modal="true" aria-labelledby="doh-diagnostics-title" onclick="if(event.target===this)closeDohDiagnostics()">
   <div class="modal-box wide doh-modal-box">
@@ -1939,6 +1980,44 @@ async function submitLogin(){
   else { err.textContent=r.error||'Usuário ou senha incorretos'; err.classList.remove('hidden'); }
 }
 async function logout(){ await api('/api/logout',{method:'POST'}); showLogin(); }
+
+function openAboutModal(){
+  const modal=$('modal-about');
+  if(!modal) return;
+  modal.classList.remove('hidden');
+  const close=modal.querySelector('button');
+  if(close) close.focus();
+}
+function closeAboutModal(){
+  const modal=$('modal-about');
+  if(modal) modal.classList.add('hidden');
+  const account=$('topbar-account');
+  if(account) account.focus();
+}
+function toggleAccountMenu(){
+  const menu=$('account-menu'), button=$('topbar-account');
+  if(!menu||!button) return;
+  const open=menu.classList.contains('hidden');
+  menu.classList.toggle('hidden',!open);
+  button.setAttribute('aria-expanded',String(open));
+}
+function closeAccountMenu(restoreFocus=false){
+  const menu=$('account-menu'), button=$('topbar-account');
+  if(!menu||!button) return;
+  menu.classList.add('hidden');
+  button.setAttribute('aria-expanded','false');
+  if(restoreFocus) button.focus();
+}
+document.addEventListener('click',event=>{
+  const wrap=$('account-menu-wrap');
+  if(wrap&&!wrap.contains(event.target)) closeAccountMenu();
+});
+document.addEventListener('keydown',event=>{
+  const menu=$('account-menu');
+  if(event.key==='Escape'&&menu&&!menu.classList.contains('hidden')) closeAccountMenu(true);
+  const about=$('modal-about');
+  if(event.key==='Escape'&&about&&!about.classList.contains('hidden')) closeAboutModal();
+});
 
 // ==================== NAVIGATION ====================
 function switchTab(tab){
