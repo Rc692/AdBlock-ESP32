@@ -375,12 +375,19 @@ tr:hover td{background:#19231d}
 .kpi-rate-card{display:grid;grid-template-columns:1fr auto;align-content:start;align-items:center}
 .kpi-rate-card .kpi-top{grid-column:1/-1}
 .kpi-rate-card .kpi-sub{grid-column:1/-1}
-.rate-ring{--rate:0%;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--primary) var(--rate),#25332b 0);position:relative;margin:2px auto 6px}
-.rate-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:var(--surface)}
+.rate-ring{--rate:0%;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;position:relative;margin:2px auto 6px;color:var(--primary)}
+.rate-ring svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.rate-ring .gauge-track{fill:none;stroke:#26332b;stroke-width:8}
+.rate-ring .gauge-value{fill:none;stroke:currentColor;stroke-width:8;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;filter:drop-shadow(0 0 3px currentColor);transition:stroke-dashoffset .35s ease,opacity .2s ease}
 .rate-ring span{position:relative;font-size:17px;font-weight:800;color:var(--text)}
 .mini-spark{position:absolute;right:12px;bottom:9px;width:76px;height:30px;opacity:.92;pointer-events:none}
 .mini-spark svg{width:100%;height:100%;overflow:visible}
 .mini-spark polyline{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mini-spark path{fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.mini-spark.unavailable:before{content:"";position:absolute;left:2px;right:2px;top:50%;border-top:1px dashed rgba(139,155,145,.42)}
+.mini-spark.unavailable:after{content:"N/D";position:absolute;right:2px;bottom:0;padding:1px 4px;border-radius:5px;background:rgba(11,15,13,.78);color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.04em}
+.spark-blue{color:var(--accent-blue)}
+.spark-violet{color:#a96bff}
 .spark-green{color:var(--primary)}
 .spark-red{color:var(--danger)}
 .dashboard-activity-grid{display:grid;grid-template-columns:minmax(0,2.14fr) minmax(285px,1fr);gap:20px;align-items:stretch;margin-bottom:22px}
@@ -407,6 +414,7 @@ tr:hover td{background:#19231d}
 .activity-point-blocks{fill:var(--accent-blue)}
 .activity-area-queries{fill:url(#activity-query-fill)}
 .activity-area-blocks{fill:url(#activity-block-fill)}
+.activity-empty-label{fill:var(--muted);font:700 14px Arial,sans-serif;text-anchor:middle;dominant-baseline:middle;letter-spacing:.06em}
 .chart-empty{height:100%;display:grid;place-items:center;color:var(--muted);font-size:13px;text-align:center}
 .chart-axis{margin:3px 0 0;padding:0 8px;gap:4px;font-size:10.5px}
 .chart-axis span{flex:1;text-align:center}
@@ -452,9 +460,11 @@ tr:hover td{background:#19231d}
 .resource-title-icon{width:32px;height:32px;flex:0 0 32px;color:var(--accent-blue)}
 .resource-title-icon svg{width:100%;height:100%}
 .resource-gauge{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;min-width:0}
-.resource-dial{--gauge-color:var(--primary);width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gauge-color) var(--usage),#26332b 0);position:relative;transition:background .25s}
-.resource-dial:before{content:"";position:absolute;inset:7px;background:var(--surface);border-radius:50%}
-.resource-dial span{position:relative;font-size:14px;font-weight:800;color:var(--text)}
+.resource-dial{--gauge-color:var(--primary);width:96px;height:96px;border-radius:50%;display:grid;place-items:center;position:relative;color:var(--gauge-color)}
+.resource-dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transform:rotate(-90deg)}
+.resource-dial .gauge-track{fill:none;stroke:#26332b;stroke-width:8}
+.resource-dial .gauge-value{fill:none;stroke:currentColor;stroke-width:8;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;opacity:0;filter:drop-shadow(0 0 3px currentColor);transition:stroke-dashoffset .35s ease,opacity .2s ease}
+.resource-dial span{position:relative;z-index:1;font-size:14px;font-weight:800;color:var(--text)}
 .dial-ram{--gauge-color:var(--primary)}
 .dial-psram{--gauge-color:var(--accent-blue)}
 .dial-flash{--gauge-color:#a96bff}
@@ -468,6 +478,7 @@ tr:hover td{background:#19231d}
 .network-host{border-top:1px solid var(--border);margin-top:13px;padding-top:9px;text-align:right;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--accent-blue);overflow-wrap:anywhere}
 .hash-total{font-size:35px;line-height:1.1;font-weight:800;letter-spacing:-.8px;margin:8px 0 4px}
 .hash-card{position:relative}
+.hash-card .mini-spark{right:15px;bottom:13px;width:112px;height:42px}
 .hash-storage{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:0;border-top:0;font-size:11px;color:var(--muted)}
 .hash-storage svg{position:absolute;right:22px;top:69px;width:43px;height:43px;color:var(--accent-blue);flex:0 0 auto}
 .dashboard-domain-lists{margin-bottom:20px}
@@ -784,7 +795,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           </div>
           <div class="card kpi kpi-rate-card">
             <div class="kpi-top"><span class="kpi-label">Taxa de Bloqueio</span></div>
-            <div class="rate-ring" id="rate-ring"><span id="k-pct">0%</span></div>
+            <div class="rate-ring" id="rate-ring"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="gauge-track" cx="50" cy="50" r="42"/><circle class="gauge-value" cx="50" cy="50" r="42" pathLength="100"/></svg><span id="k-pct">0%</span></div>
             <div class="kpi-sub">das consultas bloqueadas</div>
           </div>
           <div class="card kpi">
@@ -792,12 +803,14 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <div class="kpi-val" id="k-lat">0 ms</div>
             <span class="kpi-label">Latência DNS</span>
             <div class="kpi-sub">Média por consulta DNS</div>
+            <div id="spark-latency" class="mini-spark spark-blue unavailable" aria-hidden="true"></div>
           </div>
           <div class="card kpi">
             <div class="kpi-top"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span></div>
             <div class="kpi-val" id="k-cache">0%</div>
             <span class="kpi-label">Cache DNS</span>
             <div class="kpi-sub" id="k-cache-usage">Cache RAM: aguardando dados</div>
+            <div id="spark-cache" class="mini-spark spark-blue unavailable" aria-hidden="true"></div>
           </div>
         </div>
 
@@ -862,15 +875,15 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           </div>
           <div class="resource-gauges">
             <div class="resource-gauge">
-              <div class="resource-dial dial-ram" id="bar-ram" style="--usage:0%"><span id="ram-percent">—</span></div>
+              <div class="resource-dial dial-ram" id="bar-ram" style="--usage:0%"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="gauge-track" cx="50" cy="50" r="40"/><circle class="gauge-value" cx="50" cy="50" r="40" pathLength="100"/></svg><span id="ram-percent">—</span></div>
               <strong>RAM</strong><small id="sys-ram">—</small>
             </div>
             <div class="resource-gauge">
-              <div class="resource-dial dial-psram" id="bar-psram" style="--usage:0%"><span id="psram-percent">—</span></div>
+              <div class="resource-dial dial-psram" id="bar-psram" style="--usage:0%"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="gauge-track" cx="50" cy="50" r="40"/><circle class="gauge-value" cx="50" cy="50" r="40" pathLength="100"/></svg><span id="psram-percent">—</span></div>
               <strong>PSRAM</strong><small id="sys-psram">PSRAM: —</small>
             </div>
             <div class="resource-gauge">
-              <div class="resource-dial dial-flash" id="bar-flash" style="--usage:0%"><span id="flash-percent">—</span></div>
+              <div class="resource-dial dial-flash" id="bar-flash" style="--usage:0%"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="gauge-track" cx="50" cy="50" r="40"/><circle class="gauge-value" cx="50" cy="50" r="40" pathLength="100"/></svg><span id="flash-percent">—</span></div>
               <strong>Flash</strong><small id="sys-flash">—</small>
             </div>
           </div>
@@ -891,6 +904,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           <div class="card-head"><div class="card-title"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 9 7.5 15m7-6-1.5 6M8 11h8m-9 3h8"/></svg></span>Domínios em Hash</div></div>
           <div class="hash-total" id="k-hashes">0</div>
           <div class="card-sub">Domínios únicos nas listas ativas</div>
+          <div id="spark-hashes" class="mini-spark spark-green unavailable" aria-hidden="true"></div>
           <div class="hash-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg><span id="k-ratio">Compactado na Flash</span></div>
         </div>
         </div>
@@ -1948,7 +1962,9 @@ async function loadDashboard(){
     $('k-ret').textContent = `Retenção: ${d.retentionDays||30} dias`;
     $('k-blocked').textContent = fmtNum(d.blockedQueries);
     $('k-pct').textContent = Number(d.blockedPct||0).toFixed(1)+'%';
-    $('rate-ring').style.setProperty('--rate', Math.max(0,Math.min(100,Number(d.blockedPct)||0))+'%');
+    const blockedPct = Math.max(0,Math.min(100,Number(d.blockedPct)||0));
+    $('rate-ring').style.setProperty('--rate', blockedPct+'%');
+    setGaugeProgress('rate-ring', blockedPct);
     $('k-lat').textContent = Number(d.avgLatencyMs||0).toFixed(1)+' ms';
     $('k-cache').textContent = Number(d.cacheHitPct||0).toFixed(1)+'%';
     $('k-cache-usage').textContent = `RAM: ${fmtNum(d.cacheUsed||0)} / ${fmtNum(d.cacheMax||0)} entradas`;
@@ -2026,14 +2042,14 @@ async function loadDashboard(){
       : 'PSRAM não detectada';
     const totalHeap = Number(d.totalHeap)||0;
     const ramPct = totalHeap ? Math.max(0, Math.min(100, Math.round((1 - (d.freeHeap/totalHeap))*100))) : 0;
-    $('bar-ram').style.setProperty('--usage', ramPct+'%');
+    setGaugeProgress('bar-ram', ramPct);
     $('ram-percent').textContent = totalHeap ? ramPct+'%' : 'N/D';
     const psramPct = d.totalPsram ? Math.max(0,Math.min(100,Math.round((1-(d.freePsram/d.totalPsram))*100))) : 0;
-    $('bar-psram').style.setProperty('--usage', psramPct+'%');
+    setGaugeProgress('bar-psram', psramPct);
     $('psram-percent').textContent = d.totalPsram ? psramPct+'%' : 'N/D';
     $('sys-flash').textContent = `${fmtBytes(d.fsUsed)} / ${fmtBytes(d.fsTotal)}`;
     const fsPct = d.fsTotal ? Math.max(0, Math.min(100, Math.round((d.fsUsed*100)/d.fsTotal))) : 0;
-    $('bar-flash').style.setProperty('--usage', fsPct+'%');
+    setGaugeProgress('bar-flash', fsPct);
     $('flash-percent').textContent = d.fsTotal ? fsPct+'%' : 'N/D';
     $('sys-wifi').textContent = `${d.ssid} (${d.rssi} dBm)`;
     $('sys-mdns').textContent = `http://${d.hostname}.local`;
@@ -2045,6 +2061,10 @@ async function loadDashboard(){
     const hourlyAllowed = d.hourlyAllowed||[], hourlyBlocked = d.hourlyBlocked||[];
     renderMiniSparkline('spark-queries',hourlyAllowed.map((v,i)=>(Number(v)||0)+(Number(hourlyBlocked[i])||0)));
     renderMiniSparkline('spark-blocked',hourlyBlocked);
+    // Firmware exposes current latency/cache/hash totals, but no per-period history for these metrics.
+    renderMiniSparkline('spark-latency',[]);
+    renderMiniSparkline('spark-cache',[]);
+    renderMiniSparkline('spark-hashes',[]);
     renderChart();
     renderTopList('top-blocked', d.topBlocked||[], true);
     renderTopList('top-queried', d.topQueried||[], false);
@@ -2078,13 +2098,29 @@ function setChartMode(m){
   renderChart();
 }
 
+function setGaugeProgress(id, percent){
+  const el=$(id); if(!el) return;
+  const value=Math.max(0,Math.min(100,Number(percent)||0));
+  el.style.setProperty('--usage',value+'%');
+  const arc=el.querySelector('.gauge-value');
+  if(arc){arc.style.strokeDashoffset=String(100-value);arc.style.opacity=value>0?'1':'0';}
+}
+
 function renderMiniSparkline(id, values){
-  const el=$(id), points=(values||[]).map(Number);
+  const el=$(id), points=(values||[]).map(Number).filter(Number.isFinite);
   if(!el) return;
-  if(points.length<2 || !points.some(v=>v>0)){el.innerHTML='';return;}
-  const w=120,h=32,pad=2,max=Math.max(1,...points);
-  const coords=points.map((v,i)=>`${pad+i*(w-2*pad)/(points.length-1)},${h-pad-(Math.max(0,v)/max)*(h-2*pad)}`).join(' ');
-  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${coords}"/></svg>`;
+  if(points.length<2){el.classList.add('unavailable');el.innerHTML='';return;}
+  el.classList.remove('unavailable');
+  const w=120,h=32,pad=2,min=Math.min(0,...points),max=Math.max(1,...points);
+  const xAt=i=>pad+i*(w-2*pad)/(points.length-1);
+  const yAt=v=>h-pad-(Math.max(min,v)-min)/(max-min||1)*(h-2*pad);
+  const coords=points.map((v,i)=>[xAt(i),yAt(v)]);
+  let path=`M ${coords[0][0]} ${coords[0][1]}`;
+  for(let i=0;i<coords.length-1;i++){
+    const p0=coords[Math.max(0,i-1)],p1=coords[i],p2=coords[i+1],p3=coords[Math.min(coords.length-1,i+2)];
+    path+=` C ${p1[0]+(p2[0]-p0[0])/6} ${p1[1]+(p2[1]-p0[1])/6} ${p2[0]-(p3[0]-p1[0])/6} ${p2[1]-(p3[1]-p1[1])/6} ${p2[0]} ${p2[1]}`;
+  }
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true"><path d="${path}"/></svg>`;
 }
 
 function renderChart(){
@@ -2101,9 +2137,12 @@ function renderChart(){
     const days=(d.dailyHistory||[]).slice(mode==='7d'?-7:-30);
     rows=days.map(x=>({q:(Number(x.a)||0)+(Number(x.b)||0),b:Number(x.b)||0,label:x.d>15000?new Date(x.d*86400*1000).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'}):`Dia ${x.d}`}));
   }
-  if(!rows.length||!rows.some(r=>r.q>0)){
-    box.innerHTML='<div class="chart-empty">Sem atividade registrada neste período.</div>';
-    axis.innerHTML='<span>Sem histórico disponível</span>';
+  if(!rows.length){
+    const width=860,height=232,padX=48,padY=14,plotH=height-padY*2;
+    let grid='';
+    for(let i=0;i<4;i++){const y=padY+i*(plotH/3);grid+=`<line class="activity-gridline" x1="${padX}" y1="${y}" x2="${width-padX}" y2="${y}"/>`;}
+    box.innerHTML=`<svg class="activity-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Histórico de consultas DNS indisponível">${grid}<text class="activity-empty-label" x="${width/2}" y="${height/2}">N/D</text></svg>`;
+    axis.innerHTML='<span>N/D</span>';
     return;
   }
   const width=860,height=232,padX=48,padY=14,plotH=height-padY*2,maxV=Math.max(1,...rows.map(r=>r.q));
