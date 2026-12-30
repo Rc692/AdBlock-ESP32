@@ -33,7 +33,7 @@ static const char WEB_UI_HTML[] PROGMEM = R"rawliteral(<!DOCTYPE html>
   --purple-soft:#2d2945;
   --radius:16px;
   --shadow:0 10px 30px rgba(0,0,0,.18);
-  --sidebar-w:248px;
+  --sidebar-w:240px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.48;min-height:100vh;-webkit-font-smoothing:antialiased}
@@ -353,8 +353,8 @@ tr:hover td{background:#19231d}
 .topbar-account:hover{background:var(--surface)}
 .topbar-account svg{width:17px;height:17px;color:var(--muted)}
 #top-network-dot.offline{background:var(--danger);box-shadow:none}
-.container{padding-top:18px}
-.hero-card{min-height:142px;padding:24px 28px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 55%,rgba(53,217,130,.12),transparent 34%),linear-gradient(112deg,#10241a,#111c16 70%);border-color:#28543b}
+.container{padding-top:12px}
+.hero-card{min-height:142px;margin-bottom:23px;padding:24px 28px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 82% 55%,rgba(53,217,130,.12),transparent 34%),linear-gradient(112deg,#10241a,#111c16 70%);border-color:#28543b}
 .hero-card:after{content:"";position:absolute;pointer-events:none;inset:0 14% 0 37%;opacity:.33;background:repeating-radial-gradient(ellipse at 70% 20%,transparent 0 25px,rgba(53,217,130,.32) 26px 27px,transparent 28px 46px);mask-image:linear-gradient(90deg,transparent,#000 30%,#000 85%,transparent)}
 .hero-left,.hero-actions{position:relative;z-index:1}
 .hero-shield{width:82px;height:90px;border:0;background:transparent;box-shadow:none;padding:2px;color:var(--primary)}
@@ -365,7 +365,7 @@ tr:hover td{background:#19231d}
 .system-online{display:inline-flex;align-items:center;gap:9px;border:1px solid rgba(53,217,130,.5);border-radius:999px;padding:9px 14px;color:#a6f3c8;font-size:13px;font-weight:700;white-space:nowrap;background:rgba(9,25,16,.5)}
 .system-online.offline{border-color:rgba(240,100,100,.55);color:#ffb7b7;background:var(--danger-soft)}
 .system-online.offline .online-dot{background:var(--danger);box-shadow:none}
-.dashboard-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.dashboard-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-bottom:25px}
 .dashboard-kpis .card{min-width:0;min-height:176px;margin-bottom:0;padding:17px;position:relative;overflow:hidden}
 .dashboard-kpis .kpi-val{font-size:27px;letter-spacing:-.6px;white-space:nowrap}
 .dashboard-kpis .kpi-top{gap:7px}
@@ -383,9 +383,13 @@ tr:hover td{background:#19231d}
 .mini-spark polyline{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 .spark-green{color:var(--primary)}
 .spark-red{color:var(--danger)}
-.dashboard-activity-grid{display:grid;grid-template-columns:minmax(0,1.85fr) minmax(285px,.95fr);gap:16px;align-items:stretch;margin-bottom:18px}
+.dashboard-activity-grid{display:grid;grid-template-columns:minmax(0,2.14fr) minmax(285px,1fr);gap:20px;align-items:stretch;margin-bottom:22px}
 .dashboard-activity-grid>.card{margin-bottom:0;min-width:0}
-.activity-card{padding:20px 22px}
+.activity-card{padding:20px 26px}
+.activity-heading{display:flex;align-items:center;gap:23px}
+.activity-heading>svg{width:31px;height:34px;flex:0 0 31px;color:var(--primary)}
+.activity-heading .card-title{font-size:22px}
+.activity-heading .card-sub{font-size:14px}
 .chart-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .chart-periods{flex-wrap:nowrap}
 .chart-period{padding:6px 10px;font-size:12px}
@@ -440,11 +444,15 @@ tr:hover td{background:#19231d}
 .latency-mini-grid>div{display:grid;gap:2px;min-width:0}
 .latency-mini-grid span,.latency-mini-grid small{font-size:10.5px;color:var(--muted)}
 .latency-mini-grid strong{font-size:15px;color:var(--text)}
-.dashboard-bottom-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:18px}
+.dashboard-bottom-grid{display:grid;grid-template-columns:minmax(0,1.1fr) repeat(2,minmax(0,1fr));gap:20px;margin-bottom:18px}
 .dashboard-bottom-grid>.card{min-width:0;margin-bottom:0}
 .resource-gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.resource-card .card-head .card-sub{display:none}
+.resource-card .card-title{display:flex;align-items:center;gap:12px;font-size:18px}
+.resource-title-icon{width:32px;height:32px;flex:0 0 32px;color:var(--accent-blue)}
+.resource-title-icon svg{width:100%;height:100%}
 .resource-gauge{display:flex;align-items:center;flex-direction:column;gap:5px;text-align:center;min-width:0}
-.resource-dial{--gauge-color:var(--primary);width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gauge-color) var(--usage),#26332b 0);position:relative;transition:background .25s}
+.resource-dial{--gauge-color:var(--primary);width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gauge-color) var(--usage),#26332b 0);position:relative;transition:background .25s}
 .resource-dial:before{content:"";position:absolute;inset:7px;background:var(--surface);border-radius:50%}
 .resource-dial span{position:relative;font-size:14px;font-weight:800;color:var(--text)}
 .dial-ram{--gauge-color:var(--primary)}
@@ -459,23 +467,62 @@ tr:hover td{background:#19231d}
 .network-list strong{min-width:0;color:var(--text);font-weight:600;text-align:right;overflow-wrap:anywhere}
 .network-host{border-top:1px solid var(--border);margin-top:13px;padding-top:9px;text-align:right;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--accent-blue);overflow-wrap:anywhere}
 .hash-total{font-size:35px;line-height:1.1;font-weight:800;letter-spacing:-.8px;margin:8px 0 4px}
-.hash-storage{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
-.hash-storage svg{width:22px;height:22px;color:var(--accent-blue);flex:0 0 auto}
+.hash-card{position:relative}
+.hash-storage{display:flex;align-items:center;gap:8px;margin-top:13px;padding-top:0;border-top:0;font-size:11px;color:var(--muted)}
+.hash-storage svg{position:absolute;right:22px;top:69px;width:43px;height:43px;color:var(--accent-blue);flex:0 0 auto}
 .dashboard-domain-lists{margin-bottom:20px}
 /* Premium dashboard reference refinements */
 @media(min-width:901px){.container{max-width:1360px;padding-left:24px;padding-right:24px}}
+.sidebar{padding-left:14px;padding-right:14px}
+.sidebar>*:not(.sidebar-chip-art){position:relative;z-index:1}
+.sb-nav{flex:0 0 auto;gap:0;margin-left:-14px;margin-right:-14px}
+.sb-item{min-height:59px;padding:17px 13px 17px 32px;gap:32px;border-radius:0;font-size:16px}
+.sb-nav .sb-item:last-child{min-height:50px;padding-top:12px;padding-bottom:12px}
+.sb-utility .sb-item{min-height:50px;padding-top:12px;padding-bottom:12px}
+.sb-item svg{width:26px;height:26px}
+.sb-utility{margin-top:0}
+.sidebar-chip-art{position:absolute;z-index:0;left:0;right:0;bottom:0;height:300px;flex:0 0 300px;opacity:.58}
+.sidebar-chip-art svg{height:300px;max-width:none}
+.topbar{min-height:66px;padding-left:40px;padding-right:36px}
+.hero-card{min-height:140px;margin-bottom:25px;padding:9px 28px 9px 32px}
+.hero-left{gap:36px}
+.hero-shield{width:125px;height:120px;flex:0 0 125px}
+.dashboard-kpis{gap:18px;margin-bottom:25px}
+.dashboard-activity-grid{grid-template-columns:minmax(0,2.14fr) minmax(285px,1fr);gap:20px;margin-bottom:22px}
+.dashboard-activity-grid>.card{height:281px}
+.dashboard-bottom-grid{grid-template-columns:minmax(0,1.09fr) repeat(2,minmax(0,1fr));gap:20px}
+.dashboard-bottom-grid>.card{padding-top:16px}
+.dashboard-domain-lists{margin-top:40px}
+.chart-box.chart-line{height:150px}
+.doh-status-mark{width:76px;height:76px;flex-basis:76px}
+.resource-dial{width:84px;height:84px}
+.resource-card{padding-bottom:16px}
+.resource-card .card-head{margin-bottom:10px}
+.resource-gauges{margin-top:4px}
+.resource-gauge{gap:3px}
+.network-list{gap:9px}
+.network-host{margin-top:7px;padding-top:5px}
+.doh-overview-card{padding-left:28px;padding-right:22px}
+.doh-overview-card .card-title{gap:22px;font-size:20px}
+.doh-title-icon{width:28px;height:28px;flex-basis:28px}
+.resource-card .card-head .card-sub{display:none}
+@media(max-width:1240px){.resource-dial{width:82px;height:82px}}
+@media(max-width:1050px){.dashboard-activity-grid>.card{height:auto}}
+@media(max-width:900px){.sb-nav{flex:1 1 auto;margin:0;gap:4px}.sb-item{min-height:44px;padding:11px 13px;gap:11px;font-size:14px}.sb-item svg{width:19px;height:19px}.sidebar-chip-art{display:none}.dashboard-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.dashboard-bottom-grid{grid-template-columns:1fr;gap:10px}.chart-box.chart-line{height:155px}.resource-dial{width:72px;height:72px}}
 .sb-item{position:relative;border-radius:0 10px 10px 0}
 .sb-item.active:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary);border-radius:0 4px 4px 0}
-.sb-brand{min-height:178px;justify-content:center;gap:8px}
-.sb-brand-mark{width:82px;height:94px;color:var(--primary);filter:drop-shadow(0 0 10px rgba(53,217,130,.16))}
+.sb-brand{min-height:184px;justify-content:flex-start;padding-top:7px;gap:6px}
+.sb-brand-mark{width:100px;height:100px;color:var(--primary);filter:drop-shadow(0 0 10px rgba(53,217,130,.16))}
 .sb-brand-mark svg{width:100%;height:100%}
-.sb-brand-name{font-size:18px;line-height:1.15;font-weight:800;color:var(--text);letter-spacing:-.3px}
-.sb-brand-caption{font-size:12px;color:var(--muted);font-weight:500}
+.sb-brand-name{font-size:23px;line-height:1.15;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.sb-brand-caption{font-size:15px}
+.sb-brand-caption{font-size:14px;color:var(--muted);font-weight:500}
 .hero-card:after{content:"";position:absolute;inset:0 8% 0 30%;pointer-events:none;opacity:.78;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 160' fill='none'%3E%3Cpath d='M0 112C145 112 151 145 271 115S412 16 520 68 660 127 750 78 833 36 900 50' stroke='%2335d982' stroke-opacity='.52' stroke-width='1.5'/%3E%3Cpath d='M0 122C140 122 160 151 280 122S410 30 520 78 669 138 754 88 842 48 900 60' stroke='%2335d982' stroke-opacity='.28' stroke-width='1'/%3E%3Cpath d='M20 98C156 98 185 136 292 105S421 3 530 57 666 111 752 64 838 25 900 39' stroke='%2335d982' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");background-size:100% 100%;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 90%,transparent)}
 .dashboard-kpis .card{min-height:200px;padding:17px 18px}
 .dashboard-kpis .kpi-top{justify-content:flex-start;margin-bottom:9px}
 .dashboard-kpis .kpi-icon{width:48px;height:48px;border-radius:14px}
-.dashboard-kpis .kpi-icon svg{width:30px;height:30px}
+.dashboard-kpis .kpi-icon svg{width:36px;height:36px}
 .dashboard-kpis .kpi-label{font-size:16px;line-height:1.25;color:var(--text);font-weight:600}
 .dashboard-kpis .kpi-val{font-size:34px;margin-bottom:1px}
 .dashboard-kpis .kpi-sub{font-size:13px}
@@ -488,7 +535,7 @@ tr:hover td{background:#19231d}
 .mini-spark{width:112px;height:48px;right:11px;bottom:8px}
 .hash-card .card-title .kpi-icon{width:40px;height:40px}
 .hash-card .card-title .kpi-icon svg{width:25px;height:25px}
-.chart-box.chart-line{height:250px}
+.chart-box.chart-line{height:150px}
 .chart-axis{padding-left:40px;padding-right:8px;font-size:11px}
 .activity-y-label{fill:#a7b2ab;font-size:13px;font-family:Arial,sans-serif;text-anchor:end;dominant-baseline:middle}
 @media(max-width:1240px){.dashboard-kpis .card{min-height:182px}.dashboard-kpis .kpi-icon{width:42px;height:42px}.dashboard-kpis .kpi-icon svg{width:26px;height:26px}.kpi-rate-card .rate-ring{width:88px;height:88px}}
@@ -534,6 +581,19 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   #toast{left:12px;right:12px;top:12px;max-width:none}
 }
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
+.sb-foot{border-top:0;padding-top:0;margin-top:0;gap:0}
+.sb-ip-box,.sb-foot .badge{display:none}
+.sb-foot .btn{width:100%;min-height:50px;justify-content:flex-start;gap:32px;padding:12px 13px 12px 32px;border-radius:0;font-size:16px;color:var(--text)}
+.sb-utility .sb-item span{white-space:nowrap}
+.sb-foot .btn svg{width:26px;height:26px}
+.sidebar-chip-art{color:var(--primary)}
+.activity-card{padding:16px 26px 2px}
+.activity-card .card-head{margin-bottom:8px}
+.chart-legend{margin:0 4px -4px}
+.chart-axis{margin-top:0}
+@media(max-width:900px){.sb-foot .btn{min-height:44px;padding:7px 10px;font-size:13px}.sb-foot .btn svg{width:19px;height:19px}}
+@media(max-width:680px){.activity-card{padding:15px 13px}}
+@media(max-width:600px){.hero-card{padding:18px}.hero-left{gap:12px}.hero-shield{width:60px;height:60px;flex-basis:60px}}
 </style>
 </head>
 <body>
@@ -646,11 +706,11 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;padding:0 4px">
         <span id="sb-doh-badge" class="badge b-ok">DoH Privado</span>
-        <button class="btn btn-ghost btn-sm" onclick="logout()">Sair</button>
+        <button class="btn btn-ghost btn-sm" onclick="logout()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 17 15 12 10 7M15 12H3"/><path d="M12 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3h-6"/></svg>Sair</button>
       </div>
     </div>
     <div class="sidebar-chip-art" aria-hidden="true">
-      <svg viewBox="0 0 220 150" fill="none">
+      <svg viewBox="0 0 220 150" preserveAspectRatio="none" fill="none">
         <g stroke="currentColor" stroke-width="1.5" opacity=".58"><path d="M0 28h42l18 18M0 48h29l26 26M0 71h42l16 16M0 113h42l17-17M220 28h-42l-18 18m60 22h-32l-18 18m50 29h-44l-18-18M75 0v23m25-23v19m25-19v23m25-23v25M75 150v-25m25 25v-22m25 22v-26m25 26v-25"/><path d="M40 28h-20M30 48H9M40 113H15m165-85h20m-15 42h26m-37 45h29M75 35l-15-15M146 37l16-16M76 114l-17 17m87-17 18 18"/></g>
         <rect x="62" y="42" width="96" height="70" rx="9" fill="#0b100d" stroke="#35d982" stroke-width="2"/>
         <path d="M77 51h66v51H77z" fill="#111c16" stroke="#26332b"/>
@@ -679,7 +739,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         <span class="topbar-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Uptime: <strong id="top-uptime">—</strong></span>
       </div>
       <button class="topbar-account" type="button" onclick="logout()" title="Sair da conta">
-        <i class="online-dot" aria-hidden="true"></i><span>Administrador</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+        <i class="online-dot" aria-hidden="true"></i><span>admin</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
       </button>
     </header>
 
@@ -744,9 +804,9 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         <div class="dashboard-activity-grid">
         <div class="card activity-card">
           <div class="card-head">
-            <div>
-              <div class="card-title">Atividade DNS</div>
-              <div class="card-sub">Histórico real de consultas e bloqueios.</div>
+            <div class="activity-heading">
+              <svg viewBox="0 0 32 36" fill="currentColor" aria-hidden="true"><rect x="2" y="20" width="6" height="14" rx="1"/><rect x="12" y="11" width="6" height="23" rx="1"/><rect x="22" y="2" width="6" height="32" rx="1"/></svg>
+              <div><div class="card-title">Atividade DNS</div><div class="card-sub">Histórico real de consultas e bloqueios.</div></div>
             </div>
             <div class="chart-controls">
               <div class="subtabs chart-periods" role="group" aria-label="Período do histórico DNS">
@@ -796,7 +856,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         <div class="card resource-card">
           <div class="card-head">
             <div>
-              <div class="card-title" id="sys-chip-title">Recursos do Sistema</div>
+              <div class="card-title"><span class="resource-title-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3m14-6h3m-3 6h3"/></svg></span><span id="sys-chip-title">Recursos do Sistema</span></div>
               <div class="card-sub">Uso atual de RAM, PSRAM e armazenamento.</div>
             </div>
           </div>
@@ -828,7 +888,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         </div>
 
         <div class="card hash-card">
-          <div class="card-head"><div class="card-title"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>Domínios em Hash</div></div>
+          <div class="card-head"><div class="card-title"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="M9 9 7.5 15m7-6-1.5 6M8 11h8m-9 3h8"/></svg></span>Domínios em Hash</div></div>
           <div class="hash-total" id="k-hashes">0</div>
           <div class="card-sub">Domínios únicos nas listas ativas</div>
           <div class="hash-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg><span id="k-ratio">Compactado na Flash</span></div>
