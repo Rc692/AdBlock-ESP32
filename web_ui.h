@@ -462,6 +462,37 @@ tr:hover td{background:#19231d}
 .hash-storage{display:flex;align-items:center;gap:8px;margin-top:18px;padding-top:12px;border-top:1px solid var(--border);font-size:11px;color:var(--muted)}
 .hash-storage svg{width:22px;height:22px;color:var(--accent-blue);flex:0 0 auto}
 .dashboard-domain-lists{margin-bottom:20px}
+/* Premium dashboard reference refinements */
+@media(min-width:901px){.container{max-width:1360px;padding-left:24px;padding-right:24px}}
+.sb-item{position:relative;border-radius:0 10px 10px 0}
+.sb-item.active:before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--primary);border-radius:0 4px 4px 0}
+.sb-brand{min-height:178px;justify-content:center;gap:8px}
+.sb-brand-mark{width:82px;height:94px;color:var(--primary);filter:drop-shadow(0 0 10px rgba(53,217,130,.16))}
+.sb-brand-mark svg{width:100%;height:100%}
+.sb-brand-name{font-size:18px;line-height:1.15;font-weight:800;color:var(--text);letter-spacing:-.3px}
+.sb-brand-caption{font-size:12px;color:var(--muted);font-weight:500}
+.hero-card:after{content:"";position:absolute;inset:0 8% 0 30%;pointer-events:none;opacity:.78;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 900 160' fill='none'%3E%3Cpath d='M0 112C145 112 151 145 271 115S412 16 520 68 660 127 750 78 833 36 900 50' stroke='%2335d982' stroke-opacity='.52' stroke-width='1.5'/%3E%3Cpath d='M0 122C140 122 160 151 280 122S410 30 520 78 669 138 754 88 842 48 900 60' stroke='%2335d982' stroke-opacity='.28' stroke-width='1'/%3E%3Cpath d='M20 98C156 98 185 136 292 105S421 3 530 57 666 111 752 64 838 25 900 39' stroke='%2335d982' stroke-opacity='.22' stroke-width='1'/%3E%3C/svg%3E");background-size:100% 100%;mask-image:linear-gradient(90deg,transparent,#000 20%,#000 90%,transparent)}
+.dashboard-kpis .card{min-height:200px;padding:17px 18px}
+.dashboard-kpis .kpi-top{justify-content:flex-start;margin-bottom:9px}
+.dashboard-kpis .kpi-icon{width:48px;height:48px;border-radius:14px}
+.dashboard-kpis .kpi-icon svg{width:30px;height:30px}
+.dashboard-kpis .kpi-label{font-size:16px;line-height:1.25;color:var(--text);font-weight:600}
+.dashboard-kpis .kpi-val{font-size:34px;margin-bottom:1px}
+.dashboard-kpis .kpi-sub{font-size:13px}
+.kpi-rate-card{grid-template-columns:auto 1fr;column-gap:14px;align-content:center}
+.kpi-rate-card .kpi-top{grid-column:2;grid-row:1;align-self:end;margin:0 0 4px}
+.kpi-rate-card .rate-ring{grid-column:1;grid-row:1 / span 2;width:108px;height:108px;margin:0}
+.kpi-rate-card .rate-ring:before{inset:8px}
+.kpi-rate-card .rate-ring span{font-size:19px}
+.kpi-rate-card .kpi-sub{grid-column:2;grid-row:2;align-self:start}
+.mini-spark{width:112px;height:48px;right:11px;bottom:8px}
+.hash-card .card-title .kpi-icon{width:40px;height:40px}
+.hash-card .card-title .kpi-icon svg{width:25px;height:25px}
+.chart-box.chart-line{height:250px}
+.chart-axis{padding-left:40px;padding-right:8px;font-size:11px}
+.activity-y-label{fill:#a7b2ab;font-size:13px;font-family:Arial,sans-serif;text-anchor:end;dominant-baseline:middle}
+@media(max-width:1240px){.dashboard-kpis .card{min-height:182px}.dashboard-kpis .kpi-icon{width:42px;height:42px}.dashboard-kpis .kpi-icon svg{width:26px;height:26px}.kpi-rate-card .rate-ring{width:88px;height:88px}}
+@media(max-width:680px){.sb-brand{min-height:0}.dashboard-kpis .card{min-height:162px}.dashboard-kpis .kpi-label{font-size:13px}.dashboard-kpis .kpi-val{font-size:27px}.dashboard-kpis .kpi-icon{width:38px;height:38px}.dashboard-kpis .kpi-icon svg{width:23px;height:23px}.kpi-rate-card{grid-template-columns:1fr auto}.kpi-rate-card .kpi-top{grid-column:1/-1;grid-row:1}.kpi-rate-card .rate-ring{grid-column:1;grid-row:2;width:74px;height:74px}.kpi-rate-card .kpi-sub{grid-column:2;grid-row:2}.mini-spark{width:82px;height:36px}}
 @media(max-width:1240px){.dashboard-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-activity-grid{grid-template-columns:minmax(0,1.35fr) minmax(275px,1fr)}}
 @media(max-width:1050px){.dashboard-activity-grid{grid-template-columns:1fr}.doh-overview-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}.doh-overview-card>.card-head,.doh-health-card,.doh-provider-row{grid-column:1/-1}.doh-latencies{margin-top:0}}
 @media(max-width:900px){.topbar{display:none}.sidebar-chip-art{display:none}.dashboard-bottom-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.mobile-bar{flex-wrap:wrap;gap:7px 12px}.mobile-status{order:3;flex-basis:100%;display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--border);padding-top:6px;font-size:10.5px;color:var(--muted)}.mobile-status span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
@@ -596,7 +627,8 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
   <!-- Desktop Sidebar -->
   <aside class="sidebar">
     <div class="sb-brand">
-      <img src="/logo-full.png?v=2" alt="AdBlock-ESP32">
+      <span class="sb-brand-mark" aria-hidden="true"><svg viewBox="0 0 64 72" fill="none"><path d="M32 4 56 13v18c0 16-9.8 26.5-24 34C17.8 57.5 8 47 8 31V13L32 4Z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="m20 35 8 8 17-19" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <div class="sb-brand-name">AdBlock-ESP32</div>
       <div class="sb-brand-caption">Sua rede mais segura</div>
     </div>
     <nav class="sb-nav" id="sb-nav"></nav>
@@ -677,30 +709,34 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
 
         <div class="dashboard-kpis">
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Consultas DNS</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/><text x="12" y="15" text-anchor="middle" fill="currentColor" stroke="none" font-size="7" font-weight="700">DNS</text></svg></span></div>
             <div class="kpi-val" id="k-total">0</div>
+            <span class="kpi-label">Consultas DNS</span>
             <div class="kpi-sub" id="k-ret">Consultas registradas</div>
             <div id="spark-queries" class="mini-spark spark-green" aria-hidden="true"></div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Bloqueios</span><span class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 9 6 6m0-6-6 6"/></svg></span></div>
             <div class="kpi-val" id="k-blocked">0</div>
+            <span class="kpi-label">Bloqueios</span>
             <div class="kpi-sub">Anúncios e ameaças filtrados</div>
             <div id="spark-blocked" class="mini-spark spark-red" aria-hidden="true"></div>
           </div>
           <div class="card kpi kpi-rate-card">
-            <div class="kpi-top"><span class="kpi-label">Taxa de Bloqueio</span><span class="kpi-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v18m-7-7 7 7 7-7"/><path d="M5 4h14"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-label">Taxa de Bloqueio</span></div>
             <div class="rate-ring" id="rate-ring"><span id="k-pct">0%</span></div>
             <div class="kpi-sub">das consultas bloqueadas</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Latência DNS</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span></div>
             <div class="kpi-val" id="k-lat">0 ms</div>
+            <span class="kpi-label">Latência DNS</span>
             <div class="kpi-sub">Média por consulta DNS</div>
           </div>
           <div class="card kpi">
-            <div class="kpi-top"><span class="kpi-label">Cache DNS</span><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span></div>
+            <div class="kpi-top"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span></div>
             <div class="kpi-val" id="k-cache">0%</div>
+            <span class="kpi-label">Cache DNS</span>
             <div class="kpi-sub" id="k-cache-usage">Cache RAM: aguardando dados</div>
           </div>
         </div>
@@ -792,7 +828,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
         </div>
 
         <div class="card hash-card">
-          <div class="card-head"><div class="card-title"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 9 22m6-20-3 20M4 9h17M3 15h17"/></svg></span>Domínios em Hash</div></div>
+          <div class="card-head"><div class="card-title"><span class="kpi-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg></span>Domínios em Hash</div></div>
           <div class="hash-total" id="k-hashes">0</div>
           <div class="card-sub">Domínios únicos nas listas ativas</div>
           <div class="hash-storage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg><span id="k-ratio">Compactado na Flash</span></div>
@@ -2010,18 +2046,31 @@ function renderChart(){
     axis.innerHTML='<span>Sem histórico disponível</span>';
     return;
   }
-  const width=800,height=220,padX=14,padY=16,plotH=height-padY*2,maxV=Math.max(1,...rows.map(r=>r.q));
+  const width=860,height=232,padX=48,padY=14,plotH=height-padY*2,maxV=Math.max(1,...rows.map(r=>r.q));
   const xAt=i=>rows.length===1?width/2:padX+i*(width-padX*2)/(rows.length-1);
   const yAt=v=>height-padY-(Math.max(0,v)/maxV)*plotH;
   const queryPts=rows.map((r,i)=>`${xAt(i).toFixed(1)},${yAt(r.q).toFixed(1)}`).join(' ');
   const blockPts=rows.map((r,i)=>`${xAt(i).toFixed(1)},${yAt(r.b).toFixed(1)}`).join(' ');
+  const smoothPath=points=>{
+    if(points.length<3)return `M ${points.map(p=>p.join(' ')).join(' L ')}`;
+    let path=`M ${points[0][0]} ${points[0][1]}`;
+    for(let i=0;i<points.length-1;i++){
+      const p0=points[Math.max(0,i-1)],p1=points[i],p2=points[i+1],p3=points[Math.min(points.length-1,i+2)];
+      const c1x=p1[0]+(p2[0]-p0[0])/6,c1y=p1[1]+(p2[1]-p0[1])/6;
+      const c2x=p2[0]-(p3[0]-p1[0])/6,c2y=p2[1]-(p3[1]-p1[1])/6;
+      path+=` C ${c1x} ${c1y} ${c2x} ${c2y} ${p2[0]} ${p2[1]}`;
+    }
+    return path;
+  };
+  const queryPath=smoothPath(rows.map((r,i)=>[xAt(i),yAt(r.q)]));
+  const blockPath=smoothPath(rows.map((r,i)=>[xAt(i),yAt(r.b)]));
   const baseY=height-padY;
-  const queryArea=`M ${xAt(0)} ${baseY} L ${queryPts.replaceAll(' ',', ')} L ${xAt(rows.length-1)} ${baseY} Z`;
-  const blockArea=`M ${xAt(0)} ${baseY} L ${blockPts.replaceAll(' ',', ')} L ${xAt(rows.length-1)} ${baseY} Z`;
+  const queryArea=`M ${xAt(0)} ${baseY} L ${queryPath.slice(2)} L ${xAt(rows.length-1)} ${baseY} Z`;
+  const blockArea=`M ${xAt(0)} ${baseY} L ${blockPath.slice(2)} L ${xAt(rows.length-1)} ${baseY} Z`;
   let grid='';
-  for(let i=0;i<4;i++){const y=padY+i*(plotH/3);grid+=`<line class="activity-gridline" x1="${padX}" y1="${y}" x2="${width-padX}" y2="${y}"/>`;}
+  for(let i=0;i<4;i++){const y=padY+i*(plotH/3),value=Math.round(maxV*(1-i/3));grid+=`<line class="activity-gridline" x1="${padX}" y1="${y}" x2="${width-padX}" y2="${y}"/><text class="activity-y-label" x="${padX-9}" y="${y}">${fmtNum(value)}</text>`;}
   const markers=rows.map((r,i)=>`<circle class="activity-point-queries" cx="${xAt(i)}" cy="${yAt(r.q)}" r="${rows.length===1?5:2.2}"><title>${rows[i].label}: ${fmtNum(r.q)} consultas</title></circle><circle class="activity-point-blocks" cx="${xAt(i)}" cy="${yAt(r.b)}" r="${rows.length===1?4:1.8}"><title>${rows[i].label}: ${fmtNum(r.b)} bloqueios</title></circle>`).join('');
-  box.innerHTML=`<svg class="activity-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Consultas DNS e bloqueios no período selecionado"><defs><linearGradient id="activity-query-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#35d982" stop-opacity=".25"/><stop offset="1" stop-color="#35d982" stop-opacity="0"/></linearGradient><linearGradient id="activity-block-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#399bff" stop-opacity=".18"/><stop offset="1" stop-color="#399bff" stop-opacity="0"/></linearGradient></defs>${grid}<path class="activity-area-queries" d="${queryArea}"/><path class="activity-area-blocks" d="${blockArea}"/><polyline class="activity-line-queries" points="${queryPts}"/><polyline class="activity-line-blocks" points="${blockPts}"/>${markers}</svg>`;
+  box.innerHTML=`<svg class="activity-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" role="img" aria-label="Consultas DNS e bloqueios no período selecionado"><defs><linearGradient id="activity-query-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#35d982" stop-opacity=".25"/><stop offset="1" stop-color="#35d982" stop-opacity="0"/></linearGradient><linearGradient id="activity-block-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#399bff" stop-opacity=".18"/><stop offset="1" stop-color="#399bff" stop-opacity="0"/></linearGradient></defs>${grid}<path class="activity-area-queries" d="${queryArea}"/><path class="activity-area-blocks" d="${blockArea}"/><path class="activity-line-queries" d="${queryPath}"/><path class="activity-line-blocks" d="${blockPath}"/>${markers}</svg>`;
   const labelIndexes=[0,Math.round((rows.length-1)*.25),Math.round((rows.length-1)*.5),Math.round((rows.length-1)*.75),rows.length-1];
   axis.innerHTML=[...new Set(labelIndexes)].map(i=>`<span>${rows[i].label}</span>`).join('');
 }
