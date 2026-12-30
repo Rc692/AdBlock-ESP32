@@ -313,12 +313,14 @@ inline void handleDashboard() {
   addSecurityHeaders();
 
   String out;
-  out.reserve(4000);
+  out.reserve(4300);
   out = "{";
   out += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
+  out += "\"gateway\":\"" + WiFi.gatewayIP().toString() + "\",";
   out += "\"hostname\":\""; appendJsonEscaped(out, gConfig.hostname); out += "\",";
   out += "\"ssid\":\""; appendJsonEscaped(out, gConfig.wifiSsid); out += "\",";
   out += "\"rssi\":" + String(WiFi.RSSI()) + ",";
+  out += "\"dohUrl1\":\""; appendJsonEscaped(out, gConfig.dohUrl1); out += "\",";
   out += "\"upstreamMode\":" + String(gConfig.upstreamMode) + ",";
   out += "\"retentionDays\":" + String(gConfig.retentionDays) + ",";
   out += "\"dohServed\":" + String(gDnsServer.dohQueriesServed) + ",";
