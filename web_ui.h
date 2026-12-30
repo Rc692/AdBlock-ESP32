@@ -510,6 +510,10 @@ tr:hover td{background:#19231d}
 .dashboard-kpis{grid-template-columns:repeat(5,minmax(0,1fr));gap:18px;margin-bottom:25px}
 .dashboard-activity-grid{grid-template-columns:minmax(0,2.14fr) minmax(285px,1fr);gap:20px;margin-bottom:22px}
 .dashboard-activity-grid>.card{height:281px}
+.dashboard-activity-grid>.doh-overview-card{height:auto;min-height:281px;overflow:visible}
+.doh-diagnostics-trigger{min-height:38px;flex:0 0 auto;position:relative;z-index:1}
+.doh-diagnostics-trigger>span:first-child{min-width:0}
+.doh-open-label{display:inline-flex;align-items:center;flex:0 0 auto;min-width:max-content;padding:5px 8px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2)}
 .dashboard-bottom-grid{grid-template-columns:minmax(0,1.09fr) repeat(2,minmax(0,1fr));gap:20px}
 .dashboard-bottom-grid>.card{padding-top:16px}
 .dashboard-domain-lists{margin-top:40px}
