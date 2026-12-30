@@ -197,8 +197,14 @@ Ele gera e publica os arquivos em `docs/firmware/esp32s3-n16r8/` e atualiza o in
 
 ## Licença e origem
 
-Este projeto é um fork baseado em [AdBlock-ESP32](https://github.com/celobytes/DaUmBlock), adaptado e publicado em:
+Este projeto é um fork derivado do [DaUmBlock](https://github.com/celobytes/DaUmBlock), originalmente desenvolvido como uma solução de bloqueio de anúncios baseada em ESP32.
+
+A partir do projeto original, foram realizadas modificações, melhorias e adaptações para implementar o AdBlock-ESP32, incluindo funcionalidades próprias de gateway protegido, integração com os serviços e recursos adicionais desenvolvidos especificamente para esta versão.
+
+O resultado é uma versão independente, adaptada e publicada neste repositório, mantendo os créditos e a referência ao projeto original.
 
 - Repositório: https://github.com/Rc692/AdBlock-ESP32
 - Instalador: https://rc692.github.io/AdBlock-ESP32/
+
+
 
