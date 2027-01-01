@@ -2114,12 +2114,16 @@ async function loadDashboard(){
     });
     const dp = d.dohProviders || {};
     const dohErrorText = code => ({'-1':'conexão TLS','-2':'envio','-3':'timeout da resposta','-4':'status HTTP','-5':'timeout dos cabeçalhos','-6':'leitura do corpo','-7':'corpo incompleto','-8':'resposta sem tamanho','-9':'resposta maior que o buffer'}[String(code)] || `código ${code}`);
-    const fmtProvider = (name, p) => `${name}: ${p?.successes||0} ok, ${p?.failures||0} falhas${p?.attempts?`, média por tentativa ${Number(p.avgMs||0).toFixed(1)} ms`:''}${p?.failures?`, último erro: ${dohErrorText(p.lastError)}`:''}`;
+    const fmtProvider = (name, p) => {
+      const recentAttempts = Number(p?.recentAttempts||0), recentFailures = Number(p?.recentFailures||0);
+      const recentSuccesses = Math.max(0, recentAttempts-recentFailures);
+      return `${name}: últimas ${recentAttempts} tentativas, ${recentSuccesses} ok, ${recentFailures} falhas${recentFailures?`, último erro: ${dohErrorText(p.lastError)}`:''}`;
+    };
     $('doh-provider-diagnostics').textContent = `${fmtProvider('Primário',dp.primary)} · ${fmtProvider('Backup',dp.backup)} · fallback UDP: ${d.dohUdpFallbacks||0}`;
-    const primaryRate = dp.primary?.attempts ? (dp.primary.failures / dp.primary.attempts) : 0;
-    const backupRate = dp.backup?.attempts ? (dp.backup.failures / dp.backup.attempts) : 0;
-    const primaryIssue = (dp.primary?.attempts||0) >= 20 && primaryRate >= 0.05;
-    const backupIssue = (dp.backup?.attempts||0) >= 3 && backupRate >= 0.5;
+    const primaryRate = dp.primary?.recentAttempts ? (dp.primary.recentFailures / dp.primary.recentAttempts) : 0;
+    const backupRate = dp.backup?.recentAttempts ? (dp.backup.recentFailures / dp.backup.recentAttempts) : 0;
+    const primaryIssue = (dp.primary?.recentAttempts||0) >= 20 && primaryRate >= 0.05;
+    const backupIssue = (dp.backup?.recentAttempts||0) >= 3 && backupRate >= 0.5;
     const dohHealth = $('doh-health-card');
     const dohHealthTitle = $('doh-health-title');
     const dohCard = $('doh-health-card');
@@ -2144,7 +2148,7 @@ async function loadDashboard(){
       dohCard.classList.add('is-error');
       dohStatusLabel.textContent = 'Falhas detectadas';
       dohStatusDescription.textContent = `O provedor ${affected} registrou falhas recentes.`;
-    } else if ((dp.primary?.attempts||0) < 20) {
+    } else if ((dp.primary?.recentAttempts||0) < 20) {
       dohHealthTitle.textContent = 'Coletando amostras do DoH';
       if((dp.primary?.successes||0)>0){
         dohCard.classList.add('is-ok');

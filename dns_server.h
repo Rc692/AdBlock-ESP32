@@ -233,6 +233,20 @@ public:
     if (dnsMutex) xSemaphoreGive(dnsMutex);
   }
 
+  void getRecentDohDiagnosticCounts(uint8_t provider, uint8_t &attempts, uint8_t &failures) {
+    attempts = 0;
+    failures = 0;
+    if (dnsMutex) xSemaphoreTake(dnsMutex, portMAX_DELAY);
+    uint8_t first = (uint8_t)((dohDiagnosticHead + DOH_DIAGNOSTIC_CAPACITY - dohDiagnosticCount) % DOH_DIAGNOSTIC_CAPACITY);
+    for (uint8_t i = 0; i < dohDiagnosticCount; i++) {
+      const DohDiagnosticEvent &event = dohDiagnostics[(first + i) % DOH_DIAGNOSTIC_CAPACITY];
+      if (event.providerIndex != provider) continue;
+      attempts++;
+      if (!event.succeeded) failures++;
+    }
+    if (dnsMutex) xSemaphoreGive(dnsMutex);
+  }
+
   String dohDiagnosticsCsv() {
     String csv = "tempo_desde_boot_ms,provedor,resultado,codigo_erro,duracao_ms\r\n";
     if (dnsMutex) xSemaphoreTake(dnsMutex, portMAX_DELAY);

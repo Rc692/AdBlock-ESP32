@@ -365,8 +365,10 @@ inline void handleDashboard() {
   for (uint8_t i = 0; i < 2; i++) {
     if (i) out += ",";
     const DohProviderMetric &m = gDnsServer.dohProviderMetrics[i];
+    uint8_t recentAttempts = 0, recentFailures = 0;
+    gDnsServer.getRecentDohDiagnosticCounts(i, recentAttempts, recentFailures);
     out += i == 0 ? "\"primary\":{" : "\"backup\":{";
-    out += "\"attempts\":" + String(m.attempts) + ",\"successes\":" + String(m.successes) + ",\"failures\":" + String(m.failures) + ",\"avgMs\":" + String(m.averageMs(), 1) + ",\"lastError\":" + String(m.lastErrorCode) + "}";
+    out += "\"attempts\":" + String(m.attempts) + ",\"successes\":" + String(m.successes) + ",\"failures\":" + String(m.failures) + ",\"recentAttempts\":" + String(recentAttempts) + ",\"recentFailures\":" + String(recentFailures) + ",\"avgMs\":" + String(m.averageMs(), 1) + ",\"lastError\":" + String(m.lastErrorCode) + "}";
   }
   out += "},\"dohUdpFallbacks\":" + String(gDnsServer.dohUdpFallbacks) + ",";
 
