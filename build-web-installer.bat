@@ -11,8 +11,8 @@ if not exist "%CLI%" (
 
 if not exist "docs\firmware" mkdir "docs\firmware"
 
-for /f "delims=" %%F in ('dir /b /s "%LOCALAPPDATA%\Arduino15\packages\esp32\hardware\esp32\*\tools\partitions\boot_app0.bin" 2^>nul') do (
-  set "BOOT_APP0=%%F"
+for /d %%V in ("%LOCALAPPDATA%\Arduino15\packages\esp32\hardware\esp32\*") do (
+  if exist "%%V\tools\partitions\boot_app0.bin" set "BOOT_APP0=%%V\tools\partitions\boot_app0.bin"
 )
 if not defined BOOT_APP0 (
   echo ERROR: boot_app0.bin not found in Arduino15 esp32 core.

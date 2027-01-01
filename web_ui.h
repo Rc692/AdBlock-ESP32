@@ -502,7 +502,8 @@ tr:hover td{background:#19231d}
 .network-list>div{display:grid;grid-template-columns:18px minmax(62px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;font-size:12px;min-width:0}
 .network-list svg{width:16px;height:16px;color:var(--muted)}
 .network-list span{color:var(--muted)}
-.network-list strong{min-width:0;color:var(--text);font-weight:600;text-align:right;overflow-wrap:anywhere}
+.network-list strong{min-width:0;color:var(--text);font-weight:600;text-align:right;overflow-wrap:normal;word-break:normal}
+.network-list .network-ipv6{font-family:ui-monospace,Consolas,monospace;font-size:10px;letter-spacing:-.25px;line-height:1.35}
 .network-host{border-top:1px solid var(--border);margin-top:13px;padding-top:9px;text-align:right;font-family:ui-monospace,monospace;font-size:10.5px;color:var(--accent-blue);overflow-wrap:anywhere}
 .hash-total{font-size:35px;line-height:1.1;font-weight:800;letter-spacing:-.8px;margin:8px 0 4px}
 .hash-card{position:relative}
@@ -944,7 +945,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           <div class="network-list">
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg><span>Rede Wi-Fi</span><strong id="sys-wifi">—</strong></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg><span>IP local</span><strong id="sys-ip">—</strong></div>
-            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg><span>DNS IPv6 do AdBlock</span><strong id="sys-ipv6">—</strong></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg><span>DNS IPv6 do AdBlock</span><strong id="sys-ipv6" class="network-ipv6">—</strong></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M7 3v8m10-8v8M5 13h14v8H5z"/></svg><span>Gateway</span><strong id="sys-gateway">—</strong></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Uptime</span><strong id="sys-uptime">Ligado há 0m</strong></div>
           </div>
