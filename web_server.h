@@ -15,6 +15,9 @@
 #include "logo_assets.h"
 #include "logo_login_assets.h"
 #include "web_ui.h"
+#include "web_ui_css.h"
+#include "web_ui_js.h"
+#include "web_ui_theme.h"
 
 extern WebServer gWebServer;
 extern bool gApSetupMode;
@@ -107,6 +110,24 @@ inline void handleRoot() {
   addSecurityHeaders();
   gWebServer.sendHeader("Cache-Control", "no-cache");
   gWebServer.send_P(200, "text/html; charset=utf-8", WEB_UI_HTML);
+}
+
+inline void handleUiCss() {
+  addSecurityHeaders();
+  gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
+  gWebServer.send_P(200, "text/css; charset=utf-8", WEB_UI_CSS);
+}
+
+inline void handleUiTheme() {
+  addSecurityHeaders();
+  gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
+  gWebServer.send_P(200, "text/css; charset=utf-8", WEB_UI_THEME_CSS);
+}
+
+inline void handleUiJs() {
+  addSecurityHeaders();
+  gWebServer.sendHeader("Cache-Control", "no-cache, must-revalidate");
+  gWebServer.send_P(200, "application/javascript; charset=utf-8", WEB_UI_JS);
 }
 
 inline void handleLogoFull() {
@@ -1136,6 +1157,9 @@ inline void setupWebServerRoutes() {
   gWebServer.collectHeaders(headerKeys, 3);
 
   gWebServer.on("/", HTTP_GET, handleRoot);
+  gWebServer.on("/app.css", HTTP_GET, handleUiCss);
+  gWebServer.on("/theme.css", HTTP_GET, handleUiTheme);
+  gWebServer.on("/app.js", HTTP_GET, handleUiJs);
   gWebServer.on("/logo-full.png", HTTP_ANY, handleLogoFull);
   gWebServer.on("/logo-login.png", HTTP_GET, handleLoginLogo);
   gWebServer.on("/logo-icon.png", HTTP_ANY, handleLogoIcon);
