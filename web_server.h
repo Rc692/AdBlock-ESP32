@@ -467,6 +467,19 @@ inline void handleDohDiagnosticsExport() {
   gWebServer.send(200, "text/csv; charset=utf-8", gDnsServer.dohDiagnosticsCsv());
 }
 
+inline void handleIpv6Diagnostics() {
+  if (!requireAuth()) return;
+  addSecurityHeaders();
+  gWebServer.sendHeader("Cache-Control", "no-store");
+  String out;
+  out.reserve(6000);
+  out = "{";
+  gIPv6Diagnostics.appendJson(out, WiFi.status() == WL_CONNECTED,
+                              gDnsServer.running, gDnsServer.clientSocketBindOk);
+  out += "}";
+  gWebServer.send(200, "application/json", out);
+}
+
 inline void handleRenameClient() {
   if (!requireAuth(true)) return;
   String ipS = gWebServer.arg("ip");
@@ -515,7 +528,20 @@ inline void appendLogRingJson(String &out, const QueryLogEntry *ring, int ringSi
     out += "{\"ts\":" + String(e.timestamp) + ",\"domain\":\"";
     appendJsonEscaped(out, e.domain);
     out += "\",\"client\":\"";
-    appendJsonEscaped(out, e.clientAddress[0] ? e.clientAddress : ipToStr(e.clientIp).c_str());
+    IPAddress parsedClientAddress;
+    if (e.clientAddress[0] && parsedClientAddress.fromString(e.clientAddress) &&
+        parsedClientAddress.type() == IPv6) {
+      char maskedClientAddress[40];
+      snprintf(maskedClientAddress, sizeof(maskedClientAddress),
+               "%02x%02x:%02x%02x:%02x%02x:%02x%02x:****:****:****:****",
+               (unsigned)parsedClientAddress[0], (unsigned)parsedClientAddress[1],
+               (unsigned)parsedClientAddress[2], (unsigned)parsedClientAddress[3],
+               (unsigned)parsedClientAddress[4], (unsigned)parsedClientAddress[5],
+               (unsigned)parsedClientAddress[6], (unsigned)parsedClientAddress[7]);
+      appendJsonEscaped(out, maskedClientAddress);
+    } else {
+      appendJsonEscaped(out, e.clientAddress[0] ? e.clientAddress : ipToStr(e.clientIp).c_str());
+    }
     out += "\",\"clientName\":\"";
     appendJsonEscaped(out, cname);
         out += "\",\"qtype\":" + String(e.qtype) +
@@ -1129,6 +1155,7 @@ inline void setupWebServerRoutes() {
 
   gWebServer.on("/api/wifi/scan", HTTP_GET, handleWifiScan);
   gWebServer.on("/api/dashboard", HTTP_GET, handleDashboard);
+  gWebServer.on("/api/ipv6/diagnostics", HTTP_GET, handleIpv6Diagnostics);
   gWebServer.on("/api/clients/rename", HTTP_POST, handleRenameClient);
   gWebServer.on("/api/protection", HTTP_POST, handleProtection);
   gWebServer.on("/api/querylog", HTTP_GET, handleQueryLog);

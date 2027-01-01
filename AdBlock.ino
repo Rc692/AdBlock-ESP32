@@ -31,6 +31,7 @@
 #include "config.h"
 #include "stats.h"
 #include "hash_engine.h"
+#include "ipv6_diagnostics.h"
 #include "dns_server.h"
 #include "web_ui.h"
 #include "web_server.h"
@@ -46,6 +47,7 @@ int16_t gListLastStatus[MAX_BLOCKLISTS] = {0};
 StatsEngine gStats;
 HashEngine gHashEngine;
 AdBlockDnsServer gDnsServer;
+IPv6Diagnostics gIPv6Diagnostics;
 WebServer gWebServer(80);
 
 bool gApSetupMode = false;
@@ -337,6 +339,8 @@ void setup() {
                 (unsigned)LittleFS.usedBytes(), (unsigned)LittleFS.totalBytes());
 
   initHardwareWatchdog();
+  gIPv6Diagnostics.begin();
+  WiFi.onEvent(IPv6Diagnostics::networkEvent);
 
   if (!gConfig.accountCreated || !gConfig.wifiConfigured || gConfig.wifiSsid[0] == '\0') {
     startSetupApMode();
@@ -474,6 +478,7 @@ void updateStatusLed() {
 void loop() {
   esp_task_wdt_reset();
 
+  gIPv6Diagnostics.poll();
   gDnsServer.handle();
   gWebServer.handleClient();
 

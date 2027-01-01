@@ -5,6 +5,7 @@
 #include <WiFiUdp.h>
 #include <WiFiClientSecure.h>
 #include "config.h"
+#include "ipv6_diagnostics.h"
 #include "hash_engine.h"
 #include "stats.h"
 
@@ -194,6 +195,7 @@ public:
   WiFiUDP discoveryUdp;
 
   bool running = false;
+  bool clientSocketBindOk = false;
   bool captivePortalMode = false;
   IPAddress captiveIp = IPAddress(192, 168, 4, 1);
 
@@ -298,9 +300,9 @@ public:
     // Arduino-ESP32 3.x opens a dual-stack UDP socket for IN6ADDR_ANY,
     // accepting both IPv4 and IPv6 DNS clients on the same port.
 #if CONFIG_LWIP_IPV6
-    clientUdp.begin(IN6ADDR_ANY, DNS_PORT);
+    clientSocketBindOk = clientUdp.begin(IN6ADDR_ANY, DNS_PORT) != 0;
 #else
-    clientUdp.begin(DNS_PORT);
+    clientSocketBindOk = clientUdp.begin(DNS_PORT) != 0;
 #endif
     if (!captiveMode) {
       upstreamUdp.begin(DNS_UPSTREAM_LOCALPORT);
@@ -315,6 +317,7 @@ public:
       clientUdp.stop();
       upstreamUdp.stop();
       discoveryUdp.stop();
+      clientSocketBindOk = false;
       running = false;
     }
   }
@@ -1222,7 +1225,17 @@ private:
     uint16_t cport = clientUdp.remotePort();
 
     // Cybersecurity: reject non-LAN source IPs (prevents DNS amplification abuse)
-    if (!captivePortalMode && !isPrivateLanIp(cip)) return;
+    if (cip.type() == IPv6) {
+      if (captivePortalMode) {
+        gIPv6Diagnostics.recordDnsIPv6(cip, true, true);
+      } else {
+        const bool accepted = isPrivateLanIp(cip);
+        gIPv6Diagnostics.recordDnsIPv6(cip, accepted);
+        if (!accepted) return;
+      }
+    } else if (!captivePortalMode && !isPrivateLanIp(cip)) {
+      return;
+    }
 
     uint16_t origTxId = ((uint16_t)pktBuf[0] << 8) | pktBuf[1];
 

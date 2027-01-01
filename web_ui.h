@@ -500,6 +500,8 @@ tr:hover td{background:#19231d}
 .resource-gauge>small{max-width:100%;font-size:10px;line-height:1.35;color:var(--muted)}
 .network-list{display:grid;gap:12px;margin-top:4px}
 .network-list>div{display:grid;grid-template-columns:18px minmax(62px,.8fr) minmax(0,1.2fr);align-items:center;gap:8px;font-size:12px;min-width:0}
+.ipv6-diagnostics-card .network-list>div{grid-template-columns:minmax(120px,.8fr) minmax(0,1.2fr)}
+.ipv6-diagnostics-card .network-list strong,.ipv6-diagnostics-card .card-sub{overflow-wrap:anywhere}
 .network-list svg{width:16px;height:16px;color:var(--muted)}
 .network-list span{color:var(--muted)}
 .network-list strong{min-width:0;color:var(--text);font-weight:600;text-align:right;overflow-wrap:normal;word-break:normal}
@@ -950,6 +952,25 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Uptime</span><strong id="sys-uptime">Ligado há 0m</strong></div>
           </div>
           <div class="network-host" id="sys-mdns">adblock-esp32.local</div>
+        </div>
+
+        <div class="card ipv6-diagnostics-card">
+          <div class="card-head"><div class="card-title">Diagnóstico IPv6</div></div>
+          <div class="network-list">
+            <div><span>Socket DNS</span><strong id="ipv6-diag-socket">—</strong></div>
+            <div><span>Conexão Wi-Fi</span><strong id="ipv6-diag-wifi">—</strong></div>
+            <div><span>Prefixo atual /64</span><strong id="ipv6-diag-prefix">—</strong></div>
+            <div><span>Prefixo anterior</span><strong id="ipv6-diag-previous">—</strong></div>
+            <div><span>Última mudança</span><strong id="ipv6-diag-change">—</strong></div>
+            <div><span>Consultas DNS IPv6</span><strong id="ipv6-diag-queries">—</strong></div>
+            <div><span>Última consulta</span><strong id="ipv6-diag-last-query">—</strong></div>
+            <div><span>Consulta após renumeração</span><strong id="ipv6-diag-post-change-query">—</strong></div>
+            <div><span>Rejeições de clientes</span><strong id="ipv6-diag-rejects">—</strong></div>
+          </div>
+          <div class="card-sub" id="ipv6-diag-addresses">Endereços globais: —</div>
+          <div class="card-sub" id="ipv6-diag-events">Eventos recentes: —</div>
+          <div class="card-sub" id="ipv6-diag-recent-queries">Consultas recentes: —</div>
+          <div class="card-sub" id="ipv6-diag-recent-rejects">Rejeições recentes: —</div>
         </div>
 
         <div class="card hash-card">
@@ -2051,6 +2072,76 @@ function setCfgSub(sub){
 }
 
 // ==================== DASHBOARD & DEVICES ====================
+function renderIpv6Diagnostics(d, uptimeSec){
+  if(!d){
+    $('ipv6-diag-socket').textContent = 'Diagnóstico indisponível';
+    $('ipv6-diag-wifi').textContent = '—';
+    $('ipv6-diag-prefix').textContent = '—';
+    $('ipv6-diag-previous').textContent = '—';
+    $('ipv6-diag-change').textContent = '—';
+    $('ipv6-diag-queries').textContent = '—';
+    $('ipv6-diag-last-query').textContent = '—';
+    $('ipv6-diag-post-change-query').textContent = '—';
+    $('ipv6-diag-rejects').textContent = '—';
+    $('ipv6-diag-addresses').textContent = 'Endereços globais: —';
+    $('ipv6-diag-events').textContent = 'Eventos recentes: —';
+    $('ipv6-diag-recent-queries').textContent = 'Consultas recentes: —';
+    $('ipv6-diag-recent-rejects').textContent = 'Rejeições recentes: —';
+    return;
+  }
+  const diag = d;
+  const socketText = diag.socketState === 'bind_ok' ? 'Serviço ativo; bind UDP aceito'
+    : diag.socketState === 'bind_failed' ? 'Serviço ativo; bind UDP falhou'
+    : 'Não iniciado';
+  $('ipv6-diag-socket').textContent = socketText;
+  $('ipv6-diag-wifi').textContent = diag.wifiConnected ? 'Conectado' : 'Desconectado';
+  $('ipv6-diag-prefix').textContent = diag.currentPrefix || 'Sem prefixo global observado';
+  $('ipv6-diag-previous').textContent = diag.previousPrefix || '—';
+  if(Number(diag.lastChangeEpoch) > 0){
+    $('ipv6-diag-change').textContent = new Date(Number(diag.lastChangeEpoch)*1000).toLocaleString();
+  } else if(Number(diag.lastChangeUptimeMs) > 0){
+    $('ipv6-diag-change').textContent = `Há ${fmtUptime(Math.floor(Math.max(0, uptimeSec*1000-Number(diag.lastChangeUptimeMs))/1000))} (horário ainda não sincronizado)`;
+  } else {
+    $('ipv6-diag-change').textContent = 'Nenhuma mudança registrada';
+  }
+  $('ipv6-diag-queries').textContent = `${fmtNum(diag.dnsIPv6Queries||0)} recebidas · ${fmtNum(diag.dnsIPv6Accepted||0)} aceitas · ${fmtNum(diag.dnsIPv6Bypassed||0)} ignoraram validação no portal cativo`;
+  $('ipv6-diag-post-change-query').textContent = diag.queryAfterPrefixChange === 'received' ? 'Consulta recebida'
+    : diag.queryAfterPrefixChange === 'none_observed' ? 'Nenhuma observada após a mudança'
+    : 'Nenhuma mudança de prefixo observada';
+  if(diag.queryState === 'none_observed'){
+    $('ipv6-diag-last-query').textContent = 'Nenhuma consulta observada';
+  } else {
+    const age = Math.max(0, Math.floor((uptimeSec*1000-Number(diag.lastDnsQueryUptimeMs||0))/1000));
+    $('ipv6-diag-last-query').textContent = `${diag.lastDnsSourceMasked||'Origem mascarada'} · há ${fmtUptime(age)} · ${diag.lastDnsValidation||'sem resultado'}`;
+  }
+  $('ipv6-diag-rejects').textContent = fmtNum(diag.dnsIPv6Rejected||0);
+  const addresses = diag.addresses || [];
+  $('ipv6-diag-addresses').textContent = addresses.length
+    ? 'Endereços globais: ' + addresses.map(a => `${a.address} (${a.state==='preferred'?'preferido':'presente, não preferido'})`).join(' · ')
+    : 'Endereços globais: nenhum observado';
+  const eventNames = {
+    prefix_changed:'prefixo IPv6 mudou', address_appeared:'endereço IPv6 apareceu',
+    address_disappeared:'endereço IPv6 desapareceu', address_state_changed:'estado do endereço mudou',
+    wifi_connected:'Wi-Fi conectou', wifi_disconnected:'Wi-Fi desconectou',
+    got_ip6_notification:'notificação de endereço IPv6 recebida'
+  };
+  const events = diag.recentChanges || [];
+  $('ipv6-diag-events').textContent = events.length
+    ? 'Eventos recentes: ' + events.map(e => {
+        const when = Number(e.epoch)>0 ? new Date(Number(e.epoch)*1000).toLocaleTimeString() : `uptime ${fmtUptime(Math.floor(Number(e.uptimeMs||0)/1000))}`;
+        return `${when}: ${eventNames[e.type]||e.type}${e.address?' ('+e.address+')':''}`;
+      }).join(' · ')
+    : 'Eventos recentes: nenhum';
+  const rejects = diag.recentRejects || [];
+  $('ipv6-diag-recent-rejects').textContent = rejects.length
+    ? 'Rejeições recentes: ' + rejects.map(r => `${r.sourceMasked} (${r.result})`).join(' · ')
+    : 'Rejeições recentes: nenhuma';
+  const queries = diag.recentQueries || [];
+  $('ipv6-diag-recent-queries').textContent = queries.length
+    ? 'Consultas recentes (origens mascaradas): ' + queries.map(q => `${q.sourceMasked} (${q.result})`).join(' · ')
+    : 'Consultas recentes: nenhuma observada';
+}
+
 async function loadDashboard(){
   try{
     const d = await api('/api/dashboard');
@@ -2196,8 +2287,13 @@ async function loadDashboard(){
     $('sys-wifi').textContent = `${d.ssid} (${d.rssi} dBm)`;
     $('sys-mdns').textContent = `http://${d.hostname}.local`;
     $('sys-ip').textContent = d.ip || '—';
-    $('sys-ipv6').textContent = d.ipv6 || 'Aguardando IPv6 da rede';
+    const hasGlobalIpv6 = !!d.ipv6;
+    $('sys-ipv6').classList.toggle('network-ipv6', hasGlobalIpv6);
+    $('sys-ipv6').textContent = hasGlobalIpv6 ? d.ipv6 : 'Aguardando IPv6 da rede';
     $('sys-gateway').textContent = d.gateway || '—';
+    api('/api/ipv6/diagnostics')
+      .then(ipv6Diag => renderIpv6Diagnostics(ipv6Diag.ipv6Diagnostics, Number(d.uptimeSec||0)))
+      .catch(() => renderIpv6Diagnostics(null, Number(d.uptimeSec||0)));
     $('sys-doh').textContent = isDoh ? `${fmtNum(d.dohServed)} consultas HTTPS` : 'Modo UDP 53';
     $('sys-cache-sub').textContent = `Cache RAM: ${d.cacheUsed} / ${d.cacheMax} entradas`;
 
