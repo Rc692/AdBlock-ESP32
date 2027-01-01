@@ -236,6 +236,11 @@ bool staticNetworkMatchesDhcp(const IPAddress &staticIp, const IPAddress &static
 
 bool connectStationWifi(uint32_t timeoutMs) {
   WiFi.mode(WIFI_STA);
+#if CONFIG_LWIP_IPV6
+  // Enable station IPv6 before Wi-Fi association so router advertisements can
+  // assign the ESP32 its LAN address for IPv6 DNS clients.
+  WiFi.enableIPv6();
+#endif
   WiFi.setAutoReconnect(true);
   WiFi.setSleep(false);
   WiFi.setHostname(gConfig.hostname);

@@ -41,6 +41,7 @@ inline bool isBlockedStatus(uint8_t s) {
 struct QueryLogEntry {
   char domain[52];
   uint32_t clientIp;
+  char clientAddress[40];
   uint32_t timestamp;
   uint16_t qtype;
   uint16_t latencyMs;
@@ -234,9 +235,10 @@ public:
     data.dailyHistory[target].blocked = isBlocked ? 1 : 0;
   }
 
-  void recordQuery(const char *domain, uint32_t clientIp, uint16_t qtype, uint8_t status, uint16_t latencyMs) {
+  void recordQuery(const char *domain, const IPAddress &clientAddress, uint16_t qtype, uint8_t status, uint16_t latencyMs) {
     rotateHourlyIfNeeded();
-    touchKnownClient(clientIp);
+    uint32_t clientIp = clientAddress.type() == IPv4 ? (uint32_t)clientAddress : 0;
+    if (clientIp != 0) touchKnownClient(clientIp);
 
     data.totalQueries++;
     data.totalLatencyMs += latencyMs;
@@ -255,6 +257,7 @@ public:
       QueryLogEntry &b = blockedRing[blockedHead];
       safeStrCopy(b.domain, domain, sizeof(b.domain));
       b.clientIp = clientIp;
+      safeStrCopy(b.clientAddress, clientAddress.toString().c_str(), sizeof(b.clientAddress));
       b.timestamp = ts;
       b.qtype = qtype;
       b.latencyMs = latencyMs;
@@ -268,12 +271,13 @@ public:
     }
 
     incrementTopDomain(topQueried, domain);
-    incrementTopClient(clientIp, isBlocked);
+    if (clientIp != 0) incrementTopClient(clientIp, isBlocked);
 
     // Push into general query log ring
     QueryLogEntry &e = logRing[logHead];
     safeStrCopy(e.domain, domain, sizeof(e.domain));
     e.clientIp = clientIp;
+    safeStrCopy(e.clientAddress, clientAddress.toString().c_str(), sizeof(e.clientAddress));
     e.timestamp = ts;
     e.qtype = qtype;
     e.latencyMs = latencyMs;

@@ -165,6 +165,19 @@ inline bool parseDohUrl(const char *url, ParsedDohUrl &out) {
 
 // Cybersecurity: Only answer DNS queries originating from private LAN / local subnets
 inline bool isPrivateLanIp(const IPAddress &ip) {
+#if CONFIG_LWIP_IPV6
+  if (ip.type() == IPv6) {
+    // Permit local IPv6 clients (ULA and link-local), plus global addresses
+    // on the same delegated /64 as the ESP32. This keeps the DNS listener
+    // reachable from the LAN without exposing it as an open resolver.
+    if ((ip[0] & 0xFE) == 0xFC) return true; // fc00::/7 Unique Local Address
+    if (ip[0] == 0xFE && (ip[1] & 0xC0) == 0x80) return true; // fe80::/10
+    IPAddress local6 = WiFi.globalIPv6();
+    if (local6.type() != IPv6) return false;
+    for (uint8_t i = 0; i < 8; i++) if (ip[i] != local6[i]) return false;
+    return true;
+  }
+#endif
   uint8_t a = ip[0], b = ip[1];
   if (a == 192 && b == 168) return true;             // 192.168.0.0/16
   if (a == 10) return true;                          // 10.0.0.0/8
@@ -282,7 +295,13 @@ public:
     dohReplyHead = dohReplyTail = 0;
     clearCache();
 
+    // Arduino-ESP32 3.x opens a dual-stack UDP socket for IN6ADDR_ANY,
+    // accepting both IPv4 and IPv6 DNS clients on the same port.
+#if CONFIG_LWIP_IPV6
+    clientUdp.begin(IN6ADDR_ANY, DNS_PORT);
+#else
     clientUdp.begin(DNS_PORT);
+#endif
     if (!captiveMode) {
       upstreamUdp.begin(DNS_UPSTREAM_LOCALPORT);
       discoveryUdp.begin(DNS_DISCOVERY_LOCALPORT);
@@ -503,7 +522,7 @@ private:
 
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - r.startMs);
         recordLatency(DNS_LATENCY_DOH, lat);
-        gStats.recordQuery(r.domain, (uint32_t)r.clientIp, r.qtype,
+        gStats.recordQuery(r.domain, r.clientIp, r.qtype,
                            r.whitelisted ? QS_WHITELISTED : QS_ALLOWED, lat);
       }
     }
@@ -1220,8 +1239,6 @@ private:
     }
 
     uint32_t t0 = millis();
-    uint32_t clientIpRaw = (uint32_t)cip;
-
     char localFqdn[48];
     snprintf(localFqdn, sizeof(localFqdn), "%s.local", gConfig.hostname);
     if (strcmp(domain, localFqdn) == 0 || strcmp(domain, gConfig.hostname) == 0) {
@@ -1229,7 +1246,7 @@ private:
       captiveIp = WiFi.localIP();
       sendCaptiveReply(cip, cport, qEndOffset, qtype);
       captiveIp = saved;
-      gStats.recordQuery(domain, clientIpRaw, qtype, QS_ALLOWED, (uint16_t)(millis() - t0));
+      gStats.recordQuery(domain, cip, qtype, QS_ALLOWED, (uint16_t)(millis() - t0));
       return;
     }
 
@@ -1245,7 +1262,7 @@ private:
       blockedPulseFlag = true;
       uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
       recordLatency(DNS_LATENCY_BLOCKED, lat);
-      gStats.recordQuery(domain, clientIpRaw, qtype, matchResult, lat);
+      gStats.recordQuery(domain, cip, qtype, matchResult, lat);
       return;
     }
 
@@ -1255,7 +1272,7 @@ private:
         sendSafeRedirectReply(cip, cport, qEndOffset, qtype, safeIp);
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
         recordLatency(DNS_LATENCY_BLOCKED, lat);
-        gStats.recordQuery(domain, clientIpRaw, qtype, QS_SAFE_REDIRECT, lat);
+        gStats.recordQuery(domain, cip, qtype, QS_SAFE_REDIRECT, lat);
         return;
       }
     }
@@ -1263,7 +1280,7 @@ private:
     if (tryServeFromCache(domain, qtype, origTxId, cip, cport)) {
       uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
       recordLatency(DNS_LATENCY_CACHE, lat);
-      gStats.recordQuery(domain, clientIpRaw, qtype, QS_CACHED, lat);
+      gStats.recordQuery(domain, cip, qtype, QS_CACHED, lat);
       return;
     }
 
@@ -1298,7 +1315,7 @@ private:
 
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - s.startMs);
         recordLatency(DNS_LATENCY_UDP, lat);
-        gStats.recordQuery(s.domain, (uint32_t)s.clientIp, s.qtype,
+        gStats.recordQuery(s.domain, s.clientIp, s.qtype,
                            s.whitelisted ? QS_WHITELISTED : QS_ALLOWED, lat);
         s.active = false;
         return;

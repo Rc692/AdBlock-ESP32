@@ -323,6 +323,13 @@ inline void handleDashboard() {
   out.reserve(4300);
   out = "{";
   out += "\"ip\":\"" + WiFi.localIP().toString() + "\",";
+#if CONFIG_LWIP_IPV6
+  String globalDnsV6 = WiFi.globalIPv6().toString();
+  if (globalDnsV6 == "::") globalDnsV6 = "";
+  out += "\"ipv6\":\"" + globalDnsV6 + "\",";
+#else
+  out += "\"ipv6\":\"\",";
+#endif
   out += "\"gateway\":\"" + WiFi.gatewayIP().toString() + "\",";
   out += "\"hostname\":\""; appendJsonEscaped(out, gConfig.hostname); out += "\",";
   out += "\"ssid\":\""; appendJsonEscaped(out, gConfig.wifiSsid); out += "\",";
@@ -507,7 +514,9 @@ inline void appendLogRingJson(String &out, const QueryLogEntry *ring, int ringSi
     const char *cname = gStats.getClientName(e.clientIp);
     out += "{\"ts\":" + String(e.timestamp) + ",\"domain\":\"";
     appendJsonEscaped(out, e.domain);
-    out += "\",\"client\":\"" + ipToStr(e.clientIp) + "\",\"clientName\":\"";
+    out += "\",\"client\":\"";
+    appendJsonEscaped(out, e.clientAddress[0] ? e.clientAddress : ipToStr(e.clientIp).c_str());
+    out += "\",\"clientName\":\"";
     appendJsonEscaped(out, cname);
         out += "\",\"qtype\":" + String(e.qtype) +
           ",\"status\":" + String(e.status) + ",\"lat\":" + String(e.latencyMs) + "}";

@@ -944,6 +944,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
           <div class="network-list">
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8.8a15 15 0 0 1 20 0M5 12a10.5 10.5 0 0 1 14 0m-11 3.2a5.5 5.5 0 0 1 8 0M12 19h.01"/></svg><span>Rede Wi-Fi</span><strong id="sys-wifi">—</strong></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg><span>IP local</span><strong id="sys-ip">—</strong></div>
+            <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18m0-18a15 15 0 0 0 0 18"/></svg><span>DNS IPv6 do AdBlock</span><strong id="sys-ipv6">—</strong></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M7 3v8m10-8v8M5 13h14v8H5z"/></svg><span>Gateway</span><strong id="sys-gateway">—</strong></div>
             <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span>Uptime</span><strong id="sys-uptime">Ligado há 0m</strong></div>
           </div>
@@ -1284,7 +1285,7 @@ button:focus-visible,[role=button]:focus-visible{outline:2px solid var(--primary
             <label class="switch"><input type="checkbox" id="set-cache"><span class="slider"></span></label>
           </div>
           <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0">
-            <div><strong>Bloquear anúncios também em IPv6</strong><div class="card-sub">Evita que celulares e PCs burlem o filtro via IPv6</div></div>
+            <div><strong>Usar resposta IPv6 vazia para domínios bloqueados</strong><div class="card-sub">Controla respostas AAAA; o filtro de consultas DNS por IPv6 é independente desta opção.</div></div>
             <label class="switch"><input type="checkbox" id="set-ipv6"><span class="slider"></span></label>
           </div>
 
@@ -2194,6 +2195,7 @@ async function loadDashboard(){
     $('sys-wifi').textContent = `${d.ssid} (${d.rssi} dBm)`;
     $('sys-mdns').textContent = `http://${d.hostname}.local`;
     $('sys-ip').textContent = d.ip || '—';
+    $('sys-ipv6').textContent = d.ipv6 || 'Aguardando IPv6 da rede';
     $('sys-gateway').textContent = d.gateway || '—';
     $('sys-doh').textContent = isDoh ? `${fmtNum(d.dohServed)} consultas HTTPS` : 'Modo UDP 53';
     $('sys-cache-sub').textContent = `Cache RAM: ${d.cacheUsed} / ${d.cacheMax} entradas`;
