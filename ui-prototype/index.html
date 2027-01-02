@@ -21,6 +21,7 @@
         <button class="nav-link active" data-page="overview"><span class="nav-icon">◫</span><span>Visão geral</span></button>
         <button class="nav-link" data-page="parental"><span class="nav-icon">◈</span><span>Controle parental</span></button>
         <button class="nav-link" data-page="filters"><span class="nav-icon">◉</span><span>Filtros e regras</span></button>
+        <button class="nav-link" data-page="rewrites"><span class="nav-icon">↗</span><span>DNS Rewrites</span></button>
         <button class="nav-link" data-page="queries"><span class="nav-icon">≡</span><span>Consultas DNS</span></button>
         <button class="nav-link" data-page="devices"><span class="nav-icon">⌘</span><span>Dispositivos</span></button>
       </nav>
@@ -66,6 +67,25 @@
         <section class="page-view hidden" id="page-parental"><div class="page-heading"><div><div class="eyebrow">REGRAS DA REDE</div><h1>Controle parental</h1><p>Controles que já existem no firmware atual.</p></div></div><div class="panel page-panel"><div class="panel-heading"><div><h2>Proteções disponíveis</h2><p>As opções serão preenchidas pelo endpoint atual de regras.</p></div></div><div class="empty-state compact"><span class="empty-icon">◈</span><b>Conecte o dispositivo para carregar as regras</b><small>Esta prévia não inclui horários, perfis por aparelho ou controles que o firmware ainda não oferece.</small></div></div></section>
 
         <section class="page-view hidden" id="page-filters"><div class="page-heading"><div><div class="eyebrow">BLOQUEIO DNS</div><h1>Filtros e regras</h1><p>Listas, domínios personalizados e filtros do firmware.</p></div></div><div class="panel page-panel"><div class="panel-heading"><div><h2>Listas de bloqueio</h2><p>Estado, origem e sincronização do dispositivo.</p></div><button class="button button-secondary" id="refresh-lists">↻ <span>Atualizar listas</span></button></div><div class="list-empty">Conecte o dispositivo para carregar as listas.</div></div><div class="two-panels"><article class="panel"><div class="panel-heading"><div><h2>Domínios bloqueados</h2><p>Blacklist personalizada</p></div></div><div class="rule-list" id="custom-deny"><span class="rule-none">Dados indisponíveis sem conexão.</span></div></article><article class="panel"><div class="panel-heading"><div><h2>Domínios permitidos</h2><p>Whitelist personalizada</p></div></div><div class="rule-list" id="custom-allow"><span class="rule-none">Dados indisponíveis sem conexão.</span></div></article></div></section>
+
+        <section class="page-view hidden" id="page-rewrites">
+          <div class="page-heading"><div><div class="eyebrow">RESOLUÇÃO LOCAL</div><h1>DNS Rewrites</h1><p>Respostas DNS locais para endereços e aliases configurados neste ESP32.</p></div><button class="button button-secondary" id="refresh-rewrites">↻ <span>Atualizar</span></button></div>
+          <div class="rewrite-summary"><span id="rewrite-capacity">Tabela indisponível</span><span class="rewrite-persistence" id="rewrite-persistence">Sem conexão com o firmware</span></div>
+          <article class="panel rewrite-form-panel">
+            <div class="panel-heading"><div><h2 id="rewrite-form-title">Adicionar regra</h2><p>Regras de bloqueio e SafeSearch têm prioridade sobre DNS Rewrites.</p></div></div>
+            <form id="rewrite-form" class="rewrite-form">
+              <label>Domínio<input id="rewrite-domain" name="domain" type="text" maxlength="127" placeholder="impressora.home.arpa" required disabled></label>
+              <label>Correspondência<select id="rewrite-match" name="match" disabled><option value="exact">Exata</option><option value="wildcard">Wildcard recursivo</option></select></label>
+              <label>Tipo<select id="rewrite-type" name="type" disabled><option value="A">A · IPv4</option><option value="AAAA">AAAA · IPv6</option><option value="CNAME">CNAME · Alias</option></select></label>
+              <label id="rewrite-target-label">Destino<input id="rewrite-target" name="target" type="text" maxlength="127" placeholder="192.168.1.20" required disabled></label>
+              <label class="rewrite-enabled"><input id="rewrite-enabled" name="enabled" type="checkbox" checked disabled> Ativa</label>
+              <div class="rewrite-form-actions"><button class="button button-primary" id="rewrite-submit" type="submit" disabled>Adicionar regra</button><button class="button button-secondary hidden" id="rewrite-cancel" type="button">Cancelar edição</button></div>
+            </form>
+          </article>
+          <article class="panel rewrite-list-panel"><div class="panel-heading"><div><h2>Regras salvas</h2><p>Exata vence wildcard; wildcards aplicam-se também a múltiplos níveis de subdomínios.</p></div><input id="rewrite-search" class="rewrite-search" type="search" placeholder="Buscar regras" aria-label="Buscar regras" disabled></div>
+            <div class="table-wrap"><table class="rewrite-table"><thead><tr><th>Estado</th><th>Nome</th><th>Correspondência</th><th>Tipo</th><th>Destino</th><th>Ações</th></tr></thead><tbody id="rewrites-body"><tr><td colspan="6" class="rewrite-empty">Conecte o firmware para carregar as regras.</td></tr></tbody></table></div>
+          </article>
+        </section>
 
         <section class="page-view hidden" id="page-queries"><div class="page-heading"><div><div class="eyebrow">REGISTRO DNS</div><h1>Consultas DNS</h1><p>Consultas observadas pelo AdBlock-ESP32.</p></div><button class="button button-secondary" id="refresh-queries">↻ <span>Atualizar</span></button></div><div class="panel page-panel"><div class="panel-heading"><div><h2>Atividade recente</h2><p>Domínio, aparelho, resultado e latência</p></div></div><div class="query-results" id="query-results"><div class="list-empty">O firmware ainda não está conectado a esta prévia.</div></div></div></section>
 

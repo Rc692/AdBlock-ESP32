@@ -8,6 +8,7 @@
 #include "ipv6_diagnostics.h"
 #include "hash_engine.h"
 #include "stats.h"
+#include "dns_rewrites.h"
 
 #define DNS_PORT                53
 #define DNS_UPSTREAM_LOCALPORT  53531
@@ -39,8 +40,12 @@ struct DnsPendingSlot {
   uint16_t upstreamTxId;
   uint16_t qtype;
   uint32_t startMs;
-  char domain[64];
-  uint8_t queryCopy[128];
+  char domain[128];
+  char cacheDomain[128];
+  bool hasRewritePrefix;
+  uint16_t rewritePrefixLen;
+  uint8_t rewritePrefix[DNS_MAX_PACKET];
+  uint8_t queryCopy[DNS_MAX_PACKET];
   uint16_t queryLen;
 };
 
@@ -53,9 +58,13 @@ struct DohJob {
   uint16_t qtype;
   uint32_t startMs;
   uint8_t providerIndex;
-  char domain[64];
+  char domain[128];
+  char cacheDomain[128];
   uint16_t queryLen;
   uint8_t queryBuf[DOH_MAX_PKT];
+  bool hasRewritePrefix;
+  uint16_t rewritePrefixLen;
+  uint8_t rewritePrefix[DNS_MAX_PACKET];
 };
 
 // Thread-safe reply handoff: DoHWorker NEVER touches clientUdp directly!
@@ -68,9 +77,13 @@ struct DohReply {
   uint16_t qtype;
   uint32_t startMs;
   uint8_t providerIndex;
-  char domain[64];
+  char domain[128];
+  char cacheDomain[128];
   uint16_t len;
   uint8_t buf[DOH_MAX_PKT];
+  bool hasRewritePrefix;
+  uint16_t rewritePrefixLen;
+  uint8_t rewritePrefix[DNS_MAX_PACKET];
 };
 
 struct DnsCacheEntry {
@@ -432,7 +445,8 @@ private:
 
   bool enqueueDohJob(const IPAddress &cip, uint16_t cport, uint16_t origTxId, uint16_t qtype,
                      bool whitelisted, uint32_t startMs, const char *domain,
-                     const uint8_t *rawQuery, int queryLen) {
+                     const uint8_t *rawQuery, int queryLen, const char *cacheDomain = nullptr,
+                     const uint8_t *rewritePrefix = nullptr, uint16_t rewritePrefixLen = 0) {
     if (queryLen <= 12 || queryLen > DOH_MAX_PKT) return false;
     bool ok = false;
     if (dnsMutex) xSemaphoreTake(dnsMutex, portMAX_DELAY);
@@ -451,10 +465,14 @@ private:
         j.startMs = startMs;
         j.providerIndex = 0;
         safeStrCopy(j.domain, domain, sizeof(j.domain));
+        safeStrCopy(j.cacheDomain, cacheDomain ? cacheDomain : domain, sizeof(j.cacheDomain));
         j.queryLen = (uint16_t)queryLen;
         memcpy(j.queryBuf, rawQuery, queryLen);
         j.queryBuf[0] = 0;
         j.queryBuf[1] = 0;
+        j.hasRewritePrefix = rewritePrefix && rewritePrefixLen > 0 && rewritePrefixLen <= DNS_MAX_PACKET;
+        j.rewritePrefixLen = j.hasRewritePrefix ? rewritePrefixLen : 0;
+        if (j.hasRewritePrefix) memcpy(j.rewritePrefix, rewritePrefix, rewritePrefixLen);
         dohHead = nextHead;
         ok = true;
       }
@@ -490,8 +508,12 @@ private:
       r.startMs = job.startMs;
       r.providerIndex = job.providerIndex;
       safeStrCopy(r.domain, job.domain, sizeof(r.domain));
+      safeStrCopy(r.cacheDomain, job.cacheDomain, sizeof(r.cacheDomain));
       r.len = (len <= DOH_MAX_PKT) ? len : DOH_MAX_PKT;
       if (buf && r.len > 0) memcpy(r.buf, buf, r.len);
+      r.hasRewritePrefix = job.hasRewritePrefix;
+      r.rewritePrefixLen = job.rewritePrefixLen;
+      if (r.hasRewritePrefix) memcpy(r.rewritePrefix, job.rewritePrefix, r.rewritePrefixLen);
       dohReplyHead = nextHead;
     }
     if (dnsMutex) xSemaphoreGive(dnsMutex);
@@ -514,13 +536,27 @@ private:
         dohUdpFallbacks++;
         // Transparent failover to fast UDP upstream so the client NEVER loses internet!
         forwardQueryViaUdp(r.clientIp, r.clientPort, r.origTxId, r.qtype,
-                           r.whitelisted, r.startMs, r.domain, r.buf, r.len);
+                           r.whitelisted, r.startMs, r.domain, r.buf, r.len,
+                           r.cacheDomain, r.hasRewritePrefix ? r.rewritePrefix : nullptr,
+                           r.rewritePrefixLen);
       } else if (r.len >= 12) {
-        storeInCache(r.domain, r.qtype, r.buf, r.len);
-        r.buf[0] = (uint8_t)(r.origTxId >> 8);
-        r.buf[1] = (uint8_t)(r.origTxId & 0xFF);
+        storeInCache(r.cacheDomain, r.qtype, r.buf, r.len);
+        uint8_t rewrittenReply[DNS_MAX_PACKET];
+        uint8_t *reply = r.buf;
+        uint16_t replyLen = r.len;
+        if (r.hasRewritePrefix) {
+          if (!composeRewriteUpstreamReply(r.rewritePrefix, r.rewritePrefixLen, r.buf, r.len,
+                                           r.origTxId, r.qtype, r.cacheDomain, rewrittenReply, replyLen)) {
+            sendRewriteServFail(r.rewritePrefix, r.rewritePrefixLen, r.clientIp, r.clientPort);
+            continue;
+          }
+          reply = rewrittenReply;
+        } else {
+          reply[0] = (uint8_t)(r.origTxId >> 8);
+          reply[1] = (uint8_t)(r.origTxId & 0xFF);
+        }
         clientUdp.beginPacket(r.clientIp, r.clientPort);
-        clientUdp.write(r.buf, r.len);
+        clientUdp.write(reply, replyLen);
         clientUdp.endPacket();
 
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - r.startMs);
@@ -943,6 +979,7 @@ private:
         if (outPos + 1 >= domainMax) return false;
         domainOut[outPos++] = '.';
       }
+      if (outPos + labelLen >= domainMax) return false;
       firstLabel = false;
 
       for (uint8_t i = 0; i < labelLen; i++) {
@@ -1178,9 +1215,378 @@ private:
     clientUdp.endPacket();
   }
 
+  static bool appendWireName(uint8_t *out, size_t capacity, size_t &pos, const char *name) {
+    if (!name) return false;
+    size_t total = strlen(name);
+    if (total > DNS_REWRITE_NAME_MAX) return false;
+    if (total == 0) return pos < capacity ? (out[pos++] = 0, true) : false;
+    size_t start = 0;
+    while (start < total) {
+      size_t end = start;
+      while (end < total && name[end] != '.') ++end;
+      size_t labelLen = end - start;
+      if (!labelLen || labelLen > 63 || pos + labelLen + 1 >= capacity) return false;
+      out[pos++] = (uint8_t)labelLen;
+      memcpy(out + pos, name + start, labelLen);
+      pos += labelLen;
+      start = end + 1;
+    }
+    if (pos >= capacity) return false;
+    out[pos++] = 0;
+    return true;
+  }
+
+  static bool decodeWireName(const uint8_t *packet, size_t length, size_t offset,
+                             char *out, size_t outSize, size_t &consumed) {
+    if (!packet || !out || outSize == 0 || offset >= length) return false;
+    size_t pos = offset, outPos = 0, resume = 0;
+    uint8_t jumps = 0;
+    bool jumped = false;
+    while (pos < length) {
+      uint8_t label = packet[pos++];
+      if (label == 0) {
+        if (!jumped) resume = pos;
+        out[outPos] = '\0';
+        consumed = resume;
+        return true;
+      }
+      if ((label & 0xC0) == 0xC0) {
+        if (pos >= length || ++jumps > 16) return false;
+        uint16_t ptr = (uint16_t)(((label & 0x3F) << 8) | packet[pos++]);
+        if (ptr >= length || ptr == offset) return false;
+        if (!jumped) resume = pos;
+        jumped = true;
+        pos = ptr;
+        continue;
+      }
+      if ((label & 0xC0) || label > 63 || pos + label > length) return false;
+      if (outPos && outPos + 1 >= outSize) return false;
+      if (outPos) out[outPos++] = '.';
+      if (outPos + label >= outSize) return false;
+      for (uint8_t i = 0; i < label; ++i) {
+        char c = (char)packet[pos++];
+        if (c >= 'A' && c <= 'Z') c = (char)(c + 32);
+        out[outPos++] = c;
+      }
+    }
+    return false;
+  }
+
+  static bool appendRewriteRecord(uint8_t *out, size_t capacity, size_t &pos,
+                                  const char *owner, uint16_t type, const char *target) {
+    if (!appendWireName(out, capacity, pos, owner) || pos + 10 >= capacity) return false;
+    out[pos++] = (uint8_t)(type >> 8); out[pos++] = (uint8_t)type;
+    out[pos++] = 0; out[pos++] = 1; // IN
+    out[pos++] = 0; out[pos++] = 0; out[pos++] = 0; out[pos++] = 30;
+    size_t rdlenOffset = pos; pos += 2;
+    size_t rdataOffset = pos;
+    if (type == DNS_REWRITE_CNAME) {
+      if (!appendWireName(out, capacity, pos, target)) return false;
+    } else {
+      IPAddress ip;
+      if (!ip.fromString(target)) return false;
+      uint16_t need = type == DNS_REWRITE_A ? 4 : 16;
+      if (ip.type() != (type == DNS_REWRITE_A ? IPv4 : IPv6) || pos + need > capacity) return false;
+      for (uint16_t i = 0; i < need; ++i) out[pos++] = ip[i];
+    }
+    uint16_t rdlen = (uint16_t)(pos - rdataOffset);
+    out[rdlenOffset] = (uint8_t)(rdlen >> 8); out[rdlenOffset + 1] = (uint8_t)rdlen;
+    return true;
+  }
+
+  void setRewriteHeader(uint8_t *packet, uint16_t id, uint16_t answerCount, uint8_t rcode = 0) const {
+    packet[0] = (uint8_t)(id >> 8); packet[1] = (uint8_t)id;
+    uint8_t queryFlags1 = pktBuf[2], queryFlags2 = pktBuf[3];
+    packet[2] = (uint8_t)(0x80 | (queryFlags1 & 0x01)); // QR + RD; AA=0, TC=0
+    packet[3] = (uint8_t)(0x80 | (queryFlags2 & 0x10) | (rcode & 0x0F)); // RA + CD; AD=0
+    packet[4] = 0; packet[5] = 1;
+    packet[6] = (uint8_t)(answerCount >> 8); packet[7] = (uint8_t)answerCount;
+    packet[8] = 0; packet[9] = 0;
+    packet[10] = 0; packet[11] = 0; // Local and composed replies omit OPT/additional data.
+  }
+
+  void sendRewriteNoData(const IPAddress &client, uint16_t port, int questionEnd) {
+    uint16_t id = (uint16_t)(((uint16_t)pktBuf[0] << 8) | pktBuf[1]);
+    setRewriteHeader(pktBuf, id, 0);
+    if (questionEnd < 12 || questionEnd > DNS_MAX_PACKET) return;
+    clientUdp.beginPacket(client, port); clientUdp.write(pktBuf, questionEnd); clientUdp.endPacket();
+  }
+
+  void sendRewriteFailure(const IPAddress &client, uint16_t port, int questionEnd, uint8_t rcode) {
+    if (questionEnd < 12 || questionEnd > DNS_MAX_PACKET) return;
+    uint16_t id = (uint16_t)(((uint16_t)pktBuf[0] << 8) | pktBuf[1]);
+    setRewriteHeader(pktBuf, id, 0, rcode);
+    clientUdp.beginPacket(client, port); clientUdp.write(pktBuf, questionEnd); clientUdp.endPacket();
+  }
+
+  bool validateRewriteQuestion(const uint8_t *query, int len, int questionEnd) const {
+    if (len < 12 || len > DNS_MAX_PACKET || questionEnd < 16 || questionEnd > len) return false;
+    if ((query[2] & 0x80) || (query[2] & 0x78) || (query[3] & 0x40) ||
+        ((uint16_t)query[4] << 8 | query[5]) != 1 ||
+        query[6] || query[7] || query[8] || query[9]) return false;
+    uint16_t additional = (uint16_t)(((uint16_t)query[10] << 8) | query[11]);
+    if (additional == 0) return questionEnd == len;
+    if (additional != 1 || questionEnd + 11 > len || query[questionEnd] != 0 ||
+        query[questionEnd + 1] != 0 || query[questionEnd + 2] != 41) return false;
+    uint16_t rdlen = (uint16_t)(((uint16_t)query[questionEnd + 9] << 8) | query[questionEnd + 10]);
+    size_t optEnd = (size_t)questionEnd + 11U + rdlen;
+    if (optEnd != (size_t)len) return false;
+    size_t option = (size_t)questionEnd + 11U;
+    while (option < optEnd) {
+      if (optEnd - option < 4) return false;
+      uint16_t optionLen = (uint16_t)(((uint16_t)query[option + 2] << 8) | query[option + 3]);
+      option += 4;
+      if (optionLen > optEnd - option) return false;
+      option += optionLen;
+    }
+    return option == optEnd;
+  }
+
+  int buildRewriteUpstreamQuery(const uint8_t *original, int originalLen, int questionEnd,
+                                const char *target, uint16_t qtype, uint8_t *out, size_t capacity) const {
+    if (!validateRewriteQuestion(original, originalLen, questionEnd) || capacity < 12) return -1;
+    memcpy(out, original, 12);
+    out[2] &= 0x01; out[3] &= 0x10; // Query flags only; clear response and rcode flags.
+    out[4] = 0; out[5] = 1; out[6] = 0; out[7] = 0; out[8] = 0; out[9] = 0;
+    uint16_t ar = (uint16_t)(((uint16_t)original[10] << 8) | original[11]);
+    out[10] = 0; out[11] = ar ? 1 : 0;
+    size_t pos = 12;
+    if (!appendWireName(out, capacity, pos, target) || pos + 4 > capacity) return -1;
+    out[pos++] = (uint8_t)(qtype >> 8); out[pos++] = (uint8_t)qtype;
+    out[pos++] = original[questionEnd - 2]; out[pos++] = original[questionEnd - 1];
+    if (ar) {
+      size_t extra = (size_t)originalLen - questionEnd;
+      if (pos + extra > capacity) return -1;
+      memcpy(out + pos, original + questionEnd, extra);
+      pos += extra;
+    }
+    return (int)pos;
+  }
+
+  bool composeRewriteUpstreamReply(const uint8_t *prefix, uint16_t prefixLen,
+                                   const uint8_t *upstream, uint16_t upstreamLen,
+                                   uint16_t clientId, uint16_t expectedQtype, const char *expectedDomain,
+                                   uint8_t *out, uint16_t &outLen) const {
+    if (!prefix || !upstream || prefixLen < 12 || upstreamLen < 12 || prefixLen > DNS_MAX_PACKET ||
+        upstreamLen > DOH_MAX_PKT || (upstream[2] & 0x80) == 0 || (upstream[2] & 0x78) != 0 ||
+        (((uint16_t)upstream[4] << 8) | upstream[5]) != 1) return false;
+    memcpy(out, prefix, prefixLen);
+    size_t pos = prefixLen;
+    uint16_t count = (uint16_t)(((uint16_t)prefix[6] << 8) | prefix[7]);
+    size_t upPos = 12, consumed = 0;
+    char name[DNS_REWRITE_NAME_MAX + 1];
+    if (!decodeWireName(upstream, upstreamLen, upPos, name, sizeof(name), consumed) || consumed + 4 > upstreamLen) return false;
+    uint16_t upstreamQtype = (uint16_t)(((uint16_t)upstream[consumed] << 8) | upstream[consumed + 1]);
+    uint16_t upstreamQclass = (uint16_t)(((uint16_t)upstream[consumed + 2] << 8) | upstream[consumed + 3]);
+    if (upstreamQtype != expectedQtype || upstreamQclass != 1 || !expectedDomain || strcmp(name, expectedDomain)) return false;
+    upPos = consumed + 4;
+    uint16_t answerCount = (uint16_t)(((uint16_t)upstream[6] << 8) | upstream[7]);
+    if (answerCount > 32) return false;
+    uint8_t cnameCount = (uint8_t)min((uint16_t)8, count);
+    char chainCurrent[DNS_REWRITE_NAME_MAX + 1];
+    safeStrCopy(chainCurrent, expectedDomain, sizeof(chainCurrent));
+    char seen[9][DNS_REWRITE_NAME_MAX + 1] = {};
+    uint8_t seenCount = 1;
+    safeStrCopy(seen[0], expectedDomain, sizeof(seen[0]));
+    for (uint16_t i = 0; i < answerCount; ++i) {
+      size_t ownerEnd = 0;
+      if (!decodeWireName(upstream, upstreamLen, upPos, name, sizeof(name), ownerEnd) || ownerEnd + 10 > upstreamLen) return false;
+      char owner[DNS_REWRITE_NAME_MAX + 1];
+      safeStrCopy(owner, name, sizeof(owner));
+      uint16_t type = (uint16_t)(((uint16_t)upstream[ownerEnd] << 8) | upstream[ownerEnd + 1]);
+      uint16_t klass = (uint16_t)(((uint16_t)upstream[ownerEnd + 2] << 8) | upstream[ownerEnd + 3]);
+      uint32_t ttl = ((uint32_t)upstream[ownerEnd + 4] << 24) | ((uint32_t)upstream[ownerEnd + 5] << 16) |
+                     ((uint32_t)upstream[ownerEnd + 6] << 8) | upstream[ownerEnd + 7];
+      uint16_t rdlen = (uint16_t)(((uint16_t)upstream[ownerEnd + 8] << 8) | upstream[ownerEnd + 9]);
+      size_t rdata = ownerEnd + 10, end = rdata + rdlen;
+      if (end > upstreamLen) return false;
+      bool supported = klass == 1 && ((type == DNS_REWRITE_CNAME) ||
+          (type == expectedQtype && type == DNS_REWRITE_A && rdlen == 4) ||
+          (type == expectedQtype && type == DNS_REWRITE_AAAA && rdlen == 16));
+      if (supported) {
+        if (strcmp(owner, chainCurrent) != 0) return false;
+        if (type == DNS_REWRITE_CNAME && cnameCount >= 8) return false;
+        if (!appendWireName(out, DNS_MAX_PACKET, pos, owner) || pos + 10 > DNS_MAX_PACKET) return false;
+        out[pos++] = (uint8_t)(type >> 8); out[pos++] = (uint8_t)type;
+        out[pos++] = 0; out[pos++] = 1;
+        out[pos++] = (uint8_t)(ttl >> 24); out[pos++] = (uint8_t)(ttl >> 16);
+        out[pos++] = (uint8_t)(ttl >> 8); out[pos++] = (uint8_t)ttl;
+        size_t rdlenOffset = pos; pos += 2; size_t rdataOut = pos;
+        if (type == DNS_REWRITE_CNAME) {
+          char cnameTarget[DNS_REWRITE_NAME_MAX + 1];
+          size_t cnameEnd = 0;
+          if (!decodeWireName(upstream, upstreamLen, rdata, cnameTarget, sizeof(cnameTarget), cnameEnd) || cnameEnd != end) return false;
+          for (uint8_t j = 0; j < seenCount; ++j) if (!strcmp(seen[j], cnameTarget)) return false;
+          if (seenCount >= 9 || !appendWireName(out, DNS_MAX_PACKET, pos, cnameTarget)) return false;
+          safeStrCopy(chainCurrent, cnameTarget, sizeof(chainCurrent));
+          safeStrCopy(seen[seenCount++], cnameTarget, sizeof(seen[0]));
+          ++cnameCount;
+        } else {
+          if (pos + rdlen > DNS_MAX_PACKET) return false;
+          memcpy(out + pos, upstream + rdata, rdlen); pos += rdlen;
+        }
+        uint16_t outRdlen = (uint16_t)(pos - rdataOut);
+        out[rdlenOffset] = (uint8_t)(outRdlen >> 8); out[rdlenOffset + 1] = (uint8_t)outRdlen;
+        if (count == UINT16_MAX) return false;
+        ++count;
+      }
+      upPos = end;
+    }
+    outLen = (uint16_t)pos;
+    out[0] = (uint8_t)(clientId >> 8); out[1] = (uint8_t)clientId;
+    out[2] = (uint8_t)(0x80 | (prefix[2] & 0x01));
+    out[3] = (uint8_t)(0x80 | (prefix[3] & 0x10) | (upstream[3] & 0x0F));
+    out[6] = (uint8_t)(count >> 8); out[7] = (uint8_t)count;
+    out[8] = out[9] = out[10] = out[11] = 0;
+    return true;
+  }
+
+  void sendRewriteServFail(const uint8_t *prefix, uint16_t prefixLen,
+                           const IPAddress &client, uint16_t port) {
+    if (!prefix || prefixLen < 12) return;
+    uint8_t reply[DNS_MAX_PACKET];
+    size_t questionEnd = 12;
+    while (questionEnd < prefixLen) {
+      uint8_t label = prefix[questionEnd++];
+      if (label == 0) break;
+      if ((label & 0xC0) || label > 63 || questionEnd + label > prefixLen) return;
+      questionEnd += label;
+    }
+    if (questionEnd + 5 > prefixLen) return;
+    questionEnd += 5;
+    memcpy(reply, prefix, questionEnd);
+    uint16_t id = (uint16_t)(((uint16_t)prefix[0] << 8) | prefix[1]);
+    // pktBuf still contains the original query on this path only in the synchronous sender;
+    // preserve the question flags directly from the stored prefix.
+    reply[0] = (uint8_t)(id >> 8); reply[1] = (uint8_t)id;
+    reply[2] = (uint8_t)(0x80 | (prefix[2] & 0x01));
+    reply[3] = (uint8_t)(0x80 | (prefix[3] & 0x10) | 2);
+    reply[4] = 0; reply[5] = 1; reply[6] = reply[7] = reply[8] = reply[9] = reply[10] = reply[11] = 0;
+    clientUdp.beginPacket(client, port); clientUdp.write(reply, questionEnd); clientUdp.endPacket();
+  }
+
+  bool forwardRewriteTarget(const char *originalDomain, const char *target, uint16_t qtype,
+                            bool whitelisted, uint32_t startMs, const uint8_t *original,
+                            int originalLen, int questionEnd, const uint8_t *prefix,
+                            uint16_t prefixLen, const IPAddress &client, uint16_t clientPort,
+                            uint16_t originalId) {
+    uint8_t query[DNS_MAX_PACKET];
+    int queryLen = buildRewriteUpstreamQuery(original, originalLen, questionEnd, target,
+                                             qtype, query, sizeof(query));
+    if (queryLen < 0) { sendRewriteFailure(client, clientPort, questionEnd, 1); return true; }
+    if (gConfig.upstreamMode == 0 && !dohPausedForSync && gConfig.dohUrl1[0] != '\0' &&
+        enqueueDohJob(client, clientPort, originalId, qtype, whitelisted, startMs,
+                      originalDomain, query, queryLen, target, prefix, prefixLen)) return true;
+    forwardQueryViaUdp(client, clientPort, originalId, qtype, whitelisted, startMs,
+                       originalDomain, query, queryLen, target, prefix, prefixLen);
+    return true;
+  }
+
+  bool tryHandleDnsRewrite(const IPAddress &client, uint16_t clientPort, uint16_t originalId,
+                           const char *domain, uint16_t qtype, uint16_t qclass, int questionEnd,
+                           int packetLen, bool whitelisted, uint32_t startMs) {
+    char pattern[DNS_REWRITE_NAME_MAX + 1];
+    uint8_t match = DNS_REWRITE_EXACT;
+    if (qclass != 1 || !gDnsRewrites.bestPattern(domain, pattern, sizeof(pattern), match)) return false;
+    if (!validateRewriteQuestion(pktBuf, packetLen, questionEnd)) {
+      sendRewriteFailure(client, clientPort, questionEnd, 1);
+      return true;
+    }
+
+    uint8_t prefix[DNS_MAX_PACKET];
+    memcpy(prefix, pktBuf, questionEnd);
+    prefix[2] = (uint8_t)(0x80 | (pktBuf[2] & 0x01));
+    prefix[3] = (uint8_t)(0x80 | (pktBuf[3] & 0x10));
+    prefix[4] = 0; prefix[5] = 1; prefix[6] = prefix[7] = prefix[8] = prefix[9] = prefix[10] = prefix[11] = 0;
+    size_t pos = questionEnd;
+    uint16_t answerCount = 0;
+    char current[DNS_REWRITE_NAME_MAX + 1];
+    safeStrCopy(current, domain, sizeof(current));
+    char seen[9][DNS_REWRITE_NAME_MAX + 1] = {};
+    uint8_t depth = 0;
+    uint8_t cnameCount = 0;
+
+    while (true) {
+      for (uint8_t i = 0; i < depth; ++i) if (!strcmp(seen[i], current)) {
+        sendRewriteServFail(prefix, (uint16_t)pos, client, clientPort); return true;
+      }
+      if (depth >= 9) { sendRewriteServFail(prefix, (uint16_t)pos, client, clientPort); return true; }
+      safeStrCopy(seen[depth++], current, sizeof(seen[0]));
+
+      char selected[DNS_REWRITE_NAME_MAX + 1];
+      uint8_t selectedMatch = DNS_REWRITE_EXACT;
+      if (!gDnsRewrites.bestPattern(current, selected, sizeof(selected), selectedMatch)) {
+        if (answerCount == 0) return false;
+        if (qtype == 5) {
+          setRewriteHeader(prefix, originalId, answerCount);
+          clientUdp.beginPacket(client, clientPort); clientUdp.write(prefix, pos); clientUdp.endPacket();
+          gStats.recordQuery(domain, client, qtype, QS_ALLOWED, (uint16_t)(millis() - startMs));
+          return true;
+        }
+        // The prefix already contains local CNAME answers. Store their count in
+        // its header so the upstream composer can add, rather than replace, them.
+        setRewriteHeader(prefix, originalId, answerCount);
+        return forwardRewriteTarget(domain, current, qtype, whitelisted, startMs, pktBuf,
+                                    packetLen, questionEnd, prefix, (uint16_t)pos,
+                                    client, clientPort, originalId);
+      }
+
+      const DnsRewriteRecord *a = gDnsRewrites.recordFor(selected, selectedMatch, DNS_REWRITE_A);
+      const DnsRewriteRecord *aaaa = gDnsRewrites.recordFor(selected, selectedMatch, DNS_REWRITE_AAAA);
+      const DnsRewriteRecord *cname = gDnsRewrites.recordFor(selected, selectedMatch, DNS_REWRITE_CNAME);
+      if (cname) {
+        if (cnameCount >= 8) { sendRewriteServFail(prefix, (uint16_t)pos, client, clientPort); return true; }
+        if (!appendRewriteRecord(prefix, sizeof(prefix), pos, current, DNS_REWRITE_CNAME, cname->target)) {
+          sendRewriteServFail(prefix, (uint16_t)pos, client, clientPort); return true;
+        }
+        ++answerCount;
+        ++cnameCount;
+        safeStrCopy(current, cname->target, sizeof(current));
+        if (qtype == 5) {
+          char nextPattern[DNS_REWRITE_NAME_MAX + 1]; uint8_t nextMatch;
+          if (!gDnsRewrites.bestPattern(current, nextPattern, sizeof(nextPattern), nextMatch)) {
+            setRewriteHeader(prefix, originalId, answerCount);
+            clientUdp.beginPacket(client, clientPort); clientUdp.write(prefix, pos); clientUdp.endPacket();
+            gStats.recordQuery(domain, client, qtype, QS_ALLOWED, (uint16_t)(millis() - startMs));
+            return true;
+          }
+        }
+        continue;
+      }
+
+      const DnsRewriteRecord *address = qtype == 1 ? a : qtype == 28 ? aaaa : nullptr;
+      if (address) {
+        if (!appendRewriteRecord(prefix, sizeof(prefix), pos, current, qtype, address->target)) {
+          sendRewriteServFail(prefix, (uint16_t)pos, client, clientPort); return true;
+        }
+        ++answerCount;
+        setRewriteHeader(prefix, originalId, answerCount);
+        clientUdp.beginPacket(client, clientPort); clientUdp.write(prefix, pos); clientUdp.endPacket();
+        gStats.recordQuery(domain, client, qtype, QS_ALLOWED, (uint16_t)(millis() - startMs));
+        return true;
+      }
+      if (a || aaaa || qtype == 5 || qtype != 1 && qtype != 28) {
+        if (answerCount) {
+          setRewriteHeader(prefix, originalId, answerCount);
+          clientUdp.beginPacket(client, clientPort); clientUdp.write(prefix, pos); clientUdp.endPacket();
+        } else sendRewriteNoData(client, clientPort, questionEnd);
+        gStats.recordQuery(domain, client, qtype, QS_ALLOWED, (uint16_t)(millis() - startMs));
+        return true;
+      }
+      // A corresponding address rewrite exists only for the other family: NODATA is local.
+      if (answerCount) {
+        setRewriteHeader(prefix, originalId, answerCount);
+        clientUdp.beginPacket(client, clientPort); clientUdp.write(prefix, pos); clientUdp.endPacket();
+      } else sendRewriteNoData(client, clientPort, questionEnd);
+      gStats.recordQuery(domain, client, qtype, QS_ALLOWED, (uint16_t)(millis() - startMs));
+      return true;
+    }
+  }
+
   void forwardQueryViaUdp(const IPAddress &cip, uint16_t cport, uint16_t origTxId, uint16_t qtype,
                           bool whitelisted, uint32_t startMs, const char *domain,
-                          const uint8_t *rawQuery, int len) {
+                          const uint8_t *rawQuery, int len, const char *cacheDomain = nullptr,
+                          const uint8_t *rewritePrefix = nullptr, uint16_t rewritePrefixLen = 0) {
     if (len < 12 || len > DNS_MAX_PACKET) return;
     int slot = allocatePendingSlot();
     DnsPendingSlot &s = pending[slot];
@@ -1195,6 +1601,10 @@ private:
     s.qtype = qtype;
     s.startMs = startMs;
     safeStrCopy(s.domain, domain, sizeof(s.domain));
+    safeStrCopy(s.cacheDomain, cacheDomain ? cacheDomain : domain, sizeof(s.cacheDomain));
+    s.hasRewritePrefix = rewritePrefix && rewritePrefixLen > 0 && rewritePrefixLen <= DNS_MAX_PACKET;
+    s.rewritePrefixLen = s.hasRewritePrefix ? rewritePrefixLen : 0;
+    if (s.hasRewritePrefix) memcpy(s.rewritePrefix, rewritePrefix, s.rewritePrefixLen);
 
     if (len <= (int)sizeof(s.queryCopy)) {
       memcpy(s.queryCopy, rawQuery, len);
@@ -1290,6 +1700,11 @@ private:
       }
     }
 
+    // Rewrites are below the existing block and parental policy, but ahead of
+    // cache/upstream. They remain active while general protection is paused.
+    if (tryHandleDnsRewrite(cip, cport, origTxId, domain, qtype, qclass, qEndOffset,
+                            len, matchResult == QS_WHITELISTED, t0)) return;
+
     if (tryServeFromCache(domain, qtype, origTxId, cip, cport)) {
       uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - t0);
       recordLatency(DNS_LATENCY_CACHE, lat);
@@ -1318,12 +1733,24 @@ private:
     for (int i = 0; i < DNS_PENDING_SLOTS; i++) {
       if (pending[i].active && pending[i].upstreamTxId == upTxId) {
         DnsPendingSlot &s = pending[i];
-        storeInCache(s.domain, s.qtype, pktBuf, len);
-
-        pktBuf[0] = (uint8_t)(s.origTxId >> 8);
-        pktBuf[1] = (uint8_t)(s.origTxId & 0xFF);
+        storeInCache(s.cacheDomain, s.qtype, pktBuf, len);
+        uint8_t rewrittenReply[DNS_MAX_PACKET];
+        const uint8_t *reply = pktBuf;
+        uint16_t replyLen = (uint16_t)len;
+        if (s.hasRewritePrefix) {
+          if (!composeRewriteUpstreamReply(s.rewritePrefix, s.rewritePrefixLen, pktBuf, len,
+                                           s.origTxId, s.qtype, s.cacheDomain, rewrittenReply, replyLen)) {
+            sendRewriteServFail(s.rewritePrefix, s.rewritePrefixLen, s.clientIp, s.clientPort);
+            s.active = false;
+            return;
+          }
+          reply = rewrittenReply;
+        } else {
+          pktBuf[0] = (uint8_t)(s.origTxId >> 8);
+          pktBuf[1] = (uint8_t)(s.origTxId & 0xFF);
+        }
         clientUdp.beginPacket(s.clientIp, s.clientPort);
-        clientUdp.write(pktBuf, len);
+        clientUdp.write(reply, replyLen);
         clientUdp.endPacket();
 
         uint16_t lat = (uint16_t)min((uint32_t)65535UL, millis() - s.startMs);
@@ -1346,10 +1773,13 @@ private:
       if (!pending[i].active) continue;
       uint32_t elapsed = now - pending[i].startMs;
       if (elapsed >= DNS_TIMEOUT_MS) {
+        if (pending[i].hasRewritePrefix)
+          sendRewriteServFail(pending[i].rewritePrefix, pending[i].rewritePrefixLen,
+                              pending[i].clientIp, pending[i].clientPort);
         pending[i].active = false;
       } else if (elapsed >= DNS_RETRY_MS && !pending[i].retriedSecondary && pending[i].queryLen > 12) {
         pending[i].retriedSecondary = true;
-        uint8_t retryBuf[128];
+        uint8_t retryBuf[DNS_MAX_PACKET];
         memcpy(retryBuf, pending[i].queryCopy, pending[i].queryLen);
         retryBuf[0] = (uint8_t)(pending[i].upstreamTxId >> 8);
         retryBuf[1] = (uint8_t)(pending[i].upstreamTxId & 0xFF);

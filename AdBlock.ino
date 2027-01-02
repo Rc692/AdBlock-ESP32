@@ -48,6 +48,7 @@ int16_t gListLastStatus[MAX_BLOCKLISTS] = {0};
 
 StatsEngine gStats;
 HashEngine gHashEngine;
+DnsRewriteStore gDnsRewrites;
 AdBlockDnsServer gDnsServer;
 IPv6Diagnostics gIPv6Diagnostics;
 WebServer gWebServer(80);
@@ -333,6 +334,7 @@ void setup() {
     Serial.println("[FS] ERRO: LittleFS indisponivel; sem formatacao automatica. Persistencia desativada.");
   }
   loadConfig();
+  gDnsRewrites.begin();
   gStats.begin();
   gHashEngine.begin(onHashSyncLifecycle, isDohTlsReleased);
   logHardwareMemoryProfile();

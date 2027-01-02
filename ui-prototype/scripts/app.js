@@ -3,11 +3,12 @@ import { loadLists } from './lists.js';
 import { loadQueries } from './queries.js';
 import { loadSettings } from './settings.js';
 import { loadParental } from './parental.js';
+import { initRewrites, loadRewrites } from './rewrites.js';
 import { notify, setBusy } from './api.js';
 
 const pages = new Map([
   ['overview', 'Visão geral'], ['parental', 'Controle parental'], ['filters', 'Filtros e regras'],
-  ['queries', 'Consultas DNS'], ['devices', 'Dispositivos'], ['settings', 'Configurações']
+  ['rewrites', 'DNS Rewrites'], ['queries', 'Consultas DNS'], ['devices', 'Dispositivos'], ['settings', 'Configurações']
 ]);
 
 function navigate(page) {
@@ -19,6 +20,7 @@ function navigate(page) {
   closeMobileNav();
   if (page === 'overview') loadDashboard().catch(() => {});
   if (page === 'filters') loadLists();
+  if (page === 'rewrites') loadRewrites();
   if (page === 'queries') loadQueries();
   if (page === 'devices') loadDevices();
   if (page === 'settings') loadSettings();
@@ -56,4 +58,5 @@ document.querySelector('#refresh-lists').addEventListener('click', () => loadLis
 document.querySelector('#refresh-queries').addEventListener('click', () => loadQueries());
 document.querySelector('#refresh-devices').addEventListener('click', () => loadDevices());
 bindProtectionControls();
+initRewrites();
 navigate(location.hash.slice(1) || 'overview');

@@ -867,6 +867,87 @@ inline void handleRuleRemove() {
   sendJsonOk();
 }
 
+inline bool parseRewriteMatch(const String &value, bool &wildcard) {
+  if (value == "exact") { wildcard = false; return true; }
+  if (value == "wildcard") { wildcard = true; return true; }
+  return false;
+}
+
+inline bool parseRewriteEnabled(const String &value, bool &enabled) {
+  if (value == "1" || value == "true") { enabled = true; return true; }
+  if (value == "0" || value == "false") { enabled = false; return true; }
+  return false;
+}
+
+inline void handleGetRewrites() {
+  if (!requireAuth()) return;
+  addSecurityHeaders();
+  gWebServer.sendHeader("Cache-Control", "no-store");
+  String out;
+  out.reserve(14000);
+  gDnsRewrites.appendJson(out);
+  gWebServer.send(200, "application/json", out);
+}
+
+inline void sendRewriteMutationResult(bool ok) {
+  if (!ok) {
+    bool available = gLittleFsReady && gDnsRewrites.state != DNS_REWRITE_INVALID && gDnsRewrites.state != DNS_REWRITE_UNAVAILABLE;
+    int status = !available ? 503 : !gDnsRewrites.lastWriteOk ? 500 : 400;
+    sendJsonErr(status, gDnsRewrites.lastError[0] ? gDnsRewrites.lastError : "Falha ao persistir DNS Rewrite");
+    return;
+  }
+  sendJsonOk("\"used\":" + String(gDnsRewrites.size()) + ",\"capacity\":" + String(DNS_REWRITE_CAPACITY));
+}
+
+inline void handleRewriteAdd() {
+  if (!requireAuth(true)) return;
+  bool wildcard, enabled;
+  if (!parseRewriteMatch(gWebServer.arg("match"), wildcard) ||
+      !parseRewriteEnabled(gWebServer.arg("enabled"), enabled)) {
+    sendJsonErr(400, "Correspondencia ou estado invalido"); return;
+  }
+  bool ok = gDnsRewrites.add(gWebServer.arg("domain").c_str(), gWebServer.arg("type").c_str(),
+                             gWebServer.arg("target").c_str(), wildcard, enabled);
+  if (ok) gDnsServer.clearCache();
+  sendRewriteMutationResult(ok);
+}
+
+inline void handleRewriteEdit() {
+  if (!requireAuth(true)) return;
+  bool oldWildcard, wildcard, enabled;
+  if (!parseRewriteMatch(gWebServer.arg("oldMatch"), oldWildcard) ||
+      !parseRewriteMatch(gWebServer.arg("match"), wildcard) ||
+      !parseRewriteEnabled(gWebServer.arg("enabled"), enabled)) {
+    sendJsonErr(400, "Correspondencia ou estado invalido"); return;
+  }
+  bool ok = gDnsRewrites.edit(gWebServer.arg("oldDomain").c_str(), gWebServer.arg("oldType").c_str(), oldWildcard,
+                              gWebServer.arg("domain").c_str(), gWebServer.arg("type").c_str(),
+                              gWebServer.arg("target").c_str(), wildcard, enabled);
+  if (ok) gDnsServer.clearCache();
+  sendRewriteMutationResult(ok);
+}
+
+inline void handleRewriteToggle() {
+  if (!requireAuth(true)) return;
+  bool wildcard, enabled;
+  if (!parseRewriteMatch(gWebServer.arg("match"), wildcard) ||
+      !parseRewriteEnabled(gWebServer.arg("enabled"), enabled)) {
+    sendJsonErr(400, "Correspondencia ou estado invalido"); return;
+  }
+  bool ok = gDnsRewrites.toggle(gWebServer.arg("domain").c_str(), gWebServer.arg("type").c_str(), wildcard, enabled);
+  if (ok) gDnsServer.clearCache();
+  sendRewriteMutationResult(ok);
+}
+
+inline void handleRewriteDelete() {
+  if (!requireAuth(true)) return;
+  bool wildcard;
+  if (!parseRewriteMatch(gWebServer.arg("match"), wildcard)) { sendJsonErr(400, "Correspondencia invalida"); return; }
+  bool ok = gDnsRewrites.remove(gWebServer.arg("domain").c_str(), gWebServer.arg("type").c_str(), wildcard);
+  if (ok) gDnsServer.clearCache();
+  sendRewriteMutationResult(ok);
+}
+
 inline void handleGetSettings() {
   if (!requireAuth()) return;
   addSecurityHeaders();
@@ -1214,6 +1295,11 @@ inline void setupWebServerRoutes() {
   gWebServer.on("/api/filters/check", HTTP_GET, handleFilterCheck);
   gWebServer.on("/api/rules/add", HTTP_POST, handleRuleAdd);
   gWebServer.on("/api/rules/remove", HTTP_POST, handleRuleRemove);
+  gWebServer.on("/api/rewrites", HTTP_GET, handleGetRewrites);
+  gWebServer.on("/api/rewrites/add", HTTP_POST, handleRewriteAdd);
+  gWebServer.on("/api/rewrites/edit", HTTP_POST, handleRewriteEdit);
+  gWebServer.on("/api/rewrites/toggle", HTTP_POST, handleRewriteToggle);
+  gWebServer.on("/api/rewrites/delete", HTTP_POST, handleRewriteDelete);
 
   gWebServer.on("/api/settings", HTTP_GET, handleGetSettings);
   gWebServer.on("/api/settings/dns", HTTP_POST, handleSaveDnsSettings);

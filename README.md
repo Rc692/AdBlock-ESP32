@@ -47,3 +47,16 @@ Os guias de roteadores, Windows, Android, iPhone e Smart TV, além de DoH, filtr
 ## Origem
 
 Este repositório é um fork do [DaUmBlock](https://github.com/celobytes/DaUmBlock), adaptado e ampliado para esta versão do AdBlock-ESP32. Consulte o [histórico e contribua pelo GitHub](https://github.com/Rc692/AdBlock-ESP32).
+## DNS Rewrites (Etapa 6)
+
+The independent `ui-prototype` now has a DNS Rewrites page. It calls the authenticated firmware API at the same origin; mutating requests require the existing `X-Requested-With: AdBlock-ESP32` CSRF header. The page remains separate from the embedded interface.
+
+DNS precedence is: captive portal and ESP32 hostname; existing protection, allowlist and block policy; SafeSearch/YouTube redirects; DNS Rewrites; DNS cache; configured upstream. A block still wins. Rewrites remain active while general protection is paused. Queries with no matching rewrite continue through the existing cache/upstream path.
+
+`/rewrites.txt` stores individual records in a versioned `DR1` line format. A/AAAA records count separately toward the fixed limit of 64. A mutation is staged in RAM and atomically written, verified and swapped through `FsPersistence`; the active table changes only after the replacement succeeds. Startup validates the complete bounded file and uses the existing temporary/backup recovery path. It never formats LittleFS. This does not change `AppConfig` or `CONFIG_VERSION`.
+
+Names are exact by default. A wildcard such as `*.example.test` matches one or more labels recursively, including `a.b.example.test`, and does not match `example.test`. Exact records win; otherwise the matching wildcard with the longest suffix wins. The selected name pattern is exclusive: it can contain A, AAAA, or one CNAME, but a CNAME cannot coexist with A/AAAA for that same pattern. A corresponding rewrite with no record for the requested family returns local NODATA. CNAME chains are limited to eight links and checked for loops. A chain ending at a name without a local rewrite is resolved through the configured upstream.
+
+The API is `GET /api/rewrites` and authenticated CSRF-protected POSTs to `/api/rewrites/add`, `/edit`, `/toggle`, and `/delete`. The preview does not report an operation as successful when the device cannot be reached. Since the preview is not embedded, live requests require it to be served from the ESP32 origin or through a same-origin development proxy; direct cross-origin requests are blocked by the firmware's same-origin/CORS behavior.
+
+`.local` is accepted for compatibility, but ordinary DNS rewrites do not provide mDNS behavior. `home.arpa` is the better suffix for private home-network names.
