@@ -40,8 +40,10 @@
 // Global Instances
 // ============================================================================
 AppConfig gConfig;
+AppConfig gConfigPersisted;
 AuthSession gSessions[MAX_SESSIONS];
 SemaphoreHandle_t gFsMutex = nullptr;
+bool gLittleFsReady = false;
 int16_t gListLastStatus[MAX_BLOCKLISTS] = {0};
 
 StatsEngine gStats;
@@ -326,10 +328,9 @@ void setup() {
   gFsMutex = xSemaphoreCreateMutex();
   memset(gSessions, 0, sizeof(gSessions));
 
-  if (!LittleFS.begin(true)) {
-    Serial.println("[FS] Erro ao montar LittleFS, formatando...");
-    LittleFS.format();
-    LittleFS.begin(true);
+  gLittleFsReady = LittleFS.begin(false);
+  if (!gLittleFsReady) {
+    Serial.println("[FS] ERRO: LittleFS indisponivel; sem formatacao automatica. Persistencia desativada.");
   }
   loadConfig();
   gStats.begin();

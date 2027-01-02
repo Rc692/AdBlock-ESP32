@@ -1,4 +1,4 @@
-import { getJson, formatNumber, formatBytes, formatUptime, escapeHtml } from './api.js';
+import { getJson, postForm, formatNumber, formatBytes, formatUptime, escapeHtml, notify, setBusy } from './api.js';
 
 function setText(id, value) { document.getElementById(id).textContent = value; }
 
@@ -19,9 +19,13 @@ function renderChart(allowed = [], blocked = []) {
 }
 
 export async function loadDashboard() {
+  mountAllowedMetric();
   const pill = document.querySelector('#connection-pill');
   try {
-    const data = await getJson('/api/dashboard');
+    const [data, system] = await Promise.all([
+      getJson('/api/dashboard'),
+      getJson('/api/status').catch(() => null)
+    ]);
     pill.classList.add('online');
     pill.querySelector('span').textContent = 'Conectado';
     document.querySelector('#prototype-note').classList.add('hidden');
@@ -31,10 +35,11 @@ export async function loadDashboard() {
     document.querySelector('#protection-banner').classList.toggle('protection-off', !active);
     setText('metric-queries', formatNumber(data.totalQueries));
     setText('metric-blocked', formatNumber(data.blockedQueries));
+    setText('metric-allowed', formatNumber(Math.max(0, Number(data.totalQueries) - Number(data.blockedQueries))));
     setText('metric-rate', `${Number(data.blockedPct || 0).toFixed(1).replace('.', ',')}%`);
     setText('metric-latency', `${Number(data.avgLatencyMs || 0).toFixed(1).replace('.', ',')} ms`);
     setText('metric-blocked-foot', `${formatNumber(data.totalHashes)} hashes de domínio carregados`);
-    setText('health-wifi', `${data.ssid || 'Conectado'} · ${data.rssi} dBm`);
+    setText('health-wifi', system?.apMode ? 'Modo AP de configuração' : `Conectado · ${data.rssi} dBm`);
     const provider = data.dohProviders?.primary;
     setText('health-upstream', data.upstreamMode === 0 ? `DoH · ${provider?.failures ? 'com falhas registradas' : 'configurado'}` : 'DNS UDP');
     setText('health-heap', `${formatBytes(data.freeHeap)} livres`);
@@ -51,12 +56,29 @@ export async function loadDashboard() {
       ? clients.slice(0, 4).map(client => `<span class="mini-client"><b>${escapeHtml(client.name || client.ip)}</b><small>${formatNumber(client.count)} consultas</small></span>`).join('')
       : '<span class="empty-icon">⌘</span><span>Nenhum aparelho observado ainda.</span>';
     return data;
-  } catch {
+  } catch (error) {
     pill.classList.remove('online');
     pill.querySelector('span').textContent = 'Sem conexão';
     document.querySelector('#prototype-note').classList.remove('hidden');
-    throw new Error('Não foi possível consultar /api/dashboard.');
+    const failure = new Error(error.message || 'Não foi possível consultar /api/dashboard.');
+    failure.status = error.status; failure.code = error.code;
+    throw failure;
   }
+}
+
+function mountAllowedMetric() {
+  if (document.querySelector('#metric-allowed')) return;
+  const blockedCard = document.querySelector('#metric-blocked')?.closest('.metric-card');
+  if (!blockedCard) return;
+  const card = blockedCard.cloneNode(true);
+  card.querySelector('.metric-icon').textContent = '✓';
+  card.querySelector('.metric-icon').className = 'metric-icon mint';
+  card.querySelector('.metric-title span:last-child').textContent = 'Permitidas';
+  card.querySelector('.metric-value').id = 'metric-allowed';
+  card.querySelector('.metric-value').textContent = '—';
+  card.querySelector('.metric-foot').id = 'metric-allowed-foot';
+  card.querySelector('.metric-foot').textContent = 'Consultas sem bloqueio';
+  blockedCard.after(card);
 }
 
 export async function loadDevices() {
@@ -64,8 +86,46 @@ export async function loadDevices() {
   try {
     const data = await getJson('/api/dashboard');
     const clients = data.topClients || [];
-    grid.innerHTML = clients.length ? clients.map(client => `<article class="panel client-card"><div class="client-card-head"><span class="client-avatar">${escapeHtml((client.name || '?').slice(0, 1).toUpperCase())}</span><div><b>${escapeHtml(client.name || 'Dispositivo')}</b><small>${escapeHtml(client.ip)}</small></div></div><div class="client-stats"><span>${formatNumber(client.count)} consultas</span><b>${formatNumber(client.blocked)} bloqueadas</b></div></article>`).join('') : '<div class="panel list-empty">Nenhum aparelho enviou consultas DNS.</div>';
-  } catch {
-    grid.innerHTML = '<div class="panel list-empty">Conecte o dispositivo para carregar os aparelhos observados.</div>';
+    grid.innerHTML = clients.length ? clients.map(client => `<article class="panel client-card"><div class="client-card-head"><span class="client-avatar">${clientIcon(client.icon)}</span><div><b>${escapeHtml(client.name || 'Dispositivo')}</b><small>${escapeHtml(client.ip)}</small></div></div><div class="client-stats"><span>${formatNumber(client.count)} consultas</span><b>${formatNumber(client.blocked)} bloqueadas</b></div><form class="rename-client-form"><input type="hidden" name="ip" value="${escapeHtml(client.ip)}"><label>Nome do aparelho<input name="name" maxlength="31" value="${escapeHtml(client.name || '')}" placeholder="Nome personalizado"></label><label>Ícone<select name="icon">${iconOptions(client.icon)}</select></label><button class="button button-secondary" type="submit">Salvar</button></form></article>`).join('') : '<div class="panel list-empty">Nenhum aparelho enviou consultas DNS.</div>';
+    grid.querySelectorAll('.rename-client-form').forEach(form => form.addEventListener('submit', async event => {
+      event.preventDefault(); const values = Object.fromEntries(new FormData(form).entries());
+      if (values.name.length > 31) return notify('O nome deve ter até 31 caracteres.', 'error');
+      const button = form.querySelector('button'); setBusy(button, true);
+      try { await postForm('/api/clients/rename', values); notify('Dispositivo atualizado.', 'success'); await loadDevices(); }
+      catch (error) { notify(error.message || 'Falha ao renomear dispositivo.', 'error'); }
+      finally { setBusy(button, false); }
+    }));
+  } catch (error) {
+    const message = error.code === 'TIMEOUT' ? error.message : error.status === 401 ? 'Sessão expirada. Entre novamente no painel.' : 'Não foi possível carregar os aparelhos. Verifique origem, sessão e conexão com o ESP32.';
+    grid.innerHTML = `<div class="panel list-empty">${escapeHtml(message)}</div>`;
   }
+}
+
+function clientIcon(value) {
+  const icons = ['◉', '▯', '▣', '▰', '🎮', '▤'];
+  return icons[Number(value)] || icons[0];
+}
+
+function iconOptions(value) {
+  return ['Dispositivo', 'Celular', 'Computador', 'Smart TV', 'Console', 'Tablet'].map((label, index) => `<option value="${index}" ${Number(value) === index ? 'selected' : ''}>${label}</option>`).join('');
+}
+
+export function bindProtectionControls() {
+  mountProtectionControls();
+  document.querySelectorAll('[data-protection-mode]').forEach(button => button.addEventListener('click', async () => {
+    const mode = button.dataset.protectionMode;
+    if (mode === 'off' && !window.confirm('Desativar o bloqueio DNS?')) return;
+    setBusy(button, true);
+    try { await postForm('/api/protection', { mode }); notify('Estado do bloqueio atualizado.', 'success'); await loadDashboard(); }
+    catch (error) { notify(error.message || 'Não foi possível alterar o bloqueio.', 'error'); }
+    finally { setBusy(button, false); }
+  }));
+}
+
+function mountProtectionControls() {
+  if (document.querySelector('.protection-actions')) return;
+  const banner = document.querySelector('#protection-banner'); if (!banner) return;
+  const actions = document.createElement('div'); actions.className = 'button-row protection-actions';
+  actions.innerHTML = `<button class="button button-secondary" type="button" data-protection-mode="on">Ativar bloqueio</button><button class="button button-secondary" type="button" data-protection-mode="pause5">Pausar por 5 min</button><button class="button button-secondary" type="button" data-protection-mode="pause30">Pausar por 30 min</button><button class="button button-danger" type="button" data-protection-mode="off">Desativar bloqueio</button>`;
+  banner.after(actions);
 }

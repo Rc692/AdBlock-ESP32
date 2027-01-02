@@ -4,6 +4,7 @@
 #include <LittleFS.h>
 #include <Preferences.h>
 #include <esp_system.h>
+#include "fs_persistence.h"
 
 // ============================================================================
 // Multi-Board ESP32 Hardware Definitions — AdBlock-ESP32
@@ -213,8 +214,10 @@ struct AuthSession {
 };
 
 extern AppConfig gConfig;
+extern AppConfig gConfigPersisted;
 extern AuthSession gSessions[MAX_SESSIONS];
 extern SemaphoreHandle_t gFsMutex;
+extern bool gLittleFsReady;
 extern int16_t gListLastStatus[MAX_BLOCKLISTS];
 
 // NTP supplies UTC; this configured offset converts it to local time for
@@ -538,6 +541,7 @@ inline void resetConfigDefaults() {
   gConfig.bedtimeEndHour = 7;
 
   loadDefaultBlocklists();
+  gConfigPersisted = gConfig;
 }
 
 // ============================================================================
@@ -553,25 +557,40 @@ struct ConfigFileHeader {
 };
 
 inline bool saveConfig() {
+  if (!gLittleFsReady) { gConfig = gConfigPersisted; return false; }
   if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-  File f = LittleFS.open("/config.tmp", "w");
-  if (!f) {
-    if (gFsMutex) xSemaphoreGive(gFsMutex);
-    return false;
-  }
   ConfigFileHeader hdr = { CONFIG_MAGIC, CONFIG_VERSION, (uint16_t)sizeof(AppConfig) };
-  f.write((const uint8_t *)&hdr, sizeof(hdr));
-  f.write((const uint8_t *)&gConfig, sizeof(AppConfig));
-  f.close();
-  LittleFS.remove("/config.bin");
-  bool ok = LittleFS.rename("/config.tmp", "/config.bin");
+  bool ok = FsPersistence::replace(LittleFS, "/config.bin", "/config.tmp", "/config.bak",
+    [&](File &f, uint32_t &hash, size_t &size) {
+      return FsPersistence::writeBytes(f, (const uint8_t *)&hdr, sizeof(hdr), hash, size) &&
+             FsPersistence::writeBytes(f, (const uint8_t *)&gConfig, sizeof(gConfig), hash, size);
+    });
+  if (ok) gConfigPersisted = gConfig;
+  else gConfig = gConfigPersisted;
   if (gFsMutex) xSemaphoreGive(gFsMutex);
+  return ok;
+}
+
+inline bool validConfigFile(const char *path) {
+  File f = LittleFS.open(path, "r");
+  if (!f) return false;
+  ConfigFileHeader hdr;
+  bool ok = f.read((uint8_t *)&hdr, sizeof(hdr)) == sizeof(hdr) && hdr.magic == CONFIG_MAGIC;
+  if (ok) {
+    size_t expected = sizeof(hdr) + hdr.payloadSize;
+    ok = f.size() == expected &&
+         ((hdr.version == 3 && hdr.payloadSize == sizeof(LegacyAppConfigV3)) ||
+          (hdr.version >= 4 && hdr.version <= CONFIG_VERSION && hdr.payloadSize == sizeof(AppConfig)));
+  }
+  f.close();
   return ok;
 }
 
 inline bool loadConfig() {
   resetConfigDefaults();
+  if (!gLittleFsReady) return false;
   if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+  FsPersistence::recoverWith(LittleFS, "/config.bin", "/config.tmp", "/config.bak", validConfigFile);
   if (!LittleFS.exists("/config.bin")) {
     if (gFsMutex) xSemaphoreGive(gFsMutex);
     return false;
@@ -672,6 +691,7 @@ inline bool loadConfig() {
     return false;
   }
 
+  gConfigPersisted = gConfig;
   // Smooth rebrand of default hostnames/AP SSID if user kept the old defaults
   if (strcmp(gConfig.hostname, "microshield") == 0 || gConfig.hostname[0] == '\0') {
     safeStrCopy(gConfig.hostname, "adblock-esp32", sizeof(gConfig.hostname));
@@ -706,15 +726,18 @@ inline bool loadConfig() {
   if (gConfig.bedtimeEndHour > 23) gConfig.bedtimeEndHour = 7;
   gConfig.pauseUntilEpoch = 0;
 
-  if (needsSave) saveConfig();
+  if (needsSave && !saveConfig()) Serial.println("[FS] Falha ao persistir migracao de configuracao; arquivo anterior preservado.");
   return true;
 }
 
-inline void factoryResetSystem() {
+inline bool factoryResetSystem() {
+  if (!gLittleFsReady) return false;
   if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-  LittleFS.format();
+  bool formatted = LittleFS.format();
   if (gFsMutex) xSemaphoreGive(gFsMutex);
+  if (!formatted) return false;
   resetConfigDefaults();
-  saveConfig();
+  if (!saveConfig()) return false;
   invalidateAllSessions();
+  return true;
 }

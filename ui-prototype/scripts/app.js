@@ -1,6 +1,9 @@
-import { loadDashboard, loadDevices } from './dashboard.js';
+import { loadDashboard, loadDevices, bindProtectionControls } from './dashboard.js';
 import { loadLists } from './lists.js';
 import { loadQueries } from './queries.js';
+import { loadSettings } from './settings.js';
+import { loadParental } from './parental.js';
+import { notify, setBusy } from './api.js';
 
 const pages = new Map([
   ['overview', 'Visão geral'], ['parental', 'Controle parental'], ['filters', 'Filtros e regras'],
@@ -18,6 +21,8 @@ function navigate(page) {
   if (page === 'filters') loadLists();
   if (page === 'queries') loadQueries();
   if (page === 'devices') loadDevices();
+  if (page === 'settings') loadSettings();
+  if (page === 'parental') loadParental();
 }
 
 function closeMobileNav() {
@@ -41,8 +46,14 @@ document.querySelector('#menu-toggle').addEventListener('click', event => {
 });
 document.querySelector('#mobile-scrim').addEventListener('click', closeMobileNav);
 window.addEventListener('hashchange', () => navigate(location.hash.slice(1) || 'overview'));
-document.querySelector('#refresh-dashboard').addEventListener('click', () => loadDashboard().catch(() => {}));
+document.querySelector('#refresh-dashboard').addEventListener('click', async event => {
+  const button = event.currentTarget; setBusy(button, true, 'Atualizando…');
+  try { await loadDashboard(); }
+  catch (error) { notify(error.code === 'TIMEOUT' ? error.message : error.status === 401 ? 'Sessão expirada. Entre novamente no painel.' : 'Não foi possível atualizar o dashboard. Verifique origem, sessão e conexão.', 'error'); }
+  finally { setBusy(button, false); }
+});
 document.querySelector('#refresh-lists').addEventListener('click', () => loadLists());
 document.querySelector('#refresh-queries').addEventListener('click', () => loadQueries());
 document.querySelector('#refresh-devices').addEventListener('click', () => loadDevices());
+bindProtectionControls();
 navigate(location.hash.slice(1) || 'overview');

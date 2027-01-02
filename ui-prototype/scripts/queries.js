@@ -9,5 +9,8 @@ export async function loadQueries() {
     const entries = data.entries || [];
     if (!entries.length) { target.innerHTML = '<div class="list-empty">Nenhuma consulta recente no registro.</div>'; return; }
     target.innerHTML = `<div class="query-table-head"><span>Domínio</span><span>Dispositivo</span><span>Resultado</span><span>Latência</span></div>${entries.map(entry => `<div class="query-row"><b>${escapeHtml(entry.domain)}</b><span>${escapeHtml(entry.clientName || entry.client || '—')}</span><span class="query-result ${Number(entry.status) > 0 && Number(entry.status) !== 4 && Number(entry.status) !== 5 ? 'blocked' : ''}">${labels[entry.status] || 'DNS'}</span><span>${formatNumber(entry.lat)} ms</span></div>`).join('')}`;
-  } catch { target.innerHTML = '<div class="list-empty">O registro será carregado do endpoint /api/querylog.</div>'; }
+  } catch (error) {
+    const message = error.code === 'TIMEOUT' ? error.message : error.status === 401 ? 'Sessão expirada. Entre novamente no painel.' : 'Não foi possível consultar o registro DNS. Verifique origem e conexão com o ESP32.';
+    target.innerHTML = `<div class="list-empty">${escapeHtml(message)}</div>`;
+  }
 }

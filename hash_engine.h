@@ -362,6 +362,18 @@ public:
   }
 
   void reloadCustomRules() {
+    if (!gLittleFsReady) { allowCount = 0; denyCount = 0; return; }
+    auto recoverRules = [](const char *path, const char *temp, const char *backup) {
+      FsPersistence::recoverWith(LittleFS, path, temp, backup, [](const char *candidate) {
+        File f = LittleFS.open(candidate, "r");
+        if (!f) return false;
+        bool ok = f.size() <= (size_t)MAX_CUSTOM_DOMAINS * 129U;
+        f.close();
+        return ok;
+      });
+    };
+    recoverRules("/allow.txt", "/allow.tmp", "/allow.bak");
+    recoverRules("/deny.txt", "/deny.tmp", "/deny.bak");
     allowCount = loadDomainFileHashes("/allow.txt", allowHashes, MAX_CUSTOM_DOMAINS);
     denyCount  = loadDomainFileHashes("/deny.txt", denyHashes, MAX_CUSTOM_DOMAINS);
   }
@@ -379,6 +391,7 @@ public:
   }
 
   bool addCustomDomain(bool isAllow, const char *rawDomain) {
+    if (!gLittleFsReady) return false;
     char norm[128];
     if (!normalizeDomain(rawDomain, norm, sizeof(norm))) return false;
     const char *path = isAllow ? "/allow.txt" : "/deny.txt";
@@ -392,18 +405,38 @@ public:
     if (cnt >= MAX_CUSTOM_DOMAINS) return false;
 
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-    File f = LittleFS.open(path, "a");
-    if (f) { f.println(norm); f.close(); }
+    const char *tmp = isAllow ? "/allow.tmp" : "/deny.tmp";
+    const char *bak = isAllow ? "/allow.bak" : "/deny.bak";
+    bool ok = FsPersistence::replace(LittleFS, path, tmp, bak,
+      [&](File &out, uint32_t &hash, size_t &size) {
+        if (LittleFS.exists(path)) {
+          File in = LittleFS.open(path, "r");
+          if (!in) return false;
+          uint8_t buf[128];
+          while (in.available()) {
+            size_t n = in.read(buf, sizeof(buf));
+            if (!n || !FsPersistence::writeBytes(out, buf, n, hash, size)) { in.close(); return false; }
+          }
+          in.close();
+        }
+        char line[130];
+        int n = snprintf(line, sizeof(line), "%s\n", norm);
+        return n > 0 && (size_t)n < sizeof(line) &&
+               FsPersistence::writeBytes(out, (const uint8_t *)line, (size_t)n, hash, size);
+      });
     if (gFsMutex) xSemaphoreGive(gFsMutex);
+    if (!ok) return false;
     reloadCustomRules();
     return true;
   }
 
   bool removeCustomDomain(bool isAllow, const char *rawDomain) {
+    if (!gLittleFsReady) return false;
     char norm[128];
     if (!normalizeDomain(rawDomain, norm, sizeof(norm))) return false;
     const char *path = isAllow ? "/allow.txt" : "/deny.txt";
     const char *tmp  = isAllow ? "/allow.tmp" : "/deny.tmp";
+    const char *bak  = isAllow ? "/allow.bak" : "/deny.bak";
 
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
     if (!LittleFS.exists(path)) {
@@ -411,19 +444,25 @@ public:
       return false;
     }
     File in = LittleFS.open(path, "r");
-    File out = LittleFS.open(tmp, "w");
-    if (in && out) {
-      while (in.available()) {
-        String line = in.readStringUntil('\n');
-        line.trim();
-        if (line.length() > 0 && !line.equalsIgnoreCase(norm)) out.println(line);
-      }
-    }
+    if (!in) { if (gFsMutex) xSemaphoreGive(gFsMutex); return false; }
+    bool removed = false;
+    bool ok = FsPersistence::replace(LittleFS, path, tmp, bak,
+      [&](File &out, uint32_t &hash, size_t &size) {
+        while (in.available()) {
+          String line = in.readStringUntil('\n');
+          line.trim();
+          if (line.length() && line.equalsIgnoreCase(norm)) { removed = true; continue; }
+          if (line.length()) {
+            line += '\n';
+            if (!FsPersistence::writeBytes(out, (const uint8_t *)line.c_str(), line.length(), hash, size)) return false;
+          }
+        }
+        in.close();
+        return removed;
+      });
     if (in) in.close();
-    if (out) out.close();
-    LittleFS.remove(path);
-    LittleFS.rename(tmp, path);
     if (gFsMutex) xSemaphoreGive(gFsMutex);
+    if (!ok) return false;
 
     reloadCustomRules();
     return true;
@@ -490,6 +529,7 @@ public:
     estRawBytes = 0;
     memset(bucketOffset, 0, sizeof(bucketOffset));
     memset(sharedBuf, 0, sizeof(sharedBuf));
+    if (!gLittleFsReady) return false;
 
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
     if (blockFile) blockFile.close();
@@ -541,6 +581,11 @@ public:
 
   bool startSyncAsync(bool fullRebuild = true) {
     if (sync.running) return false;
+    if (!gLittleFsReady) {
+      safeStrCopy(sync.message, "LittleFS indisponivel; sincronizacao cancelada", sizeof(sync.message));
+      sync.hadError = true;
+      return false;
+    }
     if (WiFi.status() != WL_CONNECTED) {
       safeStrCopy(sync.message, "Sem conexao Wi-Fi para baixar listas", sizeof(sync.message));
       sync.hadError = true;
@@ -697,6 +742,7 @@ private:
   }
 
   void cleanupTempBuckets() {
+    if (!gLittleFsReady) return;
     char p[20];
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
     for (uint8_t b = 0; b < 64; b++) {
@@ -709,6 +755,7 @@ private:
   }
 
   bool restorePreviousBlocklist(bool force) {
+    if (!gLittleFsReady) return false;
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
 
     // Recover a power loss between moving the old data and index files.
@@ -741,6 +788,7 @@ private:
   }
 
   void discardPreviousBlocklist() {
+    if (!gLittleFsReady) return;
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
     if (LittleFS.exists("/blocklist.prev.bin")) LittleFS.remove("/blocklist.prev.bin");
     if (LittleFS.exists("/blocklist.prev.idx")) LittleFS.remove("/blocklist.prev.idx");

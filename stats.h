@@ -346,14 +346,17 @@ public:
     }
   }
 
-  void setCustomClientName(uint32_t ip, const char *customName, uint8_t icon = 255) {
+  bool setCustomClientName(uint32_t ip, const char *customName, uint8_t icon = 255) {
+    if (!customName || strlen(customName) > 31 || strpbrk(customName, "|\r\n")) return false;
     int idx = findOrCreateClient(ip);
-    if (idx < 0) return;
+    if (idx < 0 || !gLittleFsReady) return false;
+    KnownClient old = knownClients[idx];
     safeStrCopy(knownClients[idx].name, customName, sizeof(knownClients[idx].name));
     knownClients[idx].customName = (customName && customName[0] != '\0');
     if (icon <= 5) knownClients[idx].icon = icon;
     knownClients[idx].probeAttempted = true;
-    saveClientNames();
+    if (!saveClientNames()) { knownClients[idx] = old; return false; }
+    return true;
   }
 
   uint8_t getClientIcon(uint32_t ip) const {
@@ -383,26 +386,42 @@ public:
     return 0;
   }
 
-  void saveClientNames() {
+  bool saveClientNames() {
+    if (!gLittleFsReady) return false;
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-    File f = LittleFS.open("/clients.tmp", "w");
-    if (f) {
+    bool ok = FsPersistence::replace(LittleFS, "/clients.txt", "/clients.tmp", "/clients.bak",
+      [&](File &f, uint32_t &hash, size_t &size) {
+        bool writeOk = true;
       for (int i = 0; i < MAX_KNOWN_CLIENTS; i++) {
         if (knownClients[i].ip != 0 && (knownClients[i].name[0] != '\0' || knownClients[i].icon > 0)) {
           IPAddress ip(knownClients[i].ip);
-          f.printf("%s|%d|%u|%s\n", ip.toString().c_str(), knownClients[i].customName ? 1 : 0,
-                   (unsigned)knownClients[i].icon, knownClients[i].name);
+          char line[96];
+          int n = snprintf(line, sizeof(line), "%s|%d|%u|%s\n", ip.toString().c_str(),
+                           knownClients[i].customName ? 1 : 0, (unsigned)knownClients[i].icon,
+                           knownClients[i].name);
+          if (n < 0 || (size_t)n >= sizeof(line) ||
+              !FsPersistence::writeBytes(f, (const uint8_t *)line, (size_t)n, hash, size)) {
+            writeOk = false; break;
+          }
         }
       }
-      f.close();
-      LittleFS.remove("/clients.txt");
-      LittleFS.rename("/clients.tmp", "/clients.txt");
-    }
+        return writeOk;
+      });
     if (gFsMutex) xSemaphoreGive(gFsMutex);
+    return ok;
   }
 
   void loadClientNames() {
+    if (!gLittleFsReady) return;
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+    FsPersistence::recoverWith(LittleFS, "/clients.txt", "/clients.tmp", "/clients.bak",
+      [](const char *path) {
+        File check = LittleFS.open(path, "r");
+        if (!check) return false;
+        bool ok = check.size() <= (size_t)MAX_KNOWN_CLIENTS * 80U;
+        check.close();
+        return ok;
+      });
     if (LittleFS.exists("/clients.txt")) {
       File f = LittleFS.open("/clients.txt", "r");
       if (f) {
@@ -442,22 +461,31 @@ public:
     }
   }
 
-  void saveToFlash() {
+  bool saveToFlash() {
+    if (!gLittleFsReady) return false;
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
-    File f = LittleFS.open("/stats.tmp", "w");
-    if (f) {
-      f.write((const uint8_t *)&data, sizeof(data));
-      f.close();
-      LittleFS.remove("/stats.bin");
-      LittleFS.rename("/stats.tmp", "/stats.bin");
-    }
+    bool ok = FsPersistence::replace(LittleFS, "/stats.bin", "/stats.tmp", "/stats.bak",
+      [&](File &f, uint32_t &hash, size_t &size) {
+        return FsPersistence::writeBytes(f, (const uint8_t *)&data, sizeof(data), hash, size);
+      });
     if (gFsMutex) xSemaphoreGive(gFsMutex);
-    dirty = false;
-    lastSaveMs = millis();
+    if (ok) { dirty = false; lastSaveMs = millis(); }
+    return ok;
   }
 
   void loadFromFlash() {
+    if (!gLittleFsReady) return;
     if (gFsMutex) xSemaphoreTake(gFsMutex, portMAX_DELAY);
+    FsPersistence::recoverWith(LittleFS, "/stats.bin", "/stats.tmp", "/stats.bak",
+      [](const char *path) {
+        File check = LittleFS.open(path, "r");
+        if (!check) return false;
+        PersistentStats record;
+        bool ok = check.size() == sizeof(record) && check.read((uint8_t *)&record, sizeof(record)) == sizeof(record) &&
+                  record.magic == 0x57A75002;
+        check.close();
+        return ok;
+      });
     if (LittleFS.exists("/stats.bin")) {
       File f = LittleFS.open("/stats.bin", "r");
       if (f) {
@@ -471,10 +499,12 @@ public:
     if (gFsMutex) xSemaphoreGive(gFsMutex);
   }
 
-  void resetAll() {
+  bool resetAll() {
+    PersistentStats oldData = data;
     memset(&data, 0, sizeof(data));
     data.magic = 0x57A75002;
     data.lastHourIndex = getCurrentHourBucket();
+    if (!saveToFlash()) { data = oldData; return false; }
     memset(logRing, 0, sizeof(logRing));
     memset(blockedRing, 0, sizeof(blockedRing));
     memset(topQueried, 0, sizeof(topQueried));
@@ -482,7 +512,7 @@ public:
     memset(topClients, 0, sizeof(topClients));
     logHead = 0;
     blockedHead = 0;
-    saveToFlash();
+    return true;
   }
 
   float getAvgLatencyMs() const {

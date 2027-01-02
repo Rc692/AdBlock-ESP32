@@ -184,7 +184,7 @@ inline void handleSetupAccount() {
   if (p.length() < 4 || p.length() > 64) { sendJsonErr(400, "Senha deve ter entre 4 e 64 caracteres"); return; }
 
   setAdminCredentials(u.c_str(), p.c_str());
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao"); return; }
 
   String tok = createSessionToken();
   gWebServer.sendHeader("Set-Cookie", "sid=" + tok + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400");
@@ -316,7 +316,7 @@ inline void handleSetupWifi() {
     safeStrCopy(gConfig.subnet, snS.c_str(), sizeof(gConfig.subnet));
   }
   gConfig.wifiConfigured = true;
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao"); return; }
 
   String ipStr = WiFi.localIP().toString();
   String extra = "\"ip\":\"" + ipStr + "\",\"hostname\":\"";
@@ -509,7 +509,12 @@ inline void handleRenameClient() {
   IPAddress ip;
   if (!ip.fromString(ipS)) { sendJsonErr(400, "IP invalido"); return; }
   nm.trim();
-  gStats.setCustomClientName((uint32_t)ip, nm.c_str(), (uint8_t)icon);
+  if (nm.length() > 31 || nm.indexOf('|') >= 0 || nm.indexOf('\r') >= 0 || nm.indexOf('\n') >= 0) {
+    sendJsonErr(400, "Nome invalido (maximo 31 caracteres)"); return;
+  }
+  if (!gStats.setCustomClientName((uint32_t)ip, nm.c_str(), (uint8_t)icon)) {
+    sendJsonErr(500, "Falha ao gravar nome do dispositivo"); return;
+  }
   sendJsonOk();
 }
 
@@ -519,7 +524,7 @@ inline void handleProtection() {
   if (m == "on") {
     gConfig.protectionEnabled = true;
     gDnsServer.setPauseSeconds(0);
-    saveConfig();
+    if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao"); return; }
   } else if (m == "pause5") {
     gConfig.protectionEnabled = true;
     gDnsServer.setPauseSeconds(300); // Monotonic 5 min pause — DNS keeps resolving!
@@ -529,7 +534,7 @@ inline void handleProtection() {
   } else if (m == "off") {
     gConfig.protectionEnabled = false;
     gDnsServer.setPauseSeconds(0);
-    saveConfig();
+    if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao"); return; }
   }
   sendJsonOk();
 }
@@ -641,7 +646,7 @@ inline void handleListToggle() {
     gConfig.lists[idx].lastUpdated = 0;
     gListLastStatus[idx] = 0;
   }
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao"); return; }
   gHashEngine.requestBackgroundSync(!en); // Incremental when enabling, full rebuild when disabling
   sendJsonOk();
 }
@@ -660,7 +665,7 @@ inline void handleListAdd() {
   for (uint8_t i = 0; i < gConfig.listCount; i++) {
     if (url.equalsIgnoreCase(gConfig.lists[i].url)) {
       gConfig.lists[i].enabled = true;
-      saveConfig();
+      if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar lista"); return; }
       gHashEngine.requestBackgroundSync(false); // Incremental only
       sendJsonOk();
       return;
@@ -673,7 +678,7 @@ inline void handleListAdd() {
   dst.domainCount = 0;
   dst.lastUpdated = 0;
   gListLastStatus[gConfig.listCount - 1] = 0;
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar lista"); return; }
   gHashEngine.requestBackgroundSync(false); // Incremental: downloads ONLY this new list!
   sendJsonOk();
 }
@@ -687,7 +692,7 @@ inline void handleListDelete() {
     gListLastStatus[i] = gListLastStatus[i + 1];
   }
   gConfig.listCount--;
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar lista"); return; }
   gHashEngine.requestBackgroundSync(true); // Full rebuild to remove deleted list hashes
   sendJsonOk();
 }
@@ -697,7 +702,7 @@ inline void handleListSchedule() {
   int m = gWebServer.arg("mode").toInt();
   if (m < 0 || m > 2) m = 0;
   gConfig.autoUpdateMode = (uint8_t)m;
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar agendamento"); return; }
   sendJsonOk();
 }
 
@@ -802,7 +807,7 @@ inline void handleSaveParental() {
     configureNtpTimezone();
   }
   gDnsServer.clearCache();
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao"); return; }
   sendJsonOk();
 }
 
@@ -828,7 +833,7 @@ inline void handleFilterToggle() {
 
   gHashEngine.rebuildBuiltinHashes();
   gDnsServer.clearCache();
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao DNS"); return; }
   if (grp == "native" || (grp == "category" && bit < 3)) {
     gHashEngine.requestBackgroundSync(!en); // Incremental when enabling, full rebuild when disabling
   }
@@ -839,12 +844,13 @@ inline void handleRuleAdd() {
   if (!requireAuth(true)) return;
   String type = gWebServer.arg("type");
   String dom  = gWebServer.arg("domain");
+  if (type != "allow" && type != "deny") { sendJsonErr(400, "Tipo de regra invalido"); return; }
   bool isAllow = (type == "allow");
   if (gHashEngine.addCustomDomain(isAllow, dom.c_str())) {
     gDnsServer.clearCache();
     sendJsonOk();
   } else {
-    sendJsonErr(200, "Dominio invalido ou limite de regras atingido");
+    sendJsonErr(gLittleFsReady ? 400 : 503, "Regra invalida, limite atingido ou LittleFS indisponivel");
   }
 }
 
@@ -852,8 +858,11 @@ inline void handleRuleRemove() {
   if (!requireAuth(true)) return;
   String type = gWebServer.arg("type");
   String dom  = gWebServer.arg("domain");
+  if (type != "allow" && type != "deny") { sendJsonErr(400, "Tipo de regra invalido"); return; }
   bool isAllow = (type == "allow");
-  gHashEngine.removeCustomDomain(isAllow, dom.c_str());
+  if (!gHashEngine.removeCustomDomain(isAllow, dom.c_str())) {
+    sendJsonErr(gLittleFsReady ? 400 : 503, "Regra ausente ou falha ao persistir remocao"); return;
+  }
   gDnsServer.clearCache();
   sendJsonOk();
 }
@@ -916,8 +925,8 @@ inline void handleSaveDnsSettings() {
   gConfig.cacheEnabled = (gWebServer.arg("cache") == "1");
   gConfig.blockIPv6Ads = (gWebServer.arg("ipv6") == "1");
 
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar configuracao DNS"); return; }
   gDnsServer.notifyUpstreamConfigChanged();
-  saveConfig();
   enforceSafeOutboundDns();
   sendJsonOk();
 }
@@ -927,10 +936,17 @@ inline void handleSaveRetention() {
   int d = gWebServer.arg("days").toInt();
   if (d < 1) d = 1;
   if (d > MAX_HISTORY_DAYS) d = MAX_HISTORY_DAYS;
+  uint16_t previousRetention = gConfig.retentionDays;
+  PersistentStats previousStats = gStats.data;
   gConfig.retentionDays = (uint16_t)d;
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar retencao"); return; }
   gStats.applyRetentionPruning();
-  saveConfig();
-  gStats.saveToFlash();
+  if (!gStats.saveToFlash()) {
+    gStats.data = previousStats;
+    gConfig.retentionDays = previousRetention;
+    saveConfig();
+    sendJsonErr(500, "Falha ao gravar estatisticas"); return;
+  }
   sendJsonOk();
 }
 
@@ -949,7 +965,7 @@ inline void handleSaveApSecurity() {
   if (pass.length() >= 8) safeStrCopy(gConfig.apPass, pass.c_str(), sizeof(gConfig.apPass));
   gConfig.apHidden = hidden;
   gConfig.recoveryApEnabled = recAp;
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar seguranca do AP"); return; }
   sendJsonOk();
 }
 
@@ -1001,8 +1017,8 @@ inline void handleSaveNetworkSettings() {
   if (host.length() > 0) safeStrCopy(gConfig.hostname, host.c_str(), sizeof(gConfig.hostname));
   gConfig.useStaticIp = useStatic;
   gConfig.wifiConfigured = true;
-  saveConfig();
-  gStats.saveToFlash();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar rede"); return; }
+  if (!gStats.saveToFlash()) { sendJsonErr(500, "Falha ao gravar estatisticas"); return; }
   gPendingReboot = true;
   gPendingRebootMs = millis() + 1200UL;
   sendJsonOk();
@@ -1015,7 +1031,7 @@ inline void handleSaveAccountSettings() {
   u.trim();
   if (u.length() < 3 || p.length() < 4) { sendJsonErr(400, "Usuario >= 3 e senha >= 4 caracteres"); return; }
   setAdminCredentials(u.c_str(), p.c_str());
-  saveConfig();
+  if (!saveConfig()) { sendJsonErr(500, "Falha ao gravar credenciais"); return; }
   invalidateAllSessions();
   String tok = createSessionToken();
   gWebServer.sendHeader("Set-Cookie", "sid=" + tok + "; Path=/; HttpOnly; SameSite=Strict; Max-Age=86400");
@@ -1024,13 +1040,13 @@ inline void handleSaveAccountSettings() {
 
 inline void handleResetStats() {
   if (!requireAuth(true)) return;
-  gStats.resetAll();
+  if (!gStats.resetAll()) { sendJsonErr(500, "Falha ao redefinir estatisticas"); return; }
   sendJsonOk();
 }
 
 inline void handleReboot() {
   if (!requireAuth(true)) return;
-  gStats.saveToFlash();
+  if (!gStats.saveToFlash()) { sendJsonErr(500, "Falha ao gravar estatisticas antes da reinicializacao"); return; }
   gPendingReboot = true;
   gPendingRebootMs = millis() + 1000UL;
   sendJsonOk();
@@ -1038,7 +1054,7 @@ inline void handleReboot() {
 
 inline void handleFactoryReset() {
   if (!requireAuth(true)) return;
-  factoryResetSystem();
+  if (!factoryResetSystem()) { sendJsonErr(500, "Falha durante restauracao de fabrica"); return; }
   gPendingReboot = true;
   gPendingRebootMs = millis() + 1200UL;
   sendJsonOk();
